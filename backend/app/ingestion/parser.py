@@ -12,15 +12,21 @@ from dataclasses import dataclass, field, replace
 from app.db.models import SectionType
 from app.ingestion.pdf_text import Line
 
-# Older layout: "The Judgment of the Court was delivered by"
+# Older layout: "The Judgment of the Court was delivered by". Also "The following Order of the
+# Court was passed", and both words: "Judgments/Order", "Order and Judgment".
 DELIVERED = re.compile(
-    r"^The (?:Judgments?|Orders?)\W* of the Court (?:was|were) (?:delivered|passed)\b", re.I
+    r"^The (?:following )?(?:Judgments?|Orders?)(?:\s*(?:/|and|&)\s*(?:Judgments?|Orders?))?\W*"
+    r" of the Court (?:was|were) (?:delivered|passed)\b",
+    re.I,
 )
 # Newer layout: "Judgment / Order of the Supreme Court", then a line with just one of them.
 COURT_HEADING = re.compile(r"^Judgment\s*/\s*Order of the Supreme Court$", re.I)
-OPINION_HEADING = re.compile(r"^(?:JUDGMENTS?|ORDER|O R D E R|J U D G M E N T)$", re.I)
-# A judge's name on its own line, such as "DEEPAK GUPTA, J."
-AUTHOR = re.compile(r"^[A-Z][\w.'’\- ]{2,60}?,?\s*(?:J|JJ|CJI|CJ)\s*\.?,?\s*:?$")
+OPINION_HEADING = re.compile(r"^(?:JUDGMENTS?|ORDER|O R D E R|J U D G M E N T)[*†]?$", re.I)
+# A judge's name on its own line, such as "DEEPAK GUPTA, J." or, with a footnote, "... J.*"
+AUTHOR = re.compile(r"^[A-Z][\w.'’\- ]{2,60}?,?\s*(?:J|JJ|CJI|CJ)\s*\.?,?\s*:?[*†]?$")
+# Several names in capitals, over up to three lines: "A. NAME, B. NAME AND C. NAME, JJ."
+AUTHORS = re.compile(r"^[A-Z][A-Z.'’\-, ]+,\s*JJ\s*\.?[*†]?$")
+UNFINISHED_AUTHORS = re.compile(r"^(?:[A-Z][A-Z.'’\- ]+,\s*)+$")
 # Some files print the name and the first paragraph on one line: "A. B. NAME, J. 1. Leave..."
 AUTHOR_AND_FIRST = re.compile(r"^([A-Z][A-Z.'’\- ]+, (?:J|CJI)\.) (1\. .+)$")
 # Case and lawyer details, between the headnote and the judgment.
@@ -35,9 +41,17 @@ OLD_CLOSING = re.compile(
 NUMBER = re.compile(r"^(\d{1,3}(?:\.\d{1,2}){0,3})\s*\.{0,2}\s+(?=\S)|^(\d{1,3})\.(?=[A-Z“‘(])")
 # "Background ........ 5", or the title of such a list
 CONTENTS = re.compile(r"\.{5,}|\.{2,}\s*\d+\W?$|^(?:Table of )?Contents\W?$|^INDEX\W?$", re.I)
+CONTENTS_TITLE = re.compile(r"^(?:Table of )?Contents\W?$|^INDEX\W?$", re.I)
+# After such a title, "1 Preface 3-5" is an entry too: it ends with a page number.
+UNDOTTED_ENTRY = re.compile(r"(?<![\d.])\d{1,3}(?:-\d{1,3})?$")
+CONTENTS_ENTRY = re.compile(r"\.{2,}\s*\d+\W?$")
 FOOTNOTE_MARK = re.compile(r"^(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+|\d{1,3}\s|[*#†‡])")
 
 MAX_SKIPPED_NUMBERS = 2
+MAX_CLOSING_LINES = 4
+# One numbered paragraph above both limits means that the real numbers were not found.
+MAX_PARAGRAPH_WORDS = 5000
+MAX_PARAGRAPH_SHARE = 0.5
 
 
 class ParseError(Exception):
@@ -82,12 +96,16 @@ def parse_judgment(pages: list[list[Line]]) -> ParsedJudgment:
     court_lines = body[court_start:end]
     if not court_lines:
         raise ParseError("No text found after the start of the judgment")
+    if any(_is_start_marker(line) for line in court_lines):
+        raise ParseError("The PDF contains more than one case")
 
     leading = _line_spacing(body, body_size)
     warnings: list[str] = []
     paragraphs = _front_matter(body[:start], leading)
     paragraphs += _plain(body[start:court_start], leading, SectionType.OTHER)
-    paragraphs += _CourtText(court_lines, body_size, leading, warnings).paragraphs()
+    court_paragraphs = _CourtText(court_lines, body_size, leading, warnings).paragraphs()
+    _check_numbering(court_paragraphs)
+    paragraphs += court_paragraphs
     paragraphs += _plain(body[end:], leading, SectionType.OTHER)
     paragraphs += _plain(footnotes, leading, SectionType.OTHER, split=_starts_footnote)
     if end == len(body):
@@ -181,7 +199,7 @@ def _find_start(lines: list[Line]) -> tuple[int, int]:
         if DELIVERED.match(line.text):
             # The judge's name follows, on this line or one of the next two.
             for j in range(i, min(i + 3, len(lines))):
-                if re.search(r"\b(?:J|JJ|CJI|CJ)\s*\.?\s*:?$", lines[j].text):
+                if re.search(r"\b(?:J|JJ|CJI|CJ)\s*\.?\s*:?[*†]?$", lines[j].text):
                     return i, j + 1
                 if OPINION_HEADING.match(lines[j].text):
                     return i, j + 1
@@ -194,8 +212,19 @@ def _find_start(lines: list[Line]) -> tuple[int, int]:
     raise ParseError("Start of the judgment not found")
 
 
+def _is_start_marker(line: Line) -> bool:
+    return bool(DELIVERED.match(line.text) or COURT_HEADING.match(line.text))
+
+
 def _find_end(lines: list[Line], start: int, body_size: float) -> int:
     last_page = lines[-1].page
+    # The older layout ends with the editor's name and the result in small print. Their wording
+    # varies ("Directions issued."), so the print size decides.
+    tail = len(lines)
+    while tail > start and lines[tail - 1].size <= 0.87 * body_size:
+        tail -= 1
+    if 0 < len(lines) - tail <= MAX_CLOSING_LINES and lines[tail].page >= last_page - 1:
+        return tail
     for i in range(start, len(lines)):
         line = lines[i]
         if line.page < last_page - 1:
@@ -266,6 +295,39 @@ def _plain(lines, leading, section, split=None) -> list[ParsedParagraph]:
     ]
 
 
+def _check_numbering(paragraphs: list[ParsedParagraph]) -> None:
+    """Refuses a judgment when almost everything would be cited as one paragraph."""
+    lengths = [
+        (len(p.text.split()), p.number)
+        for p in paragraphs
+        if p.section_type == SectionType.JUDGMENT
+    ]
+    total = sum(words for words, _ in lengths)
+    for words, number in lengths:
+        if number and words > MAX_PARAGRAPH_WORDS and words > MAX_PARAGRAPH_SHARE * total:
+            raise ParseError(
+                f"Paragraph numbering is not reliable: paragraph {number} holds"
+                f" {words / total:.0%} of the judgment"
+            )
+
+
+def _is_author(block: _Block) -> bool:
+    if len(block.lines) == 1 and AUTHOR.match(block.text):
+        return True
+    return len(block.lines) <= 3 and bool(AUTHORS.match(block.text))
+
+
+def _join_authors(blocks: list[_Block]) -> list[_Block]:
+    """Joins a list of judges that a gap has split: "A. NAME, B. NAME," and "C. NAME, JJ."."""
+    result: list[_Block] = []
+    for block in blocks:
+        if result and _is_author(block) and UNFINISHED_AUTHORS.match(result[-1].text):
+            result[-1] = _Block(result[-1].lines + block.lines)
+        else:
+            result.append(block)
+    return result
+
+
 def _has_main_number(line: Line) -> bool:
     """True for "4. Text" but not for "4.1 Text"."""
     match = NUMBER.match(line.text)
@@ -288,9 +350,12 @@ class _CourtText:
             side: self._margin([line for line in lines if line.page % 2 == side]) for side in (0, 1)
         }
         self.hanging = self._numbers_hang(lines)
-        self.blocks = self._split_at_indents(_split_blocks(lines, leading))
+        self.number_column = self._number_column(lines) if self.hanging else 0
+        self.blocks = _join_authors(self._split_at_indents(_split_blocks(lines, leading)))
         self.last: tuple[int, ...] = (0,)
         self.may_restart = False
+        self.after_contents_title = False
+        self.list_item = (0, -1)  # Last number and block of a list inside a paragraph
         self.rows: list[ParsedParagraph] = []
 
     def paragraphs(self) -> list[ParsedParagraph]:
@@ -315,6 +380,16 @@ class _CourtText:
         left = [line for line in lines if line.x <= self.margins[line.page % 2] - 10]
         return len(left) >= 3 and sum(map(_has_main_number, left)) >= 0.7 * len(left)
 
+    def _number_column(self, lines: list[Line]) -> float:
+        """Where paragraph numbers are printed: the column furthest left. Tables are inside it."""
+        found = [
+            self._indent(line)
+            for line in lines
+            if self._indent(line) <= -10 and _has_main_number(line)
+        ]
+        columns = [x for x in found if sum(abs(x - other) <= 2 for other in found) >= 2]
+        return min(columns or found)
+
     def _indent(self, line: Line) -> float:
         return line.x - self.margins[line.page % 2]
 
@@ -338,10 +413,16 @@ class _CourtText:
 
     def _is_opinion_heading(self, block: _Block, index: int) -> bool:
         """A judge's name, or "Judgment" or "Order", that starts a new part of the judgment."""
-        if len(block.lines) > 1:
+        if not _is_author(block) and not (
+            len(block.lines) == 1 and OPINION_HEADING.match(block.text)
+        ):
             return False
-        if not AUTHOR.match(block.text) and not OPINION_HEADING.match(block.text):
-            return False
+        # A contents list is indented like a quotation, but only a new opinion starts with one.
+        if any(
+            CONTENTS_TITLE.match(b.text) or CONTENTS_ENTRY.search(b.text)
+            for b in self.blocks[index + 1 : index + 3]
+        ):
+            return True
         following = next(
             (b for b in self.blocks[index + 1 :] if len(b.lines) > 1 or NUMBER.match(b.text)), None
         )
@@ -351,7 +432,15 @@ class _CourtText:
         text = block.text
         page_start, page_end = block.lines[0].page, block.lines[-1].page
         # A contents list comes before paragraph 1. Later on, dots only mark an omission.
-        if self.last == (0,) and CONTENTS.search(text):
+        before_first_number = self.last == (0,) or self.may_restart
+        if CONTENTS_TITLE.match(text) and before_first_number:
+            self.after_contents_title = True
+        is_contents = (
+            (self.last == (0,) and CONTENTS.search(text))
+            or (self.may_restart and (CONTENTS_TITLE.match(text) or CONTENTS_ENTRY.search(text)))
+            or (before_first_number and self.after_contents_title and UNDOTTED_ENTRY.search(text))
+        )
+        if is_contents:
             self.rows.append(ParsedParagraph(SectionType.OTHER, None, page_start, page_end, text))
             return
         if self._is_opinion_heading(block, index):
@@ -360,7 +449,7 @@ class _CourtText:
             self.rows.append(ParsedParagraph(SectionType.OTHER, None, page_start, page_end, text))
             return
 
-        number = self._own_number(block)
+        number = self._own_number(block, index)
         if number:
             self._detach_heading()
             self.rows.append(
@@ -368,6 +457,11 @@ class _CourtText:
             )
         elif self.rows and self.rows[-1].number:
             # Quotations and further text belong to the numbered paragraph above them.
+            if _is_author(block):
+                self.warnings.append(
+                    f"possible separate opinion inside paragraph {self.rows[-1].number}"
+                    f" (page {page_start})"
+                )
             self.rows[-1].text += "\n\n" + text
             self.rows[-1].page_end = page_end
         else:
@@ -375,7 +469,22 @@ class _CourtText:
                 ParsedParagraph(SectionType.JUDGMENT, None, page_start, page_end, text)
             )
 
-    def _own_number(self, block: _Block) -> str | None:
+    def _continues_list(self, number: int, index: int) -> bool:
+        """Follows a list that starts at 1 inside a paragraph, such as the rows of a table.
+
+        Its items look like paragraphs. Without this, row 7 of a table inside paragraph 6
+        would become paragraph 7.
+        """
+        if self.may_restart:
+            return False
+        last_number, last_index = self.list_item
+        is_next_item = last_number >= 2 and number == last_number + 1 and index == last_index + 1
+        starts_or_follows = number in (1, last_number + 1) and not self._continues((number,))
+        if is_next_item or starts_or_follows:
+            self.list_item = (number, index)
+        return is_next_item
+
+    def _own_number(self, block: _Block, index: int) -> str | None:
         match = NUMBER.match(block.lines[0].text)
         if not match:
             return None
@@ -383,6 +492,8 @@ class _CourtText:
         if not self._is_in_number_position(block, found):
             return None
         parts = tuple(int(part) for part in found.split("."))
+        if len(parts) == 1 and self._continues_list(parts[0], index):
+            return None
         restarts = self.may_restart and parts == (1,)
         if not restarts and not self._continues(parts):
             # A new opinion can also open with an unnumbered paragraph and then print "2.".
@@ -393,6 +504,7 @@ class _CourtText:
             self.warnings.append(f"paragraph number missing before {found}")
         self.last = parts
         self.may_restart = False
+        self.after_contents_title = False
         return found
 
     def _is_in_number_position(self, block: _Block, found: str) -> bool:
@@ -400,15 +512,40 @@ class _CourtText:
         if first.size < 0.9 * self.body_size:
             return False
         if self.hanging:
-            return self._indent(first) <= (60 if "." in found else -10)
+            if "." not in found:
+                return abs(self._indent(first) - self.number_column) <= 6
+            # "6.1" without a "6" before it may come from a quoted clause, which is indented.
+            has_parent = int(found.split(".")[0]) == self.last[0]
+            return self._indent(first) <= (60 if has_parent else 8)
         following = next((line for line in block.lines if line.y != first.y), None)
         if following is None:
             # One line gives no second line to compare, so skipping a number is not allowed.
             follows_directly = int(found.split(".")[0]) <= self.last[0] + 1
-            return self._indent(first) <= 35 and (follows_directly or self.may_restart)
+            fits = self._indent(first) <= 35 and (follows_directly or self.may_restart)
+            return fits and not self._is_printed_later(block, found)
         # The first line is indented and the next returns to the margin. In a quotation,
         # the next line stays indented.
         return self._indent(following) <= 5
+
+    def _is_printed_later(self, block: _Block, found: str) -> bool:
+        """True if this one-line item is not the court's paragraph, because the same number
+        starts a full paragraph further on, before the next number and the next judge."""
+        start = next(i for i, other in enumerate(self.blocks) if other is block)
+        for index, other in enumerate(self.blocks[start + 1 :], start=start + 1):
+            if self._is_opinion_heading(other, index):
+                return False
+            match = NUMBER.match(other.lines[0].text)
+            if not match or len(other.lines) < 2:
+                continue
+            first, second = other.lines[:2]
+            if not (15 <= self._indent(first) <= 35 and self._indent(second) <= 5):
+                continue
+            number = match[1] or match[2]
+            if number == found:
+                return True
+            if number == str(int(found.split(".")[0]) + 1):
+                return False
+        return False
 
     def _continues(self, parts: tuple[int, ...]) -> bool:
         last = self.last

@@ -13,6 +13,7 @@ from datetime import UTC, date, datetime
 from enum import StrEnum
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     DateTime,
     Dialect,
@@ -41,6 +42,14 @@ class Stage(StrEnum):
     CHUNKED = "chunked"
     INDEXED = "indexed"
     FAILED = "failed"
+
+
+class TextCheck(StrEnum):
+    """Whether pages were checked for content that cannot be read, such as a picture of a table."""
+
+    NOT_CHECKED = "not checked"
+    INCOMPLETE = "incomplete"
+    NO_GAPS_FOUND = "no gaps found"
 
 
 # Steps that do work, and so can fail.
@@ -151,9 +160,19 @@ class IngestionStatus(Base):
     failed_stage: Mapped[str | None] = mapped_column(String(20))
     error_message: Mapped[str | None] = mapped_column(Text)
     attempts: Mapped[int] = mapped_column(default=0)
+    # Empty (NULL): not checked. []: checked, nothing found. [8, 17]: content is missing there.
+    unreadable_pages: Mapped[list[int] | None] = mapped_column(JSON(none_as_null=True))
+    # Things a person should check, such as "paragraph number 7 not found". NULL: not checked.
+    warnings: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True))
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now, onupdate=utc_now)
 
     judgment: Mapped[Judgment] = relationship(back_populates="ingestion_status")
+
+    @property
+    def text_check(self) -> TextCheck:
+        if self.unreadable_pages is None:
+            return TextCheck.NOT_CHECKED
+        return TextCheck.INCOMPLETE if self.unreadable_pages else TextCheck.NO_GAPS_FOUND
 
 
 class Paragraph(Base):

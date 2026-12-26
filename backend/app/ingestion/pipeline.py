@@ -2,6 +2,9 @@
 
 Every step is saved, so a stopped run continues where it left off. A judgment that fails
 is recorded with its reason, and the others continue.
+
+With check_text, stored judgments are only checked for content that cannot be read. Their
+paragraphs and chunks stay as they are.
 """
 
 import logging
@@ -19,9 +22,10 @@ from app.db.models import (
     Judgment,
     Paragraph,
     Stage,
+    TextCheck,
 )
-from app.ingestion.parser import parse_judgment
-from app.ingestion.pdf_text import extract_pages
+from app.ingestion.parser import ParsedJudgment, parse_judgment
+from app.ingestion.pdf_text import extract_pages, find_unreadable_pages
 from app.ingestion.quality import check_quality
 from app.ingestion.source import (
     LICENSE,
@@ -39,10 +43,11 @@ logger = logging.getLogger(__name__)
 class Result:
     cnr: str
     dataset_path: str
-    outcome: str  # "parsed", "skipped" or "failed"
+    outcome: str  # "parsed", "checked", "skipped" or "failed"
     downloaded: bool = False
     error: str | None = None
     warnings: list[str] = field(default_factory=list)
+    unreadable_pages: list[int] | None = None  # None: not checked in this run
     pages: int = 0
     rows: dict[str, int] = field(default_factory=dict)
     numbered: int = 0
@@ -54,12 +59,18 @@ def run(
     data_dir: Path,
     *,
     reparse: bool = False,
+    check_text: bool = False,
     fetch: Fetch = download,
 ) -> Iterable[Result]:
     """Processes the judgments one by one, giving each result as soon as it is saved."""
+    pdf_dir = data_dir / "raw" / "pdfs"
+    if check_text:
+        for item in items:
+            yield _check_stored(engine, item, pdf_dir, fetch)
+        return
     _register(engine, items, data_dir, fetch)
     for item in items:
-        yield _process(engine, item, data_dir / "raw" / "pdfs", reparse, fetch)
+        yield _process(engine, item, pdf_dir, reparse, fetch)
 
 
 def _register(engine: Engine, items: list[ApprovedJudgment], data_dir: Path, fetch: Fetch) -> None:
@@ -108,9 +119,9 @@ def _process(
             session.commit()
 
             step = Stage.PARSED
-            pages = extract_pages(path)
-            parsed = parse_judgment(pages)
-            result.warnings = check_quality(pages, parsed, judgment.title)
+            parsed = _read(path, judgment.title, result)
+            status.unreadable_pages = result.unreadable_pages
+            status.warnings = result.warnings
             session.execute(delete(Paragraph).where(Paragraph.judgment_id == judgment.id))
             session.add_all(
                 Paragraph(
@@ -134,13 +145,57 @@ def _process(
             # Paragraphs from an earlier run would no longer match the "failed" status.
             session.execute(delete(Paragraph).where(Paragraph.judgment_id == judgment.id))
             _set_stage(status, Stage.FAILED, failed_stage=step, error=result.error)
+            status.unreadable_pages = status.warnings = None
             session.commit()
             logger.warning("%s failed at %s: %s", item.cnr, step, result.error)
             return result
 
+    return result
+
+
+def _read(path: Path, title: str, result: Result) -> ParsedJudgment:
+    """Reads, parses and checks one PDF, and fills in the result."""
+    pages = extract_pages(path)
+    parsed = parse_judgment(pages)
+    unreadable = find_unreadable_pages(path)
+    result.warnings = check_quality(pages, parsed, title, unreadable)
+    result.unreadable_pages = unreadable
     result.pages = len(pages)
     result.rows = dict(Counter(str(p.section_type) for p in parsed.paragraphs))
     result.numbered = sum(p.number is not None for p in parsed.paragraphs)
+    return parsed
+
+
+def _check_stored(engine: Engine, item: ApprovedJudgment, pdf_dir: Path, fetch: Fetch) -> Result:
+    """Saves warnings for a stored judgment, if the PDF still gives exactly the stored rows."""
+    result = Result(item.cnr, item.dataset_path, "checked")
+    with Session(engine) as session:
+        judgment = session.scalars(select(Judgment).where(Judgment.cnr == item.cnr)).one_or_none()
+        status = judgment.ingestion_status if judgment else None
+        if status is None or status.stage not in (Stage.PARSED, Stage.CHUNKED, Stage.INDEXED):
+            result.outcome = "skipped"
+            return result
+        try:
+            path, result.downloaded = ensure_pdf(item, pdf_dir, fetch)
+            parsed = _read(path, judgment.title, result)
+        except Exception as error:
+            result.outcome = "failed"
+            result.error = f"{type(error).__name__}: {error}"[:500]
+            return result
+        stored = [
+            (p.section_type, p.paragraph_number, p.page_start, p.page_end, p.text)
+            for p in judgment.paragraphs
+        ]
+        found = [
+            (p.section_type, p.number, p.page_start, p.page_end, p.text) for p in parsed.paragraphs
+        ]
+        if stored != found:
+            result.outcome = "failed"
+            result.error = "The PDF now gives different paragraphs, so nothing was saved"
+            return result
+        status.unreadable_pages = result.unreadable_pages
+        status.warnings = result.warnings
+        session.commit()
     return result
 
 
@@ -172,8 +227,15 @@ def count_stored(engine: Engine) -> dict[str, int]:
         numbered = session.scalar(
             select(func.count()).where(Paragraph.paragraph_number.is_not(None))
         )
+        # Only judgments with stored text: a failed one has nothing to check.
+        checks = Counter(
+            status.text_check
+            for status in session.scalars(select(IngestionStatus))
+            if status.stage in (Stage.PARSED, Stage.CHUNKED, Stage.INDEXED)
+        )
         return {
             **{f"judgments {stage}": count for stage, count in stages},
+            **{f"text {check}": checks[check] for check in TextCheck},
             **{f"rows {section}": count for section, count in sections},
             "rows with a paragraph number": numbered or 0,
         }

@@ -6,12 +6,10 @@ import sys
 from dataclasses import asdict
 from datetime import UTC, datetime
 
-from sqlalchemy import inspect
-
 from app.chunking.pipeline import delete_chunks, run, summarize
 from app.chunking.tokens import MODELS, TokenizerError, load_counter
 from app.core.config import get_settings
-from app.db.session import create_db_engine
+from app.db.session import create_db_engine, schema_problem
 
 OUTCOMES = ("chunked", "skipped", "failed")
 
@@ -30,8 +28,8 @@ def main() -> int:
 
     settings = get_settings()
     engine = create_db_engine(settings.database_url)
-    if not inspect(engine).has_table("judgments"):
-        print("The database has no tables. Run: python -m alembic upgrade head", file=sys.stderr)
+    if problem := schema_problem(engine):
+        print(problem, file=sys.stderr)
         return 2
 
     try:

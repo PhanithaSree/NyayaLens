@@ -1,10 +1,10 @@
 # Progress
 
 - **Current phase:** 1 – Working MVP
-- **Current task:** none in progress; waiting for approval
-- **Next proposed task:** 1.5 – local embeddings, ChromaDB and semantic retrieval; needs approval, and the two decisions below first
-- **Blockers:** none for the MVP. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
-- **Test status:** backend 156 of 156 pass; frontend 2 of 2 pass
+- **Current task:** ingestion fixes, steps 1–8 done (committed locally); waiting for approval of step 9
+- **Next proposed task:** 1.5 – local embeddings, ChromaDB and semantic retrieval; needs approval, and the ingestion decisions below first
+- **Blockers:** the new code needs migration 0002, which the main database does not have yet (step 9). Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
+- **Test status:** backend 203 of 203 pass; frontend 2 of 2 pass
 
 ## Completed
 
@@ -19,13 +19,15 @@
 | 2026-12-26 | Phase 1 Task 1.2: SQLite schema with five tables, SQLAlchemy models, first Alembic migration, database tests (written by Claude at the user's request) | `backend/app/db/`, `backend/migrations/`, `backend/tests/test_db.py` |
 | 2026-12-26 | Phase 1 Task 1.3: ingestion command; 50 approved judgments parsed, 0 failed, 8 with warnings | `backend/app/ingestion/`, `backend/tests/test_ingestion.py`, `task-1.3-plan.md` section 6 |
 | 2026-12-26 | Phase 1 Task 1.4: chunking command; 50 judgments chunked for two models, no text lost, none over the limit (written by Claude at the user's request) | `backend/app/chunking/`, `backend/tests/test_chunking.py`, `task-1.4-plan.md` section 10 |
+| 2026-12-26 | Extended ingestion validation on 80 unseen judgments: 74 parsed, 6 refused; **not accepted** (M1, M2, M3 missed); separate database, no code changed | `extended-validation-plan.md` section 10, `validation-sample.csv` |
+| 2026-12-26 | Ingestion fixes, steps 1–7: all criteria passed on the same 80 files; the 50 unchanged. Tested in separate databases | `ingestion-fix-plan.md` section 7, `backend/app/ingestion/`, migration 0002 |
 
 ## Awaiting the user
 
 - Compare a few stored judgments with their PDFs yourself.
-- Review Task 1.4 and approve a local commit.
+- Review `ingestion-fix-plan.md` section 7, then decide on each separately: update the main database (step 9), test on about 20 new judgments (step 10).
+- Check the 10 randomly drawn validation judgments listed there.
 - Task 1.2 is committed; its detailed review was postponed by you.
-- Before Task 1.5: approve the extended validation (50–100 judgments) and the topic mix for about 500.
 - Any time: request permission for Acts from the Legislative Department.
 - Before Task 1.8: check the free limits in your own Groq account, turn on Zero Data Retention, and do not add a payment card.
 

@@ -20,8 +20,9 @@ from app.db.models import (
     Paragraph,
     SectionType,
     Stage,
+    TextCheck,
 )
-from app.db.session import create_db_engine
+from app.db.session import create_db_engine, schema_problem
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 TABLES = {"judgments", "ingestion_status", "paragraphs", "chunks", "chunk_paragraphs"}
@@ -114,6 +115,65 @@ def test_migration_matches_models(engine: Engine, alembic_config: Config, tmp_pa
         )
         assert expected and actual == expected
     from_models.dispose()
+
+
+def test_text_check_migration_keeps_existing_rows(url: str, alembic_config: Config) -> None:
+    command.upgrade(alembic_config, "0001")
+    engine = create_db_engine(url)
+    assert "ingestion_status has no unreadable_pages, warnings" in schema_problem(engine)
+    insert = """
+        INSERT INTO judgments VALUES
+            (1, 'TEST000000000001', '2023_1', 'A versus B', NULL, '[2023] 1 S.C.R. 1',
+             '2023-07-14', NULL, NULL, 'https://example.org', 'CC-BY-4.0', NULL, '2023-07-14');
+        INSERT INTO ingestion_status VALUES (1, 'chunked', NULL, NULL, 3, '2023-07-14 00:00:00');
+        INSERT INTO paragraphs VALUES (7, 1, 1, '4', 2, 3, 'judgment', 'Allowed.');
+        INSERT INTO chunks VALUES (9, 1, 'a', 1, 'Allowed.', 3);
+        INSERT INTO chunk_paragraphs VALUES (9, 7, 0, 8);"""
+
+    def rows() -> list[list[tuple]]:
+        with engine.connect() as connection:
+            tables = sorted(TABLES)
+            return [
+                [tuple(r) for r in connection.execute(text(f"SELECT * FROM {t}"))] for t in tables
+            ]
+
+    with engine.begin() as connection:
+        for statement in insert.split(";")[:-1]:
+            connection.execute(text(statement))
+    before = rows()
+
+    command.upgrade(alembic_config, "head")
+    assert schema_problem(engine) is None
+    with Session(engine) as session:
+        status = session.get(IngestionStatus, 1)
+        assert (status.stage, status.attempts) == ("chunked", 3)
+        assert status.text_check == TextCheck.NOT_CHECKED
+
+    command.downgrade(alembic_config, "0001")
+    assert rows() == before
+    engine.dispose()
+
+
+def test_empty_database_is_reported(tmp_path: Path) -> None:
+    engine = create_db_engine(f"sqlite:///{(tmp_path / 'empty.db').as_posix()}")
+    assert "alembic upgrade head" in schema_problem(engine)
+    engine.dispose()
+
+
+@pytest.mark.parametrize(
+    ("pages", "stored", "expected"),
+    [
+        (None, None, "not checked"),
+        ([], "[]", "no gaps found"),
+        ([8, 17], "[8, 17]", "incomplete"),
+    ],
+)
+def test_not_checked_differs_from_nothing_found(session, pages, stored, expected) -> None:
+    session.add(make_judgment(ingestion_status=make_status(unreadable_pages=pages)))
+    session.commit()
+    session.expire_all()
+    assert session.scalar(text("SELECT unreadable_pages FROM ingestion_status")) == stored
+    assert session.scalars(select(IngestionStatus)).one().text_check == expected
 
 
 # Relationships

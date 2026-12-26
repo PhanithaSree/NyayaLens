@@ -1,6 +1,7 @@
 """Checks a parsed judgment before it is saved."""
 
 import re
+from collections.abc import Collection
 
 from app.db.models import SectionType
 from app.ingestion.parser import ParsedJudgment
@@ -18,7 +19,12 @@ class QualityError(Exception):
     """The text is not good enough to cite."""
 
 
-def check_quality(pages: list[list[Line]], parsed: ParsedJudgment, title: str) -> list[str]:
+def check_quality(
+    pages: list[list[Line]],
+    parsed: ParsedJudgment,
+    title: str,
+    unreadable_pages: Collection[int] = (),
+) -> list[str]:
     """Raises an error for unusable text. Returns warnings for things a person should check."""
     text = "\n".join(line.text for page in pages for line in page)
     unreadable = len(re.findall("[\ufffd\ue000-\uf8ff]", text))
@@ -37,7 +43,9 @@ def check_quality(pages: list[list[Line]], parsed: ParsedJudgment, title: str) -
 
     warnings = list(parsed.warnings)
     for number, page in enumerate(pages, start=1):
-        if sum(len(line.text.split()) for line in page if len(line.text) > 1) < MIN_PAGE_WORDS:
+        if number in unreadable_pages:
+            warnings.append(f"page {number} has a picture or drawn text that cannot be read")
+        elif sum(len(line.text.split()) for line in page if len(line.text) > 1) < MIN_PAGE_WORDS:
             warnings.append(f"page {number} has almost no text")
     return warnings
 

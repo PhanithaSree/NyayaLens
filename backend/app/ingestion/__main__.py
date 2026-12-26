@@ -1,4 +1,4 @@
-"""Command: python -m app.ingestion [--reparse]"""
+"""Command: python -m app.ingestion [--reparse | --check-text]"""
 
 import argparse
 import json
@@ -7,10 +7,8 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sqlalchemy import inspect
-
 from app.core.config import PROJECT_DIR, get_settings
-from app.db.session import create_db_engine
+from app.db.session import create_db_engine, schema_problem
 from app.ingestion.pipeline import count_stored, run
 from app.ingestion.source import SourceError, load_approved_list
 
@@ -24,26 +22,37 @@ def main() -> int:
         "--list", type=Path, default=PROJECT_DIR / "docs" / "ingestion-sample.csv",
         help="approved list of judgments (default: docs/ingestion-sample.csv)",
     )  # fmt: skip
-    parser.add_argument(
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument(
         "--reparse", action="store_true",
         help="replace the stored paragraphs of judgments that are already parsed",
+    )  # fmt: skip
+    choice.add_argument(
+        "--check-text", action="store_true",
+        help="only look for unreadable content in stored judgments, and save the warnings; "
+        "paragraphs and chunks are not changed",
     )  # fmt: skip
     options = parser.parse_args()
 
     settings = get_settings()
     engine = create_db_engine(settings.database_url)
-    if not inspect(engine).has_table("judgments"):
-        print("The database has no tables. Run: python -m alembic upgrade head", file=sys.stderr)
+    if problem := schema_problem(engine):
+        print(problem, file=sys.stderr)
         return 2
 
     results = []
     try:
         for result in run(
-            engine, load_approved_list(options.list), settings.data_dir, reparse=options.reparse
+            engine,
+            load_approved_list(options.list),
+            settings.data_dir,
+            reparse=options.reparse,
+            check_text=options.check_text,
         ):
             results.append(result)
             detail = result.error or "; ".join(result.warnings)
-            print(f"{result.outcome:8} {result.dataset_path:22} {detail}".rstrip())
+            note = "INCOMPLETE: " if result.unreadable_pages else ""
+            print(f"{result.outcome:8} {result.dataset_path:22} {note}{detail}".rstrip())
     except SourceError as error:
         print(f"Stopped: {error}", file=sys.stderr)
         return 2
@@ -63,7 +72,7 @@ def main() -> int:
     return 1 if outcomes["failed"] else 0
 
 
-OUTCOMES = ("parsed", "skipped", "failed")
+OUTCOMES = ("parsed", "checked", "skipped", "failed")
 
 if __name__ == "__main__":
     sys.exit(main())

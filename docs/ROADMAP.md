@@ -20,7 +20,7 @@
 | 1.2 ✅ | SQLite through SQLAlchemy and Alembic; database schema: judgments, paragraphs, chunks, ingestion status [3] | |
 | 1.3 ✅ | Sample ingestion: PDF extraction and metadata; cleaning, headnote separation, paragraphs, quality checks, resuming; `pypdfium2` quality test; 50 approved judgments only (`task-1.3-plan.md`) [4, 5, 6] | |
 | 1.4 ✅ | Legal-aware chunking that keeps paragraph numbers [7] | Chunking |
-| 1.5 | Local embeddings, ChromaDB, semantic retrieval; index the approved 500; measure memory and speed, then reassess PostgreSQL [8, 9, 10] | |
+| 1.5 | Local embeddings, ChromaDB, semantic retrieval; index the 50 MVP judgments; measure memory and speed, then reassess PostgreSQL [8, 9, 10] | |
 | 1.6 | Evaluation set (30–50 questions) and retrieval metrics [17] | Review expected sources |
 | 1.7 | Baseline run; MiniLM vs bge-small comparison [17] | |
 | 1.8 | Free-tier LLM client, response cache, token budget, LangChain RAG chain [11, 12] | |
@@ -30,8 +30,10 @@
 | 1.12 | End-to-end tests, answer evaluation, README, screenshots, demo, free-hosting check [16] | |
 
 **Before Task 1.5, each with its own approval:**
-1. Extended validation of ingestion on 50–100 more judgments.
-2. Legal topic mix for the MVP corpus of about 500, then its download.
+1. ✅ Extended validation of ingestion on 80 unseen judgments. Result: not accepted (`extended-validation-plan.md` section 10).
+2. Decide which ingestion problems to fix, then recheck.
+
+The 50 judgments are the MVP corpus. Expanding it is considered only after the MVP is evaluated (A4).
 
 **Milestone:** ask a question, get a grounded answer, open the cited paragraph.
 

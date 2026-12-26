@@ -22,7 +22,7 @@ The user changed A1 and A4 and approved the rest. Reasons and alternatives are i
 | A1 | **SQLite for Phase 1**, through SQLAlchemy so PostgreSQL stays possible. Reassess in Task 1.5 using measured memory and performance. Never run both during initial development. No Docker in daily work | PostgreSQL, installed natively (the original proposal) | The computer has about 1 GB of free RAM |
 | A2 | **`pypdfium2`** for PDF text. It passed the Task 1.3 test: over 99.9% of words match `pypdf`, and it is much faster | PyMuPDF, whose AGPL license would restrict how we license NyayaLens | Affects the public repository |
 | A3 | **Official India Code links only**, until there is written permission or another clearly permitted source. No automated restricted downloads | A few hand-downloaded PDFs for local use | Phase 3 mapping depends on the result |
-| A4 | **Stratified sample** of about 500 judgments, 2019–2025, from several legal domains. The final distribution comes from the available metadata and planned evaluation questions. Source IDs and provenance are kept. **Changed 2026-12-26:** 50 chosen judgments first, only to validate ingestion; then 50–100 more as a separate stage; topic mix decided just before Task 1.5; no download of up to 1,000 PDFs | 300 criminal and 200 arbitration and contract (the original proposal) | Shapes the evaluation questions and demo |
+| A4 | **Current (user, 2026-12-26): the 50 ingested judgments are the MVP corpus.** The 80 validation judgments only test ingestion. 500 is not a requirement; expansion is considered only after the 50-judgment MVP is finished and evaluated. *Earlier version:* stratified sample of about 500 judgments, 2019–2025, from several legal domains. The final distribution comes from the available metadata and planned evaluation questions. Source IDs and provenance are kept. **Changed 2026-12-26:** 50 chosen judgments first, only to validate ingestion; then 50–100 more as a separate stage; topic mix decided just before Task 1.5; no download of up to 1,000 PDFs | 300 criminal and 200 arbitration and contract (the original proposal) | Shapes the evaluation questions and demo |
 
 ### Other architecture decisions
 
@@ -70,7 +70,7 @@ The user changed A1 and A4 and approved the rest. Reasons and alternatives are i
 | Commentary labelled separately | **Reject for now** | P3 excludes commentary completely, so the label has no use |
 | Never run user or model text as a query | **Accept** | From the MVP, not only Phase 3 |
 | Uploads separated by user, with a warning | **Defer to Phase 5** | |
-| About 500 judgments, 2019–2025 | **Modify** | 50 first, then 50–100 more, then a stratified 500 (A4) |
+| About 500 judgments, 2019–2025 | **Modify** | 50 as the MVP corpus; 500 optional, considered after the MVP is evaluated (A4) |
 | Page citation when no number is found | **Accept** | Merged into P1 |
 | Headnotes stored separately, not evidence | **Accept** | They may guide which judgments we select |
 | Unique key `path` or CNR | **Modify** | CNR only: present in every row and unique across 38,439 judgments |
@@ -106,3 +106,12 @@ The candidates on Acts, LLM, database and Python are covered by A3, A8, A1 and A
 | C2 | One chunk set per model, at its real limit (256 and 512 tokens) | A fair comparison in Task 1.7 | Two sets to store and index |
 | C3 | Overlap of whole sentences, up to 50 and 64 tokens, only inside a split paragraph | Keeps context across a cut without repeating whole paragraphs | Some cuts have no overlap |
 | C4 | Chunk ID is CNR, chunk set and position | The same after every rebuild | A rule change needs a new version in the set name |
+
+## Accepted with the ingestion fix plan (approved by the user on 2026-12-26)
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| I1 | `ingestion_status` gets `unreadable_pages` and `warnings` (migration 0002; not yet applied to the main database) | Later steps can warn the user. Empty means not checked, `[]` means nothing found | Lists are stored as JSON, so SQL cannot easily search inside them |
+| I2 | Refuse a PDF that contains two cases | One record cannot cite two cases correctly | The file is not searchable |
+| I3 | Refuse a judgment when one numbered paragraph has over 5,000 words and over half of the text | Its numbering cannot be trusted | The file is not searchable |
+| I4 | Leave a paragraph unnumbered when unsure | A missing number is safer than a false citation | Some citations need the page instead |

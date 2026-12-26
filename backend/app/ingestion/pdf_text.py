@@ -1,4 +1,4 @@
-"""Reads a PDF as positioned lines of text.
+"""Reads a PDF as positioned lines of text, and finds pages with content that is not text.
 
 Position and size matter here: they show what plain text hides, such as whether
 "6." starts the court's own paragraph 6 or sits inside a quotation.
@@ -13,7 +13,16 @@ import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
 LINE_END_HYPHENS = ("\x02", "\ufffe")  # pdfium's marks for a hyphen that ends a line
+# Some tables are pictures, or have every letter drawn as a shape. No text can be read there.
+MIN_AREA_SHARE = 0.005  # Of the page. Smaller ones are marks, such as a drawn rupee sign
+MAX_SHAPE_GAP = 20  # Shapes further apart than this, up or down the page, are separate areas
+MIN_SHAPE_SEGMENTS = 8  # A table border has fewer; a drawn letter or word has more
+MIN_DRAWING_SEGMENTS = 300  # All such shapes on one page together
+MIN_LETTER_DENSITY = 0.2  # Letters per 100 square points. Readable text measured 0.39 or more
 SUPERSCRIPTS = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+Box = tuple[float, float, float, float]  # Left, bottom, right, top
 
 
 class PdfReadError(Exception):
@@ -50,6 +59,79 @@ def extract_pages(path: Path) -> list[list[Line]]:
         raise PdfReadError(f"Cannot read a page: {error}") from error
     finally:
         document.close()
+
+
+def find_unreadable_pages(path: Path) -> list[int]:
+    """Pages with a picture or drawn letters, and almost no readable text in the same place."""
+    try:
+        document = pdfium.PdfDocument(path)
+    except (pdfium.PdfiumError, FileNotFoundError) as error:
+        raise PdfReadError(f"Cannot open the PDF: {error}") from error
+    try:
+        return [i + 1 for i in range(len(document)) if _has_unreadable_area(document[i])]
+    except pdfium.PdfiumError as error:
+        raise PdfReadError(f"Cannot read a page: {error}") from error
+    finally:
+        document.close()
+
+
+def _has_unreadable_area(page: pdfium.PdfPage) -> bool:
+    width, height = page.get_size()
+    areas = [a for a in _non_text_areas(page) if _size(a) >= MIN_AREA_SHARE * width * height]
+    if not areas:
+        return False
+    text_page = page.get_textpage()
+    try:
+        letters = [
+            text_page.get_charbox(i)
+            for i in range(text_page.count_chars())
+            if not chr(pdfium_c.FPDFText_GetUnicode(text_page, i)).isspace()
+        ]
+    finally:
+        text_page.close()
+    return any(_letter_density(letters, area) < MIN_LETTER_DENSITY for area in areas)
+
+
+def _non_text_areas(page: pdfium.PdfPage) -> list[Box]:
+    """Every picture, and every group of complex shapes."""
+    pictures: list[Box] = []
+    shapes: list[Box] = []
+    segments = 0
+    for item in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE, pdfium_c.FPDF_PAGEOBJ_PATH]):
+        if item.type == pdfium_c.FPDF_PAGEOBJ_IMAGE:
+            pictures.append(item.get_bounds())
+            continue
+        count = pdfium_c.FPDFPath_CountSegments(item.raw)
+        if count >= MIN_SHAPE_SEGMENTS:
+            segments += count
+            shapes.append(item.get_bounds())
+    if segments < MIN_DRAWING_SEGMENTS:
+        return pictures
+
+    groups: list[Box] = []
+    for left, bottom, right, top in sorted(shapes, key=lambda box: -box[3]):
+        if groups and groups[-1][1] - top <= MAX_SHAPE_GAP:
+            last = groups[-1]
+            groups[-1] = (
+                min(last[0], left), min(last[1], bottom), max(last[2], right), max(last[3], top)
+            )  # fmt: skip
+        else:
+            groups.append((left, bottom, right, top))
+    return pictures + groups
+
+
+def _size(box: Box) -> float:
+    left, bottom, right, top = box
+    return max(0, right - left) * max(0, top - bottom)
+
+
+def _letter_density(letters: list[Box], area: Box) -> float:
+    left, bottom, right, top = area
+    inside = sum(
+        left <= (x1 + x2) / 2 <= right and bottom <= (y1 + y2) / 2 <= top
+        for x1, y1, x2, y2 in letters
+    )
+    return 100 * inside / _size(area)
 
 
 def _page_lines(document: pdfium.PdfDocument, index: int) -> list[Line]:
