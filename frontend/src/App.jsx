@@ -6,13 +6,9 @@ import { useEffect, useState } from "react";
 
 import { getHealth } from "./api";
 
-type ApiState =
-  | { kind: "checking" }
-  | { kind: "ready"; version: string }
-  | { kind: "unreachable" };
-
 export default function App() {
-  const [api, setApi] = useState<ApiState>({ kind: "checking" });
+  // kind is "checking", "ready" (with a version) or "unreachable"
+  const [api, setApi] = useState({ kind: "checking" });
 
   useEffect(() => {
     const controller = new AbortController();

@@ -37,7 +37,7 @@ The user changed A1 and A4 and approved the rest. Reasons and alternatives are i
 | A11 | Free-model allowlist and daily budget counter in code | Protects zero spending | Models must be added by hand |
 | A12 | Evidence labels point to single paragraphs, not chunks | A chunk may cover several paragraphs | More work when preparing evidence |
 | A13 | UI says "Source located", never "Verified", in the MVP | The check proves existence, not support | Less impressive, but true |
-| A14 | TypeScript and Material UI in the frontend | Catches API mismatches | Slightly more to learn |
+| A14 | **JavaScript** and Material UI in the frontend (changed from TypeScript at the user's request, 2026-12-26) | Matches the user's preferred stack | API mismatches are not caught before running; tests cover this instead |
 | A15 | No login in the MVP; it runs on this computer only | Smaller scope | Must be revisited before any public link |
 
 ### Verdicts on P1–P6

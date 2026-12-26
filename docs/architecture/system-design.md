@@ -76,7 +76,7 @@ Task 1.5 will measure actual memory. If the API exceeds 1 GB, we switch the embe
 | Orchestration | LangGraph | Later features become nodes; core learning goal | More setup than plain functions | Plain Python: enough for the MVP alone, but would be rewritten |
 | RAG building blocks | LangChain, only for prompts, model calls and structured output | Learning goal; easy provider change | Frequent version changes, so versions are pinned | Using it everywhere would hide the logic you want to learn |
 | PDF text | `pypdfium2` first; `pdfplumber` if we need text positions | Permissive licenses [Fact] | Must pass a small extraction-quality test in Task 1.3 before we commit to it | **PyMuPDF**: good, but AGPL [Fact], which would restrict how we license NyayaLens |
-| Frontend | React, Vite, TypeScript, Material UI, Axios | Your stack; types catch API mismatches | MUI adds size | Plain CSS: lighter, slower to build |
+| Frontend | React, Vite, JavaScript, Material UI, Axios | Your stack | API mismatches are not caught before running, so tests matter more; MUI adds size | TypeScript: used at first, then replaced at your request. Plain CSS: lighter, slower to build |
 | Background work | A command-line ingestion tool | Nothing extra to run | No live progress until Phase 5 | Celery and Redis: not justified for one user |
 | Logs | Standard Python logging as JSON | Free and private | No dashboard | LangSmith: sends data to a third party |
 

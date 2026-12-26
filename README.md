@@ -40,7 +40,7 @@ Settings are optional. To change them, copy `backend/.env.example` to `backend/.
 | `backend/` | `.venv\Scripts\python -m ruff check .` |
 | `backend/` | `.venv\Scripts\python -m alembic check` (models match the migrations) |
 | `frontend/` | `npm test` |
-| `frontend/` | `npm run build` (includes type checks) |
+| `frontend/` | `npm run build` |
 
 ## Documentation
 
