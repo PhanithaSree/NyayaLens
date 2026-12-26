@@ -10,6 +10,8 @@ requires-python = ">=3.11,<3.12"
 dependencies = [
     "alembic==1.20.1",
     "fastapi==0.168.5",
+    "numpy==2.4.6",
+    "onnxruntime==1.32.0",
     "pyarrow==27.0.0",
     "pydantic-settings==2.16.4",
     "pypdfium2==5.16.0",

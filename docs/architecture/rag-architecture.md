@@ -57,10 +57,12 @@ These are test conditions, not an algorithm. Indian Legal RAG shows why they mat
 |---|---|---|
 | Input limit | 256 tokens | 512 tokens |
 | Vector size | 384 | 384 |
-| Index 500 judgments | About 30 minutes [Estimate] | About 1.7 hours [Estimate] |
+| Embed the 50 MVP judgments | About 4 minutes [Estimate from Task 1.5a] | About 7 minutes [Estimate from Task 1.5a] |
+| Pooling | Average of all tokens | First token |
 | License | Apache-2.0 | MIT |
 
-- Each model has its own Chroma collection, whose name includes the model and chunking version.
+- Vectors are first saved as checked files (`../task-1.5a-plan.md`). Task 1.5b loads them into ChromaDB.
+- Each model has its own Chroma collection, named like its chunk set. Both models give 384 numbers, so our code must check that model and collection match.
 - The query must use the same model as the index. The API checks this at startup.
 - bge-small's recommended question prefix is applied to questions only.
 - Task 1.7 decides. If the difference is within the noise, choose MiniLM for speed and memory.

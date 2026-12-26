@@ -1,11 +1,11 @@
 # Progress
 
 - **Current phase:** 1 – Working MVP
-- **Current task:** none; ingestion rules frozen with known limitations (`DECISIONS.md`, I5)
-- **Next proposed task:** 1.5 – local embeddings, ChromaDB and semantic retrieval; needs separate approval
+- **Current task:** none; Task 1.5a completed and approved (`task-1.5a-plan.md`)
+- **Next proposed task:** 1.5b – two ChromaDB collections, semantic retrieval, PostgreSQL review; needs separate approval
 - **Known limitation:** paragraph numbers are unreliable in parts of `2019_14_781_817`, `2023_15_821_840`, `2019_12_768_795` and `2022_4_556_588`. A citation-safety strategy is required before these sources appear in user-facing answers (`DECISIONS.md`, I6)
-- **Blockers:** none for Task 1.5. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
-- **Test status:** backend 203 of 203 pass; frontend 2 of 2 pass
+- **Blockers:** none for Task 1.5b. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
+- **Test status:** backend 240 of 240 pass; frontend 2 of 2 pass
 
 ## Completed
 
@@ -24,11 +24,12 @@
 | 2026-12-26 | Ingestion fixes, steps 1–7: all criteria passed on the same 80 files; the 50 unchanged. Tested in separate databases | `ingestion-fix-plan.md` section 7, `backend/app/ingestion/`, migration 0002 |
 | 2026-12-26 | Main database: backup, migration 0002, text check; stored data unchanged | `data/nyayalens.db`, `data/backups/` (not in Git) |
 | 2026-12-26 | Ingestion recheck on 22 new judgments: no M rule broken (M3's unreadable-content warning untested); Q4 (86.4%) and Q6 (2 of 5) miss; some paragraph numbers missed. Rules frozen by the user | `ingestion-recheck-plan.md` section 7 |
+| 2026-12-26 | Phase 1 Task 1.5a: vectors for both chunk sets (3,996 and 2,743) with ONNX Runtime, saved as files; E1–E11 pass; database unchanged | `backend/app/embedding/`, `backend/tests/test_embedding.py`, `task-1.5a-plan.md` |
 
 ## Awaiting the user
 
 - Compare a few stored judgments with their PDFs yourself.
-- Approve Task 1.5 separately.
+- Approve Task 1.5b separately.
 - Agree a citation-safety strategy before sources are shown to users.
 - Check the 10 randomly drawn validation judgments listed in `ingestion-fix-plan.md` section 7.
 - Task 1.2 is committed; its detailed review was postponed by you.

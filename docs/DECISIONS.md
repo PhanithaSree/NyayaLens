@@ -122,3 +122,14 @@ The candidates on Acts, LLM, database and Python are covered by A3, A8, A1 and A
 |---|---|---|---|
 | I5 | Freeze the ingestion rules as in commit `f5e10b9` | No critical rule was broken on 22 new judgments (M3's unreadable-content warning was not tested) | Some paragraph numbers are missed, in 4 known MVP judgments (`ingestion-recheck-plan.md` section 7) |
 | I6 | Known unreliable paragraph numbers are never shown as verified legal citations. An explicit citation-safety strategy is required before those sources appear in user-facing answers | A paragraph can exist in the database and still carry the wrong number, so the existence check alone (D4) does not catch this | The strategy is **not designed yet**; it needs its own approval |
+
+## Accepted for Task 1.5 (approved by the user on 2026-12-26)
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| V1 | Split Task 1.5: **1.5a** creates and checks the vectors; **1.5b** adds ChromaDB, search and the PostgreSQL review, with its own approval | One new thing at a time, so errors are easier to find | One more step |
+| V2 | **ONNX Runtime** instead of Sentence Transformers for embedding | Less RAM on this computer: 259 and 313 MB, against 510 and 568 MB with Sentence Transformers on 20 texts; no PyTorch; ChromaDB needs it anyway | We write the pooling step ourselves, so it is compared with the official output |
+| V3 | Vectors are first saved as `.npz` files, one per judgment, in `data/embeddings/<chunk set>/`. Later they are loaded into **two separate ChromaDB collections**, one per model | Vectors are checked before ChromaDB is involved, exact search stays possible for evaluation, and a damaged index can be refilled | About 10 MB, and a second store to keep in step |
+| V4 | Embed both chunk sets, each only with its own model | Task 1.7 chooses with evidence | Two sets to keep |
+| V5 | Every vector file carries a fingerprint of everything that changes the vectors: model version, weights, tokenizer, limit and pooling | Both models give 384 numbers, so a mix-up causes no error by itself | Changing any of these means embedding again |
+| V6 | Keep V2 and V3 after comparing them again with Sentence Transformers writing straight into ChromaDB (user, 2026-12-26) | ChromaDB 1.5.9 compares only the *name* of the embedding function, which is the same for both models, so it would not notice a mix-up. Checks and tests for this already exist here | More code of our own; the alternative would also have worked |

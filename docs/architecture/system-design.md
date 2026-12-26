@@ -38,11 +38,11 @@ flowchart LR
 | Measured [Fact] | Value |
 |---|---|
 | RAM free with VS Code and Claude open | 0.8–1.2 GB |
-| MiniLM: peak memory while embedding | 267 MB |
-| bge-small: peak memory while embedding | 639 MB |
+| MiniLM: peak RAM while embedding all chunks | 259 MB |
+| bge-small: peak RAM while embedding all chunks | 313 MB |
 | Embedding one question, either model | Under 20 ms |
 
-These embedding figures use ONNX Runtime with batches of 8. Sentence Transformers uses PyTorch by default and will need more; we have not measured it.
+The embedding figures are from Task 1.5a, with ONNX Runtime and at most 2,048 tokens per batch. Reserved memory, which can include swap, was 484 and 576 MB (`../task-1.5a-plan.md`). A short early test had shown 267 and 639 MB.
 
 | Running the app | Memory [Estimate] |
 |---|---|
@@ -60,7 +60,7 @@ This is more than is currently free, so some programs must be closed. The design
 - **No local LLM** in the plan.
 - One API worker process.
 
-Task 1.5 will measure actual memory. If the API exceeds 1 GB, we switch the embedder from PyTorch to ONNX.
+The embedder uses ONNX Runtime, not PyTorch (decision V2). Task 1.5b will measure the memory of the API with search.
 
 ## 3. Technology choices
 
@@ -68,10 +68,10 @@ Task 1.5 will measure actual memory. If the API exceeds 1 GB, we switch the embe
 |---|---|---|---|---|
 | Language | Python 3.11 | Current LangChain, LangGraph and FastAPI need 3.11+ [Fact]; already installed | Installed copy is 3.11.1, an early release, and should be updated | 3.10: support ended. 3.14: compatibility unchecked |
 | API | FastAPI + Pydantic | Typed validation, automatic API docs | None significant here | Flask: more manual validation |
-| Database | **SQLite for Phase 1** | One file, no server, least memory | One writer at a time; looser type checks; fewer features | **PostgreSQL**: stronger constraints and concurrency, and still the long-term option. Reassessed in Task 1.5 |
+| Database | **SQLite for Phase 1** | One file, no server, least memory | One writer at a time; looser type checks; fewer features | **PostgreSQL**: stronger constraints and concurrency, and still the long-term option. Reassessed in Task 1.5b |
 | Database access | SQLAlchemy + Alembic | Schema changes are recorded; keeps a move to PostgreSQL possible | Some learning effort | Raw SQL: less code at first, harder to evolve |
 | Vectors | ChromaDB, embedded mode | In your stack; no server; 500 judgments need about 25–50 MB of vectors [Estimate] | Must be kept in step with the database; one process should write at a time | pgvector: a single store, but harder to set up on Windows. FAISS: no metadata handling |
-| Embeddings | MiniLM or bge-small, chosen by Task 1.7 | Local and free | bge is about 6 times slower to index [Fact] | Paid APIs: ruled out |
+| Embeddings | MiniLM or bge-small with ONNX Runtime, chosen by Task 1.7 | Local and free | bge-small is about 2.6 times slower to index [Fact, Task 1.5a] | Sentence Transformers: more RAM and about 48 packages. Paid APIs: ruled out |
 | LLM | Groq `gpt-oss-120b` | Strict output schema, no input retention by default, tool calling [Fact] | Small daily limit; needs internet | Gemini: may use inputs for training. OpenRouter: 50 requests/day. Ollama: too heavy |
 | Orchestration | LangGraph | Later features become nodes; core learning goal | More setup than plain functions | Plain Python: enough for the MVP alone, but would be rewritten |
 | RAG building blocks | LangChain, only for prompts, model calls and structured output | Learning goal; easy provider change | Frequent version changes, so versions are pinned | Using it everywhere would hide the logic you want to learn |
@@ -92,7 +92,7 @@ Rules for all database code, starting in Task 1.2:
 
 This makes a move *possible*, not free: data must still be copied and all tests run again on PostgreSQL.
 
-**Reassessment in Task 1.5.** First measure the app with SQLite: memory, query time, and indexing time. Move only if SQLite causes a measured problem and there is enough free memory. The two databases never run at the same time during initial development.
+**Reassessment in Task 1.5b.** First measure the app with SQLite: memory, query time, and indexing time. Move only if SQLite causes a measured problem and there is enough free memory. The two databases never run at the same time during initial development.
 
 ## 4. Backend structure
 
@@ -103,8 +103,10 @@ backend/app/
   api/         routes and request/response schemas
   core/        settings, logging, errors
   db/          models and sessions
-  ingestion/   download, parse, chunk, index
-  retrieval/   embedder, vector search
+  ingestion/   download, parse
+  chunking/    split paragraphs to fit each model
+  embedding/   models, embedder, vector files
+  retrieval/   vector search
   graph/       state, nodes, routing
   llm/         client, cache, budget, prompts
 backend/migrations/   Alembic database migrations

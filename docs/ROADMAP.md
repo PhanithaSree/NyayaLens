@@ -20,7 +20,8 @@
 | 1.2 ✅ | SQLite through SQLAlchemy and Alembic; database schema: judgments, paragraphs, chunks, ingestion status [3] | |
 | 1.3 ✅ | Sample ingestion: PDF extraction and metadata; cleaning, headnote separation, paragraphs, quality checks, resuming; `pypdfium2` quality test; 50 approved judgments only (`task-1.3-plan.md`) [4, 5, 6] | |
 | 1.4 ✅ | Legal-aware chunking that keeps paragraph numbers [7] | Chunking |
-| 1.5 | Local embeddings, ChromaDB, semantic retrieval; index the 50 MVP judgments; measure memory and speed, then reassess PostgreSQL [8, 9, 10] | |
+| 1.5a ✅ | Local embeddings with ONNX Runtime for both chunk sets, saved as checked vector files (`task-1.5a-plan.md`) [8] | |
+| 1.5b | Two ChromaDB collections filled from those files; semantic retrieval; measure memory and speed, then reassess PostgreSQL [9, 10] | |
 | 1.6 | Evaluation set (30–50 questions) and retrieval metrics [17] | Review expected sources |
 | 1.7 | Baseline run; MiniLM vs bge-small comparison [17] | |
 | 1.8 | Free-tier LLM client, response cache, token budget, LangChain RAG chain [11, 12] | |

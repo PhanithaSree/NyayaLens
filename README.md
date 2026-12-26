@@ -2,7 +2,7 @@
 
 An evidence-grounded research assistant for Indian Supreme Court judgments.
 
-> **Status: early development.** Two commands load 50 sample judgments into a local database and split them into chunks. There is no search, no LLM and no legal content in the UI yet.
+> **Status: early development.** Three commands load 50 sample judgments into a local database, split them into chunks, and create their embeddings. There is no search, no LLM and no legal content in the UI yet.
 
 NyayaLens is a research tool, not a substitute for qualified legal advice.
 
@@ -58,6 +58,22 @@ This splits each judgment into pieces that fit the embedding models. The first r
 |---|---|
 | `--rebuild` | Replaces the stored chunks |
 | `--delete` | Removes all chunks. Needed before `app.ingestion --reparse` |
+
+## Create the embeddings
+
+From `backend/`, after creating the chunks, one model at a time:
+
+```powershell
+.venv\Scripts\python -m app.embedding minilm-256-v1
+.venv\Scripts\python -m app.embedding bge-small-512-v1
+```
+
+This runs on your computer, without an account or API key. The first run downloads the model (90 MB and 133 MB). The vectors are saved in `data/embeddings/`; the database is only read. If it stops midway, run it again to continue.
+
+| Option | Effect |
+|---|---|
+| `--check` | Compares the vectors with the chunks and changes nothing |
+| `--rebuild` | Creates every vector again |
 
 ## Checks
 
