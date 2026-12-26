@@ -1,6 +1,6 @@
-# Task 1.3 plan: PDF text and metadata
+# Task 1.3: PDF text and metadata (plan and results)
 
-Status: **waiting for approval.** No Task 1.3 code is written and no PDFs are downloaded into the project.
+Status: **done on 2026-12-26.** Results are in section 6. Sections 1–5 are the approved plan, corrected where the real files showed something different.
 
 ## 1. Scope
 
@@ -40,20 +40,22 @@ flowchart LR
 |---|---|
 | The judgment starts in four ways (table in section 5) | Recognise all four. If none is found, mark the file failed; never guess |
 | "ORDER" can also appear inside a judgment | Only a heading in the right position counts as the start |
-| All 20 newer-layout files end with editor's text, such as "Headnotes prepared by" | Store it as `other`, never as the court's words |
+| All 50 files end with an editor's line, such as "Headnotes prepared by" or "Nidhi Jain Appeal allowed." | Store it as `other`, never as the court's words |
 | Separate opinions, orders and quoted lists restart at 1 | A restart is accepted only at a new opinion or order. Otherwise the number is left empty |
 | Some paragraphs have no number | Keep the text and leave the number empty |
 | One page (number 26, page 17) has only its header as text | Report pages with too little text for a manual look |
 
 ## 4. Files, downloads and tests
 
-**Files:** `backend/app/ingestion/{__init__,__main__,source,pdf_text,parser,pipeline}.py`, `backend/tests/test_ingestion.py`; changes to `config.py`, `.env.example`, `pyproject.toml`, `README.md` and `docs/`.
+**Files:** `backend/app/ingestion/{__init__,__main__,source,pdf_text,parser,quality,pipeline}.py`, `backend/tests/test_ingestion.py`; changes to `config.py`, `.env.example`, `pyproject.toml`, `README.md` and `docs/`.
 
-| Download (after approval) | Size |
+| Planned download | Size |
 |---|---|
 | 50 PDFs | 20.4 MB, exact |
 | Metadata files for 2019–2025 | 6.5 MB |
 | `pypdfium2` and `pyarrow` | About 35 MB |
+
+Only the two libraries were downloaded. The PDFs and metadata were already on this computer from Task 0.4, so we checked and copied them.
 
 **Tests**
 
@@ -134,3 +136,46 @@ flowchart LR
 | 48 | [P. Nallammal v. State By The Inspector Of Police, Vigilance An…](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2025/english/2025_5_1854_1890_EN.pdf) | 37 | 267 KB | C | Two full judgments, each under its own "Judgment" heading (pages 5 and 17) |
 | 49 | [Ramayana Ispat Pvt. Ltd. And Anr. v. State Of Rajasthan & Ors.](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2025/english/2025_4_436_487_EN.pdf) | 52 | 304 KB | C | 52 pages with 70 paragraphs and many bracketed lists like (1) |
 | 50 | [M/S U.P. Asbestos Limited v. State Of Rajasthan & Others](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2025/english/2025_9_1419_1489_EN.pdf) | 71 | 372 KB | C | 71 pages with an index, decimal numbers (10.1.1), and no outcome in the metadata |
+
+## 6. Results
+
+### Source files
+
+All 50 PDFs were found locally. Each matched the approved list on size and MD5, so none was downloaded. The list now also holds a SHA-256 for each file, and the command checks it.
+
+### `pypdfium2` test (decision A2): passed
+
+Compared with `pypdf` on the 50 PDFs, over 99.9% of words were the same (561,390 shared, of 561,719 and 561,471). There were no unreadable characters. Plain text took about 6 seconds against 139.
+
+### Real run
+
+| Check | Result |
+|---|---|
+| Judgments parsed / failed | 50 / 0 |
+| Judgments with paragraph numbers | 48. The other two (15 and 37) print none |
+| Stored rows | 2,704 judgment, 1,453 headnote, 1,225 other |
+| Rows with a paragraph number | 2,462, holding 99.5% of the judgment words |
+| Words lost in parsing | None, apart from page headers and margin letters |
+| Metadata and SHA-256 compared with the source | 50 of 50 match |
+| Stopped by force after 25 seconds, then run again | Continued, with no duplicates |
+| Backend tests | 96 of 96 pass |
+
+**Check by eye:** Claude compared 39 page images from 20 judgments with the stored rows, covering all four start styles. No wrong number or boundary was found. This was two pages per judgment at most, not a full reading.
+
+### Warnings (8 judgments)
+
+| No. | Warning | Cause |
+|---|---|---|
+| 12, 30, 39, 50 | No paragraph 1 | The first paragraph is printed without a number |
+| 24 | No paragraph 7 | It is indented like a quotation, so its text is inside paragraph 6 |
+| 26 | Page 17 has almost no text | A table with no readable text. **Its content is missing from our data** |
+| 15, 37 | No paragraph numbers | None are printed; these will be cited by page |
+
+### Known limits
+
+- **Numbers can repeat within a judgment.** Seven of the 50 contain separate opinions or orders that restart the numbering, giving 182 repeated numbers. A citation such as "paragraph 5" also needs the page or the judge.
+- **Some paragraphs are very long.** Quotations stay with the paragraph that quotes them. The median is 111 words, 39 rows have over 1,000, and the longest has 5,429. Chunking must split these.
+- Tables become plain text, and footnotes are stored as `other`.
+- The case title and list of judges are labelled `headnote`.
+- Some source PDFs have missing spaces, such as "petitionfor". We keep them as they are.
+- The rules were adjusted on these same 50 files, so this does not show accuracy on other judgments.

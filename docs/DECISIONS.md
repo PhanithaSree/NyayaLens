@@ -20,7 +20,7 @@ The user changed A1 and A4 and approved the rest. Reasons and alternatives are i
 | ID | Decision | Main alternative | Why it matters |
 |---|---|---|---|
 | A1 | **SQLite for Phase 1**, through SQLAlchemy so PostgreSQL stays possible. Reassess in Task 1.5 using measured memory and performance. Never run both during initial development. No Docker in daily work | PostgreSQL, installed natively (the original proposal) | The computer has about 1 GB of free RAM |
-| A2 | **`pypdfium2`** for PDF text, if it passes a small extraction-quality test in Task 1.3 | PyMuPDF, whose AGPL license would restrict how we license NyayaLens | Affects the public repository |
+| A2 | **`pypdfium2`** for PDF text. It passed the Task 1.3 test: over 99.9% of words match `pypdf`, and it is much faster | PyMuPDF, whose AGPL license would restrict how we license NyayaLens | Affects the public repository |
 | A3 | **Official India Code links only**, until there is written permission or another clearly permitted source. No automated restricted downloads | A few hand-downloaded PDFs for local use | Phase 3 mapping depends on the result |
 | A4 | **Stratified sample** of about 500 judgments, 2019–2025, from several legal domains. The final distribution comes from the available metadata and planned evaluation questions. Source IDs and provenance are kept. **Changed 2026-12-26:** 50 chosen judgments first, only to validate ingestion; then 50–100 more as a separate stage; topic mix decided just before Task 1.5; no download of up to 1,000 PDFs | 300 criminal and 200 arbitration and contract (the original proposal) | Shapes the evaluation questions and demo |
 

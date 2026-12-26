@@ -2,7 +2,7 @@
 
 An evidence-grounded research assistant for Indian Supreme Court judgments.
 
-> **Status: early development.** The project skeleton and an empty database exist. There is no search, no LLM and no legal content yet.
+> **Status: early development.** A command loads 50 sample judgments into a local database. There is no search, no LLM and no legal content in the UI yet.
 
 NyayaLens is a research tool, not a substitute for qualified legal advice.
 
@@ -32,6 +32,18 @@ Open <http://localhost:5173>. API documentation is at <http://127.0.0.1:8000/doc
 
 Settings are optional. To change them, copy `backend/.env.example` to `backend/.env`.
 
+## Load the sample judgments
+
+From `backend/`, after the `alembic` command:
+
+```powershell
+.venv\Scripts\python -m app.ingestion
+```
+
+It downloads only the 50 judgments listed in `docs/ingestion-sample.csv` (about 20 MB, plus 6.5 MB of metadata), checks each file, and stores the text with its paragraph and page numbers. Files already in `data/raw/` are not downloaded again. If it stops midway, run it again to continue. Add `--reparse` to process every judgment again.
+
+Each run writes a report to `data/reports/`. The `data/` folder is not in Git.
+
 ## Checks
 
 | From | Command |
@@ -41,6 +53,10 @@ Settings are optional. To change them, copy `backend/.env.example` to `backend/.
 | `backend/` | `.venv\Scripts\python -m alembic check` (models match the migrations) |
 | `frontend/` | `npm test` |
 | `frontend/` | `npm run build` |
+
+## Data source
+
+Judgments come from the [Indian Supreme Court Judgments](https://registry.opendata.aws/indian-supreme-court-judgments/) dataset, licensed CC-BY-4.0, which is built from the court's eSCR portal. We extract and clean the text, so it can differ from the PDF. Check the official source before relying on it.
 
 ## Documentation
 

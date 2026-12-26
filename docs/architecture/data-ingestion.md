@@ -95,11 +95,16 @@ erDiagram
 2. If numbering is not found, the text is stored in page order with an empty number. The citation then reads "PDF page 12 (paragraph number not detected)". PDF pages are counted from 1 and can differ from the printed page.
 3. Section types are `judgment`, `headnote` and `other`. Only `judgment` is searched or cited.
 4. If the start of the judgment cannot be found reliably, the file is marked failed for review. Guessing could present a headnote as the court's words.
-5. Editor's text after the judgment, such as "Headnotes prepared by", is stored as `other`. All 20 newer-layout files in the Task 1.3 sample have it [Fact].
+5. Editor's text after the judgment, such as "Headnotes prepared by", is stored as `other`. All 50 files in the Task 1.3 sample end with an editor's line [Fact].
+6. Numbering may restart only at a new opinion or order. The same number can then appear twice in one judgment (7 of the 50 [Fact]), so a citation also needs the page or the judge.
+7. A quotation, and any number inside it, stays with the paragraph that quotes it.
+8. Short headings are stored as `judgment` without a number. Footnotes, judge names and contents lists are stored as `other`.
+
+The parser uses the position and size of each line, not only its words. That is how it tells a paragraph number from a number in a quotation.
 
 **Quality checks:** text on every page, enough words per page, few unreadable characters, numbers in order, title matching the metadata. The report shows how many passed, failed and lack paragraph numbers.
 
-Task 1.3 will check at least 20 judgments by hand. OCR is not needed, because every sampled PDF had text [Fact]. It is added with uploads in Phase 5, which may include scans.
+Results for the first 50 are in `../task-1.3-plan.md`, section 6. OCR is not needed, because every sampled PDF had text [Fact]. It is added with uploads in Phase 5, which may include scans.
 
 ## 5. Attribution
 

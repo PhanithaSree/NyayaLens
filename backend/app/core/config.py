@@ -21,6 +21,8 @@ class Settings(BaseSettings):
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     api_docs_enabled: bool = True
+    # Downloaded PDFs, metadata and reports. Never committed to Git.
+    data_dir: Path = PROJECT_DIR / "data"
     # SQLite in Phase 1. A custom address should use an absolute path.
     database_url: str = f"sqlite:///{(PROJECT_DIR / 'data' / 'nyayalens.db').as_posix()}"
 
