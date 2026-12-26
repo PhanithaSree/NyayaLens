@@ -8,8 +8,10 @@ version = "0.1.0"
 description = "NyayaLens API"
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "alembic==1.20.1",
     "fastapi==0.168.5",
     "pydantic-settings==2.16.4",
+    "sqlalchemy==2.1.10",
     "uvicorn==0.58.0",
 ]
 

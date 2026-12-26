@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
+PROJECT_DIR = BACKEND_DIR.parent
 
 
 class Settings(BaseSettings):
@@ -20,6 +21,8 @@ class Settings(BaseSettings):
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     api_docs_enabled: bool = True
+    # SQLite in Phase 1. A custom address should use an absolute path.
+    database_url: str = f"sqlite:///{(PROJECT_DIR / 'data' / 'nyayalens.db').as_posix()}"
 
 
 @lru_cache

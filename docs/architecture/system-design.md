@@ -107,6 +107,7 @@ backend/app/
   retrieval/   embedder, vector search
   graph/       state, nodes, routing
   llm/         client, cache, budget, prompts
+backend/migrations/   Alembic database migrations
 backend/evaluation/   questions, metrics, runner
 backend/tests/
 frontend/src/

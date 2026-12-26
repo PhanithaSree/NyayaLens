@@ -88,3 +88,12 @@ The candidates on Acts, LLM, database and Python are covered by A3, A8, A1 and A
 | Corrective retry (as in Ratio) | Needs three LLM calls; our limit is two |
 | HyDE | Lowered recall in Ratio's own test, and costs an LLM call |
 | Cached answers for *similar* questions | "Section 302" and "Section 304" look alike but are different law |
+
+## Accepted in Task 1.2 (schema approved by the user on 2026-12-26)
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| S1 | Five tables, with `chunk_paragraphs` linking chunks to paragraphs | A chunk can cover several paragraphs, and a paragraph can be split across chunks | One extra join |
+| S2 | `ingestion_status` separate from `judgments`; `ingestion_runs` postponed | Case facts and process state change for different reasons | No history of past runs yet |
+| S3 | Paragraph numbers are text and may repeat; `position` is the unique order | Forms like "12.1", and separate opinions that restart at 1 | A citation needs more than the number to be unique |
+| S4 | The database enforces the rules (unique, foreign key, allowed values) | A bug elsewhere cannot store invalid data | Changing an allowed value needs a migration |

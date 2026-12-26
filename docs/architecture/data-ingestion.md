@@ -57,16 +57,30 @@ Headnotes may guide *selection*, never evidence. A manifest records CNR, dataset
 
 ## 3. Database tables
 
+**Built in Task 1.2** (code: `backend/app/db/models.py`)
+
 | Table | Main contents |
 |---|---|
-| `judgments` | Our ID, **CNR (unique)**, dataset path, title, neutral and SCR citations, decision date, outcome, judge as listed, source URL, checksum, dataset date, license, status |
-| `paragraphs` | Judgment, order, paragraph number **or empty**, page start and end, section type, original text |
-| `chunks` | Judgment, chunking version, model, token count, text |
-| `chunk_paragraphs` | Which paragraphs each chunk covers |
-| `ingestion_runs` | Start, end, counts, settings, errors |
-| `research_runs` | One row per question; see `system-design.md`, section 9 |
-| `llm_cache`, `llm_usage` | Cached answers and the daily budget |
+| `judgments` | Our ID, **CNR (unique)**, dataset path, title, neutral and SCR citations, decision date, outcome, judges as listed, source URL, license, checksum |
+| `ingestion_status` | One row per judgment: stage, failed step, error, attempts |
+| `paragraphs` | Judgment, position, paragraph number **or empty**, PDF page start and end, section type, original text |
+| `chunks` | Judgment, chunk set (model and chunking version), position, text, token count |
+| `chunk_paragraphs` | Which paragraphs each chunk covers, and which characters of each |
 
+```mermaid
+erDiagram
+  judgments ||--o| ingestion_status : "has"
+  judgments ||--o{ paragraphs : "contains"
+  judgments ||--o{ chunks : "is split into"
+  chunks ||--o{ chunk_paragraphs : "covers"
+  paragraphs ||--o{ chunk_paragraphs : "appears in"
+```
+
+**Added when a task needs them:** `research_runs` (one row per question; see `system-design.md`, section 9), `llm_cache`, `llm_usage`, and possibly `ingestion_runs`.
+
+- **Deletion:** removing a judgment removes everything under it. Removing chunks keeps the paragraphs. A paragraph cannot be removed while a chunk points to it.
+- **Not enforced by the database:** that a chunk and its linked paragraph belong to the *same* judgment, and that every judgment has a status row and every chunk at least one link. The code that writes them must check this (Tasks 1.3 and 1.4).
+- **Migrations** run with foreign keys off, because SQLite changes a table by copying and dropping it. In our test, the same change with them on deleted the dependent paragraphs. All keys are checked at the end of each migration.
 - **Unique key:** CNR. It is present in every row and unique across all 38,439 judgments [Fact, checked in this task]. Neutral citations cannot be used, because 96 are shared by more than one document [Fact].
 - **Year:** taken from the decision date. 5,181 rows are repeats stored under a second year [Fact].
 - **Judge:** shown as "judge listed in the source", because the list can be incomplete [Fact].
@@ -75,7 +89,7 @@ Headnotes may guide *selection*, never evidence. A manifest records CNR, dataset
 ## 4. Paragraph rules
 
 1. A number is stored only if it is found in the text **and** fits the sequence. We never invent or fill in a number.
-2. If numbering is not found, the text is stored in page order with an empty number. The citation then reads "page 412 (paragraph number not detected)".
+2. If numbering is not found, the text is stored in page order with an empty number. The citation then reads "PDF page 12 (paragraph number not detected)". PDF pages are counted from 1 and can differ from the printed page.
 3. Section types are `judgment`, `headnote` and `other`. Only `judgment` is searched or cited.
 4. If the start of the judgment cannot be found reliably, the file is marked failed for review. Guessing could present a headnote as the court's words.
 
