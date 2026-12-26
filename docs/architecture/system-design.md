@@ -1,0 +1,188 @@
+# System design
+
+Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`.
+
+## 1. Overview
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[React + Vite]
+  end
+  subgraph API["FastAPI process"]
+    R[Routes, validation, limits] --> G[LangGraph workflow]
+    G --> RET[Retriever + query embedder]
+    G --> CHK[Citation check: code]
+    G --> LLMC[LLM client + cache + daily budget]
+  end
+  subgraph Offline["Ingestion command, run separately"]
+    ING[Download, parse, chunk, embed]
+  end
+  UI -->|HTTP| R
+  RET --> CH[(ChromaDB files: vectors)]
+  RET --> DB[(SQLite file: text and metadata)]
+  CHK --> DB
+  ING --> DB
+  ING --> CH
+  S3[(Public judgments dataset)] --> ING
+  LLMC -->|question + public judgment text| GROQ[Groq free plan]
+```
+
+**Two rules shape the design**
+
+1. **The relational database holds the truth.** It is SQLite in Phase 1. Chroma holds only vectors and IDs, and can be rebuilt at any time.
+2. **The LLM writes sentences, not facts about sources.** Case names, citations, paragraph numbers and links shown to the user come from the database.
+
+## 2. Fitting an 8 GB computer
+
+| Measured [Fact] | Value |
+|---|---|
+| RAM free with VS Code and Claude open | 0.8–1.2 GB |
+| MiniLM: peak memory while embedding | 267 MB |
+| bge-small: peak memory while embedding | 639 MB |
+| Embedding one question, either model | Under 20 ms |
+
+These embedding figures use ONNX Runtime with batches of 8. Sentence Transformers uses PyTorch by default and will need more; we have not measured it.
+
+| Running the app | Memory [Estimate] |
+|---|---|
+| FastAPI, LangGraph, Chroma, one embedding model | 0.6–0.9 GB |
+| SQLite | Inside the API process; no separate server |
+| Vite development server | 0.2–0.3 GB |
+| One browser tab | 0.3–0.5 GB |
+| **Total** | **1.1–1.7 GB** |
+
+This is more than is currently free, so some programs must be closed. The design therefore requires:
+
+- **No Docker for daily development.** Docker Desktop runs a Linux virtual machine and would compete for the same RAM. Docker files come in Phase 5.
+- **Indexing never runs beside the API.** It is a separate command that exits and frees its memory.
+- **One embedding model loaded at a time**, in small batches.
+- **No local LLM** in the plan.
+- One API worker process.
+
+Task 1.5 will measure actual memory. If the API exceeds 1 GB, we switch the embedder from PyTorch to ONNX.
+
+## 3. Technology choices
+
+| Area | Choice | Why | Trade-off | Alternatives considered |
+|---|---|---|---|---|
+| Language | Python 3.11 | Current LangChain, LangGraph and FastAPI need 3.11+ [Fact]; already installed | Installed copy is 3.11.1, an early release, and should be updated | 3.10: support ended. 3.14: compatibility unchecked |
+| API | FastAPI + Pydantic | Typed validation, automatic API docs | None significant here | Flask: more manual validation |
+| Database | **SQLite for Phase 1** | One file, no server, least memory | One writer at a time; looser type checks; fewer features | **PostgreSQL**: stronger constraints and concurrency, and still the long-term option. Reassessed in Task 1.5 |
+| Database access | SQLAlchemy + Alembic | Schema changes are recorded; keeps a move to PostgreSQL possible | Some learning effort | Raw SQL: less code at first, harder to evolve |
+| Vectors | ChromaDB, embedded mode | In your stack; no server; 500 judgments need about 25–50 MB of vectors [Estimate] | Must be kept in step with the database; one process should write at a time | pgvector: a single store, but harder to set up on Windows. FAISS: no metadata handling |
+| Embeddings | MiniLM or bge-small, chosen by Task 1.7 | Local and free | bge is about 6 times slower to index [Fact] | Paid APIs: ruled out |
+| LLM | Groq `gpt-oss-120b` | Strict output schema, no input retention by default, tool calling [Fact] | Small daily limit; needs internet | Gemini: may use inputs for training. OpenRouter: 50 requests/day. Ollama: too heavy |
+| Orchestration | LangGraph | Later features become nodes; core learning goal | More setup than plain functions | Plain Python: enough for the MVP alone, but would be rewritten |
+| RAG building blocks | LangChain, only for prompts, model calls and structured output | Learning goal; easy provider change | Frequent version changes, so versions are pinned | Using it everywhere would hide the logic you want to learn |
+| PDF text | `pypdfium2` first; `pdfplumber` if we need text positions | Permissive licenses [Fact] | Must pass a small extraction-quality test in Task 1.3 before we commit to it | **PyMuPDF**: good, but AGPL [Fact], which would restrict how we license NyayaLens |
+| Frontend | React, Vite, TypeScript, Material UI, Axios | Your stack; types catch API mismatches | MUI adds size | Plain CSS: lighter, slower to build |
+| Background work | A command-line ingestion tool | Nothing extra to run | No live progress until Phase 5 | Celery and Redis: not justified for one user |
+| Logs | Standard Python logging as JSON | Free and private | No dashboard | LangSmith: sends data to a third party |
+
+### Keeping PostgreSQL possible
+
+Rules for all database code, starting in Task 1.2:
+
+- Use SQLAlchemy models and queries only. No SQLite-only SQL outside one small, marked module.
+- The database address is one setting, `NYAYALENS_DATABASE_URL`.
+- Turn on foreign-key checks for every SQLite connection, because SQLite leaves them off by default.
+- Define lengths, uniqueness and allowed values as constraints. SQLite accepts wrong types more easily than PostgreSQL.
+- Every schema change goes through Alembic, in a form that works on both databases.
+
+This makes a move *possible*, not free: data must still be copied and all tests run again on PostgreSQL.
+
+**Reassessment in Task 1.5.** First measure the app with SQLite: memory, query time, and indexing time. Move only if SQLite causes a measured problem and there is enough free memory. The two databases never run at the same time during initial development.
+
+## 4. Backend structure
+
+Folders are created only when a task needs them.
+
+```text
+backend/app/
+  api/         routes and request/response schemas
+  core/        settings, logging, errors
+  db/          models and sessions
+  ingestion/   download, parse, chunk, index
+  retrieval/   embedder, vector search
+  graph/       state, nodes, routing
+  llm/         client, cache, budget, prompts
+backend/evaluation/   questions, metrics, runner
+backend/tests/
+frontend/src/
+```
+
+This is simpler than the structure in the master prompt. `agents/`, `mcp/` and `integrations/` are added when they have contents.
+
+## 5. API (MVP)
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/research` | Ask a question; returns status, statements, citations and evidence |
+| `GET /api/judgments/{id}` | Judgment details |
+| `GET /api/judgments/{id}/paragraphs?around=…` | The cited paragraph with its neighbours |
+| `GET /api/coverage` | Real counts and date range of indexed judgments |
+| `GET /api/health` | Whether the database, index and settings are ready |
+
+`status` is one of `answered`, `insufficient_evidence`, `nothing_found`, `search_failed`, `llm_unavailable` or `limit_reached`. If the LLM is unavailable, the retrieved paragraphs are still returned.
+
+## 6. Frontend (MVP)
+
+| Screen | Contents |
+|---|---|
+| **Research** | Question box, coverage notice, statements with citation buttons, evidence panel, clear failure messages |
+| **Judgment view** | Case details, highlighted paragraph with neighbours, source link |
+
+- The dashboard, library, comparison, reports and updates pages arrive with their features. No placeholder pages and no invented statistics.
+- Judgment and model text is shown as plain text, never inserted as HTML.
+
+## 7. LLM access and zero spending
+
+1. Model names come from settings and must be on an **allowlist of free models** in the code. The app refuses to start otherwise.
+2. OpenRouter IDs, if ever used, must end in `:free`.
+3. **There is no automatic switch between providers.** Changing provider is a manual setting.
+4. A **daily budget counter** in the database stops calls before the free limit is reached.
+5. On a rate-limit error, the app shows a message and the retrieved sources. It does not retry in a loop.
+6. **Your part:** never add a payment card to these accounts. This is the strongest protection, because code cannot control provider billing.
+
+**Cache:** an exact match on question, evidence, model, prompt version and settings. We do not reuse answers for merely similar questions, because "Section 302" and "Section 304" look similar but are different law. Failures are not cached.
+
+## 8. Security
+
+| Risk | MVP protection |
+|---|---|
+| Instructions hidden in a judgment | Evidence is marked as data; the model has no tools; output must match a schema; citations are checked in code. Tested in Task 1.10 |
+| Script injection in the page | Text only, no raw HTML |
+| Database injection | Parameterised queries. User or model text is never run as a query |
+| Abuse and cost | Question length limit, request rate limit, daily LLM budget |
+| Secrets | `.env` only, excluded from Git; keys never logged |
+| Confidential facts typed into a question | The UI warns that questions are sent to Groq. Turn on its Zero Data Retention setting, because inputs may otherwise be kept for up to 30 days to investigate faults or abuse [Fact] |
+| Exposure to the network | Server listens on this computer only; only our frontend may call it |
+| Error leaks | Users see a message and request ID; details go to the log |
+| Untrusted PDFs | Known source, size limit, page limit, and a time limit for parsing |
+
+Prompt-injection protection lowers the risk but cannot remove it. A misleading answer can still pass the citation check.
+
+**Before any public deployment:** login or strict limits, HTTPS, and a new review. Free hosting is checked in Task 1.12.
+
+## 9. Observability
+
+Each request gets an ID, returned to the user and used in every log line. One database row per question records:
+
+- workflow path and final status
+- retrieved chunk IDs and scores
+- time spent on search, LLM and checking
+- tokens used, model, prompt version, cache hit
+- citations passed and removed
+
+Questions are stored only in the local database, not in log files. Phase 5 will consider a free, self-hosted dashboard if memory allows.
+
+## 10. Main risks
+
+| Risk | Likelihood | Response |
+|---|---|---|
+| Groq changes limits or withdraws the model | High; it withdrew several in 2026 [Fact] | Model is a setting; Gemini tested as a manual alternative |
+| Too little RAM | High | Section 2 rules; SQLite; ONNX |
+| Paragraph numbers missed | Medium: 18% of recent sample PDFs [Fact] | Cite the page and say so |
+| An argument is presented as the court's finding | Medium | UI warning now; passage labels in Phase 3 |
+| Acts cannot be obtained | Medium | See `data-ingestion.md`, section 6 |

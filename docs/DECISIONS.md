@@ -1,0 +1,90 @@
+# Decisions
+
+## Accepted (set by the master prompt)
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| D1 | Zero API spending; free tiers and local models only | Hard budget limit | Rate limits, smaller models |
+| D2 | Local embeddings; compare `all-MiniLM-L6-v2` (256-token input) with `bge-small-en-v1.5` (512) on our evaluation set | Free, private, evidence-based choice | CPU embedding time |
+| D3 | Small LangGraph graph in the MVP: intent → retrieve → answer → citation check → fallback | Phase 3 features become nodes, avoiding a rewrite | More setup than a plain chain |
+| D4 | Citation check in code against the database | An LLM cannot vouch for its own citations | Needs reliable paragraph identity from ingestion |
+| D5 | Evaluation set (30–50 questions, reviewed by the user) before retrieval tuning | Prevents tuning to a flattering metric | Manual labelling effort |
+| D6 | Judgments first; Acts in Phase 3 | Keeps the MVP small | No authoritative statute answers until then |
+
+## Accepted in Task 0.5 (approved by the user on 2026-12-26)
+
+The user changed A1 and A4 and approved the rest. Reasons and alternatives are in `architecture/`.
+
+### Main decisions
+
+| ID | Decision | Main alternative | Why it matters |
+|---|---|---|---|
+| A1 | **SQLite for Phase 1**, through SQLAlchemy so PostgreSQL stays possible. Reassess in Task 1.5 using measured memory and performance. Never run both during initial development. No Docker in daily work | PostgreSQL, installed natively (the original proposal) | The computer has about 1 GB of free RAM |
+| A2 | **`pypdfium2`** for PDF text, if it passes a small extraction-quality test in Task 1.3 | PyMuPDF, whose AGPL license would restrict how we license NyayaLens | Affects the public repository |
+| A3 | **Official India Code links only**, until there is written permission or another clearly permitted source. No automated restricted downloads | A few hand-downloaded PDFs for local use | Phase 3 mapping depends on the result |
+| A4 | **Stratified sample** of about 500 judgments, 2019–2025, from several legal domains. The final distribution comes from the available metadata and planned evaluation questions. Source IDs and provenance are kept | 300 criminal and 200 arbitration and contract (the original proposal) | Shapes the evaluation questions and demo |
+
+### Other architecture decisions
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| A5 | Python 3.11 | Current libraries need it | The installed 3.11.1 should be updated |
+| A6 | The relational database holds the truth; Chroma holds vectors and IDs only | The index can be rebuilt safely | Two stores to keep in step |
+| A7 | Ingestion is a separate command, never run beside the API | Memory | No live progress page yet |
+| A8 | Groq `gpt-oss-120b`; Gemini only by manual change, for public text | Best free privacy terms and strict output schema | About 40 new questions a day [Estimate] |
+| A9 | One LLM call per question; the second is kept for Phase 2 rewriting | Saves the daily limit | No automatic repair of a poor answer |
+| A10 | Intent uses rules, not an LLM, and never blocks a question | No cost, predictable | Less flexible |
+| A11 | Free-model allowlist and daily budget counter in code | Protects zero spending | Models must be added by hand |
+| A12 | Evidence labels point to single paragraphs, not chunks | A chunk may cover several paragraphs | More work when preparing evidence |
+| A13 | UI says "Source located", never "Verified", in the MVP | The check proves existence, not support | Less impressive, but true |
+| A14 | TypeScript and Material UI in the frontend | Catches API mismatches | Slightly more to learn |
+| A15 | No login in the MVP; it runs on this computer only | Smaller scope | Must be revisited before any public link |
+
+### Verdicts on P1–P6
+
+| ID | Verdict | Final wording |
+|---|---|---|
+| P1 | **Modify** | Page is always required. The paragraph number is stored when detected; otherwise it is explicitly empty and the UI says so. 18% of recent PDFs would fail a strict rule |
+| P2 | **Accept** | Count with the embedding model's own tokenizer, including special tokens and headers |
+| P3 | **Accept** | Primary sources only; also record checksum, dataset date and license |
+| P4 | **Modify** | Label by judgment and paragraph, or by page where no number exists |
+| P5 | **Defer** | Show court and date only. Every MVP document is a Supreme Court judgment, so there is no authority difference to rank |
+| P6 | **Defer to Phase 3** | Same fields, plus who checked the mapping. Needs a permitted source first |
+
+### Verdicts on the other candidates
+
+| Candidate | Verdict | Note |
+|---|---|---|
+| Separate original, header and generated text | **Accept** | Only original judgment text is evidence |
+| Citations required by the output schema | **Accept** | Strict schema on Groq |
+| No similarity threshold alone for fallback | **Accept** | |
+| Argument or holding label for passages | **Defer to Phase 3** | Hard to do reliably; the UI warns meanwhile |
+| Identifier filtering combined with ranking | **Defer to Phase 2** | Never a bare lookup |
+| Evaluation by question type, with index size | **Accept** | |
+| Precedent status "not verified" by default | **Accept** | From the MVP onwards |
+| Fail loudly when a chunk is too long | **Modify** | That judgment fails and is reported; the others continue |
+| Fallback based on evidence and citation results | **Accept** | |
+| "Search failed" separate from "nothing found" | **Accept** | |
+| No confidence score unless measured | **Accept** | |
+| Real small-database test for each search path | **Accept** | |
+| Commentary labelled separately | **Reject for now** | P3 excludes commentary completely, so the label has no use |
+| Never run user or model text as a query | **Accept** | From the MVP, not only Phase 3 |
+| Uploads separated by user, with a warning | **Defer to Phase 5** | |
+| About 500 judgments, 2019–2025 | **Modify** | 100 first, then a stratified 500 (A4) |
+| Page citation when no number is found | **Accept** | Merged into P1 |
+| Headnotes stored separately, not evidence | **Accept** | They may guide which judgments we select |
+| Unique key `path` or CNR | **Modify** | CNR only: present in every row and unique across 38,439 judgments |
+
+The candidates on Acts, LLM, database and Python are covered by A3, A8, A1 and A5.
+
+### Rejected for the MVP
+
+| Idea | Reason |
+|---|---|
+| Local LLM as a planned fallback | Too heavy for 8 GB of RAM |
+| Redis, Celery, daily Docker use | No need for one user; uses memory |
+| LangSmith | Sends data to a third party; local records are enough |
+| Knowledge graph | We have no reliable citation data to fill it |
+| Corrective retry (as in Ratio) | Needs three LLM calls; our limit is two |
+| HyDE | Lowered recall in Ratio's own test, and costs an LLM call |
+| Cached answers for *similar* questions | "Section 302" and "Section 304" look alike but are different law |

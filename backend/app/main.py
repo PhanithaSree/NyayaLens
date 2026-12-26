@@ -1,0 +1,28 @@
+from fastapi import FastAPI
+
+from app import __version__
+from app.api import health
+from app.core.config import Settings, get_settings
+from app.core.errors import register_error_handlers
+from app.core.logging import configure_logging
+from app.core.request_id import request_id_middleware
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    configure_logging(settings.log_level)
+
+    app = FastAPI(
+        title="NyayaLens API",
+        version=__version__,
+        docs_url="/docs" if settings.api_docs_enabled else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if settings.api_docs_enabled else None,
+    )
+    app.middleware("http")(request_id_middleware)
+    register_error_handlers(app)
+    app.include_router(health.router, prefix="/api")
+    return app
+
+
+app = create_app()
