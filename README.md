@@ -2,7 +2,7 @@
 
 An evidence-grounded research assistant for Indian Supreme Court judgments.
 
-> **Status: early development.** A command loads 50 sample judgments into a local database. There is no search, no LLM and no legal content in the UI yet.
+> **Status: early development.** Two commands load 50 sample judgments into a local database and split them into chunks. There is no search, no LLM and no legal content in the UI yet.
 
 NyayaLens is a research tool, not a substitute for qualified legal advice.
 
@@ -43,6 +43,21 @@ From `backend/`, after the `alembic` command:
 It downloads only the 50 judgments listed in `docs/ingestion-sample.csv` (about 20 MB, plus 6.5 MB of metadata), checks each file, and stores the text with its paragraph and page numbers. Files already in `data/raw/` are not downloaded again. If it stops midway, run it again to continue. Add `--reparse` to process every judgment again.
 
 Each run writes a report to `data/reports/`. The `data/` folder is not in Git.
+
+## Create the chunks
+
+From `backend/`, after loading the judgments:
+
+```powershell
+.venv\Scripts\python -m app.chunking
+```
+
+This splits each judgment into pieces that fit the embedding models. The first run downloads two tokenizer files (1.2 MB), but no model. If it stops midway, run it again to continue.
+
+| Option | Effect |
+|---|---|
+| `--rebuild` | Replaces the stored chunks |
+| `--delete` | Removes all chunks. Needed before `app.ingestion --reparse` |
 
 ## Checks
 

@@ -97,3 +97,12 @@ The candidates on Acts, LLM, database and Python are covered by A3, A8, A1 and A
 | S2 | `ingestion_status` separate from `judgments`; `ingestion_runs` postponed | Case facts and process state change for different reasons | No history of past runs yet |
 | S3 | Paragraph numbers are text and may repeat; `position` is the unique order | Forms like "12.1", and separate opinions that restart at 1 | A citation needs more than the number to be unique |
 | S4 | The database enforces the rules (unique, foreign key, allowed values) | A bug elsewhere cannot store invalid data | Changing an allowed value needs a migration |
+
+## Accepted in Task 1.4 (plan approved by the user on 2026-12-26)
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| C1 | One paragraph per chunk; join only rows under 64 tokens; split only paragraphs over the limit | One topic per chunk, and exact links to what we cite | More chunks than filling each one |
+| C2 | One chunk set per model, at its real limit (256 and 512 tokens) | A fair comparison in Task 1.7 | Two sets to store and index |
+| C3 | Overlap of whole sentences, up to 50 and 64 tokens, only inside a split paragraph | Keeps context across a cut without repeating whole paragraphs | Some cuts have no overlap |
+| C4 | Chunk ID is CNR, chunk set and position | The same after every rebuild | A rule change needs a new version in the set name |

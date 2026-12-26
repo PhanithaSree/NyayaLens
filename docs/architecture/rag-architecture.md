@@ -31,7 +31,7 @@ They are different things and stored separately.
 
 Each chunk records which paragraphs it covers, so any search result leads back to citable paragraphs.
 
-### Requirements for the chunker (you write the first version in Task 1.4)
+### Requirements for the chunker (Task 1.4; plan in `../task-1.4-plan.md`)
 
 1. Never exceed the embedding model's limit, counted with **that model's tokenizer**, including special tokens and any header. A chunk over the limit is an error, not a warning.
 2. Do not mix text from two judgments, or headnotes with judgment text.

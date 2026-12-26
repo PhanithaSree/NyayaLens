@@ -2,9 +2,9 @@
 
 - **Current phase:** 1 – Working MVP
 - **Current task:** none in progress; waiting for approval
-- **Next proposed task:** 1.4 – legal-aware chunking that keeps paragraph numbers; needs approval
+- **Next proposed task:** 1.5 – local embeddings, ChromaDB and semantic retrieval; needs approval, and the two decisions below first
 - **Blockers:** none for the MVP. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
-- **Test status:** backend 96 of 96 pass; frontend 2 of 2 pass
+- **Test status:** backend 156 of 156 pass; frontend 2 of 2 pass
 
 ## Completed
 
@@ -18,10 +18,12 @@
 | 2026-12-26 | Phase 1 Task 1.1: Git repository, FastAPI and React skeletons, configuration, request-ID logging (middleware written by the user, reviewed by Claude) | `backend/`, `frontend/`, `README.md` |
 | 2026-12-26 | Phase 1 Task 1.2: SQLite schema with five tables, SQLAlchemy models, first Alembic migration, database tests (written by Claude at the user's request) | `backend/app/db/`, `backend/migrations/`, `backend/tests/test_db.py` |
 | 2026-12-26 | Phase 1 Task 1.3: ingestion command; 50 approved judgments parsed, 0 failed, 8 with warnings | `backend/app/ingestion/`, `backend/tests/test_ingestion.py`, `task-1.3-plan.md` section 6 |
+| 2026-12-26 | Phase 1 Task 1.4: chunking command; 50 judgments chunked for two models, no text lost, none over the limit (written by Claude at the user's request) | `backend/app/chunking/`, `backend/tests/test_chunking.py`, `task-1.4-plan.md` section 10 |
 
 ## Awaiting the user
 
 - Compare a few stored judgments with their PDFs yourself.
+- Review Task 1.4 and approve a local commit.
 - Task 1.2 is committed; its detailed review was postponed by you.
 - Before Task 1.5: approve the extended validation (50–100 judgments) and the topic mix for about 500.
 - Any time: request permission for Acts from the Legislative Department.
