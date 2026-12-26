@@ -18,7 +18,7 @@
 |---|---|---|
 | 1.1 ✅ | Git repo, FastAPI and React skeletons, config, request-ID logging; Python 3.11 environment [1, 2] | Request-ID middleware |
 | 1.2 ✅ | SQLite through SQLAlchemy and Alembic; database schema: judgments, paragraphs, chunks, ingestion status [3] | |
-| 1.3 | Sample ingestion: PDF extraction and metadata; `pypdfium2` quality test; 100 judgments first; propose the stratified distribution for about 500 [4, 5, 6] | |
+| 1.3 | Sample ingestion: PDF extraction and metadata; cleaning, headnote separation, paragraphs, quality checks, resuming; `pypdfium2` quality test; 50 approved judgments only (`task-1.3-plan.md`) [4, 5, 6] | |
 | 1.4 | Legal-aware chunking that keeps paragraph numbers [7] | Chunking |
 | 1.5 | Local embeddings, ChromaDB, semantic retrieval; index the approved 500; measure memory and speed, then reassess PostgreSQL [8, 9, 10] | |
 | 1.6 | Evaluation set (30–50 questions) and retrieval metrics [17] | Review expected sources |
@@ -28,6 +28,10 @@
 | 1.10 | Chat API, input validation, rate limiting, prompt-injection tests [15, 18] | |
 | 1.11 | React chat with citations, supporting paragraphs and coverage notice [14] | |
 | 1.12 | End-to-end tests, answer evaluation, README, screenshots, demo, free-hosting check [16] | |
+
+**Before Task 1.5, each with its own approval:**
+1. Extended validation of ingestion on 50–100 more judgments.
+2. Legal topic mix for the MVP corpus of about 500, then its download.
 
 **Milestone:** ask a question, get a grounded answer, open the cited paragraph.
 

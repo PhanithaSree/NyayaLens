@@ -27,11 +27,14 @@ It runs as a command on your computer, one stage at a time. Each judgment has a 
 |---|---|
 | Source | Indian Supreme Court Judgments dataset, CC-BY-4.0, public [Fact] |
 | Years | Decided 2019–2025. Numbered paragraphs found in 82% of that sample, and in 8 of 84 older PDFs [Fact] |
-| First step | 100 judgments, to build and test the pipeline |
+| First step (Task 1.3) | 50 chosen judgments, only to validate the pipeline. List and plan: `../task-1.3-plan.md` |
+| Extended validation | 50–100 more judgments, as a separate stage with its own approval |
 | MVP size | About 500 |
 | Download | About 175 MB for 500 [Estimate]. We download single PDFs, not yearly archives |
 
 ### Stratified selection
+
+**Decided just before Task 1.5, not in Task 1.3.** The 50 validation judgments do not set the topic mix.
 
 About 500 judgments are chosen so that each group, or *stratum*, is represented on purpose rather than by luck.
 
@@ -45,10 +48,10 @@ About 500 judgments are chosen so that each group, or *stratum*, is represented 
 
 **Steps**
 
-1. Download a random set of up to 1,000 PDFs, spread by year (about 350 MB [Estimate]).
+1. Agree how to find the domains, starting from the metadata we already have. The earlier idea of downloading up to 1,000 PDFs was rejected by the user on 2026-12-26.
 2. Infer each domain with simple written rules. Record it as *inferred*, with the rule version. Unclear ones stay `unclassified`.
 3. Count what is really available in each domain.
-4. Propose a final distribution using those counts and the topics planned for the evaluation questions. **You approve it before the 500 are indexed.**
+4. Propose a final distribution using those counts and the topics planned for the evaluation questions. **You approve it before the 500 are downloaded or indexed.**
 5. Select at random within each group with a recorded seed, so the same sample can be made again.
 
 Headnotes may guide *selection*, never evidence. A manifest records CNR, dataset path, source URL, checksum, year, inferred domain and reason for selection.
@@ -92,6 +95,7 @@ erDiagram
 2. If numbering is not found, the text is stored in page order with an empty number. The citation then reads "PDF page 12 (paragraph number not detected)". PDF pages are counted from 1 and can differ from the printed page.
 3. Section types are `judgment`, `headnote` and `other`. Only `judgment` is searched or cited.
 4. If the start of the judgment cannot be found reliably, the file is marked failed for review. Guessing could present a headnote as the court's words.
+5. Editor's text after the judgment, such as "Headnotes prepared by", is stored as `other`. All 20 newer-layout files in the Task 1.3 sample have it [Fact].
 
 **Quality checks:** text on every page, enough words per page, few unreadable characters, numbers in order, title matching the metadata. The report shows how many passed, failed and lack paragraph numbers.
 

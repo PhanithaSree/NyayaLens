@@ -2,7 +2,7 @@
 
 - **Current phase:** 1 – Working MVP
 - **Current task:** none in progress; waiting for approval
-- **Next proposed task:** 1.3 – sample ingestion (PDF text and metadata). Needs approval
+- **Next proposed task:** 1.3 – sample ingestion (PDF text and metadata). Plan revised in `task-1.3-plan.md`; needs approval
 - **Blockers:** none for the MVP. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
 - **Test status:** backend 53 of 53 pass; frontend 2 of 2 pass
 
@@ -20,7 +20,9 @@
 
 ## Awaiting the user
 
-- Review Task 1.2, approve its commit, and approve starting Task 1.3.
+- Approve the 50 judgments and the plan in `task-1.3-plan.md`. Nothing is downloaded before that.
+- Task 1.2 is committed; its detailed review was postponed by you.
+- Before Task 1.5: approve the extended validation (50–100 judgments) and the topic mix for about 500.
 - Before Task 1.4: decide whether to write the first version of chunking yourself, as planned. For Task 1.2 you preferred to review a working implementation.
 - Any time: request permission for Acts from the Legislative Department.
 - Before Task 1.8: check the free limits in your own Groq account, turn on Zero Data Retention, and do not add a payment card.
