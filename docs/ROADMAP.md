@@ -31,7 +31,9 @@
 
 **Before Task 1.5, each with its own approval:**
 1. ✅ Extended validation of ingestion on 80 unseen judgments. Result: not accepted (`extended-validation-plan.md` section 10).
-2. Decide which ingestion problems to fix, then recheck.
+2. ✅ Ingestion fixes, then a recheck on 22 new judgments. Rules frozen with known limitations (`ingestion-recheck-plan.md` section 7).
+
+**Before any user-facing answer shows a source:** an approved citation-safety strategy for unreliable paragraph numbers (`DECISIONS.md`, I6).
 
 The 50 judgments are the MVP corpus. Expanding it is considered only after the MVP is evaluated (A4).
 

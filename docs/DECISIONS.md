@@ -111,7 +111,14 @@ The candidates on Acts, LLM, database and Python are covered by A3, A8, A1 and A
 
 | ID | Decision | Reason | Trade-off |
 |---|---|---|---|
-| I1 | `ingestion_status` gets `unreadable_pages` and `warnings` (migration 0002; not yet applied to the main database) | Later steps can warn the user. Empty means not checked, `[]` means nothing found | Lists are stored as JSON, so SQL cannot easily search inside them |
+| I1 | `ingestion_status` gets `unreadable_pages` and `warnings` (migration 0002; applied to the main database on 2026-12-26) | Later steps can warn the user. Empty means not checked, `[]` means nothing found | Lists are stored as JSON, so SQL cannot easily search inside them |
 | I2 | Refuse a PDF that contains two cases | One record cannot cite two cases correctly | The file is not searchable |
 | I3 | Refuse a judgment when one numbered paragraph has over 5,000 words and over half of the text | Its numbering cannot be trusted | The file is not searchable |
 | I4 | Leave a paragraph unnumbered when unsure | A missing number is safer than a false citation | Some citations need the page instead |
+
+## Accepted after the ingestion recheck (approved by the user on 2026-12-26)
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| I5 | Freeze the ingestion rules as in commit `f5e10b9` | No critical rule was broken on 22 new judgments (M3's unreadable-content warning was not tested) | Some paragraph numbers are missed, in 4 known MVP judgments (`ingestion-recheck-plan.md` section 7) |
+| I6 | Known unreliable paragraph numbers are never shown as verified legal citations. An explicit citation-safety strategy is required before those sources appear in user-facing answers | A paragraph can exist in the database and still carry the wrong number, so the existence check alone (D4) does not catch this | The strategy is **not designed yet**; it needs its own approval |
