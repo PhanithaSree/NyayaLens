@@ -14,7 +14,8 @@ You need Python 3.11 and Node 22.12 or newer.
 
 ```powershell
 py -3.11 -m venv .venv
-.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pip install --require-hashes --only-binary :all: -r requirements.lock
+.venv\Scripts\python -m pip uninstall -y setuptools
 .venv\Scripts\python -m alembic upgrade head
 .venv\Scripts\python -m uvicorn app.main:app --reload
 ```
@@ -25,6 +26,8 @@ py -3.11 -m venv .venv
 npm install
 npm run dev
 ```
+
+`requirements.lock` lists the exact version and hash of every package, and `pip` refuses a file that does not match. It is made for 64-bit Windows and Python 3.11; on another system, use `pip install -e ".[dev]"` instead, which pins only the direct packages. The `pip uninstall` command removes an old `setuptools` that Python 3.11 can add to new environments; it has known security problems and nothing here needs it.
 
 The `alembic` command creates the SQLite database, `data/nyayalens.db`. Run it again after pulling changes.
 
@@ -82,8 +85,16 @@ This runs on your computer, without an account or API key. The first run downloa
 | `backend/` | `.venv\Scripts\python -m pytest` |
 | `backend/` | `.venv\Scripts\python -m ruff check .` |
 | `backend/` | `.venv\Scripts\python -m alembic check` (models match the migrations) |
+| `backend/` | `.venv-audit\Scripts\python -m pip_audit --strict --require-hashes --disable-pip -r requirements.lock` (known security problems) |
 | `frontend/` | `npm test` |
 | `frontend/` | `npm run build` |
+
+The last backend check needs its own environment, so that the audit tool never mixes with the app:
+
+```powershell
+py -3.11 -m venv .venv-audit
+.venv-audit\Scripts\python -m pip install --require-hashes --only-binary :all: -r requirements-audit.lock
+```
 
 ## Data source
 
