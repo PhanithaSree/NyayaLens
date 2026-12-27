@@ -1,9 +1,9 @@
 # Progress
 
 - **Current phase:** 1 – Working MVP
-- **Current task:** version 1, step A. Built: BM25, RRF (logic given by the user), hybrid search with all ranks, a search command, the reranker (top 20 in, best 5 out), 20 frozen questions and the evaluation command
+- **Current task:** none. Step A is built and committed (`7861435`), and the evaluation was run once (results below)
 - **Last finished:** Task 1.5b: exact search and source tracing work for both models as internal backend code, not connected to the API (`DECISIONS.md`, R1–R7, N1–N7 and T1–T6)
-- **Next step:** run `python -m evaluation.evaluate` once on the frozen questions; then the user decides on the reranker and approves step B
+- **Next step:** the plan for step B, then the user's approval. Step A is accepted
 - **Known limitation:** paragraph numbers are unreliable in parts of four judgments. In `2019_14_781_817` and `2023_15_821_840` a citation names the parent paragraph; in `2019_12_768_795` and `2022_4_556_588` it names the wrong paragraph. Only the last one has a stored warning, and the other 46 are not proven free of the problem (`ingestion-recheck-plan.md` section 7, `DECISIONS.md` I6). Source tracing finds the right text and page, but passes the wrong number on
 - **Known limitation:** the stored text is not always letter-perfect. The PDF says "cut off has"; we stored "cut offhas". A search for common cases found 7 in 4 paragraphs of 2 judgments (`2023_15_513_524`, `2025_5_1854_1890`); there may be more. The ingestion rules are frozen (I5), so nothing was changed. It matters if exact quotes are ever shown
 - **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`
@@ -37,6 +37,22 @@
 | 2026-12-27 | Citation-safety design approved by the user (seven decisions, five corrections, two clarifications) and recorded. Documents only, no code or data changed | `DECISIONS.md` CS1–CS18, `ROADMAP.md`, `CLAUDE.md`, `architecture/{rag-architecture,evaluation,product-scope,data-ingestion,system-design,agent-workflows}.md` |
 | 2026-12-27 | Citation safety, step 2: review list, statuses, invalidation log, loader and `check` command; 149 new tests. The 17 tests of the log, with separate programs, also pass on Ubuntu (WSL). 25 safeguards removed one at a time in a copy: each time a test failed. The five known doubts are recorded as `flagged` and match SQLite and the PDFs. Database, PDFs and vectors unchanged. Commit `e45bf2f` | `backend/app/citation/`, `backend/tests/{test_reviews,test_durable_log,log_worker}.py`, `.gitignore`, `DECISIONS.md` CS19–CS24 |
 | 2026-12-27 | Automatic number checks, Phase A: Validator with nine rules, report only; 77 new tests. All 21 known paragraphs with missed numbers are withheld; 15 of 19 known false numbers of the earlier parser and 2 of 10 extra candidates are withheld, **the other 12 pass**. Two runs gave identical reports. 24 rules and safeguards removed one at a time in a copy: each time a test failed. 554 files (data, parser, schema, reviews, existing tests) unchanged | `backend/app/numbering/`, `backend/tests/test_numbering.py`, `numbering-expected.json`, `DECISIONS.md` V1–V6 |
+
+### Search quality, first run on the frozen questions (2026-12-27, commit `7861435`)
+
+16 answerable questions: a small set, where one question changes Hit@5 by 6 points. Small differences prove nothing. Highest possible Recall@5: 0.977. Raw results: `data/reports/evaluation-20261227T132450Z.json` (not in Git).
+
+| Method | Recall@5 | Hit@5 | MRR (first 5) | Median time |
+|---|---|---|---|---|
+| Semantic | 0.376 | 0.750 | 0.531 | 15 ms |
+| BM25 | 0.348 | 0.688 | 0.526 | 3 ms |
+| Hybrid (RRF) | 0.358 | 0.750 | 0.549 | 18 ms |
+| Hybrid + reranker | 0.412 | 0.688 | 0.495 | 1,201 ms |
+
+- **Decision (user):** hybrid stays the default, without the reranker. The reranker's code and results are kept for the README. Nothing is tuned on these 16 questions.
+- Hybrid did no better than semantic search overall. The reranker finds more of the correct paragraphs, but misses one more question and is much slower.
+- No method finds the answer to questions 13 and 14 in its first 5.
+- For question 14, the first semantic result is paragraph 70, which was removed from the correct paragraphs before the run. The questions were not changed afterwards.
 
 ### Search measurements of step 4 (2026-12-27)
 

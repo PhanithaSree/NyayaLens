@@ -35,6 +35,11 @@ Not approved now. All work on the parser and the number Validator has stopped.
 - **Phase B:** measure the Validator on new judgments, with the answers locked first.
 - **Phase C:** opinion parts, so that repeated numbers can be shown.
 
+**Search, also future work.** Both need a new set of questions to be tested fairly:
+
+- Search again inside the best-matching judgment. In the first evaluation the right judgment was usually found, but often not the right paragraph.
+- Separate the parties' arguments from the court's reasoning.
+
 ## Phase 0 – Research and architecture (5 tasks)
 
 | Task | Scope | Output |

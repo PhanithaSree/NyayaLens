@@ -339,7 +339,7 @@ Unchanged: `validated` is not a human check, and says nothing about claim suppor
 | W7 | bge-small only, chosen for its longer limit (512 tokens). A choice, not a measured result. RRF uses k = 60; equal scores are sorted by chunk key (logic given by the user) |
 | W8 | A paragraph from a separate or dissenting opinion is labelled and never presented as the court's decision (step B). In the evaluation, question 12 counts the majority only |
 | W9 | Evaluation: only chunks that contain the answer count. Recall@5, Hit@5 and MRR are reported; unanswerable questions are left out of all three |
-| W10 | Reranker `cross-encoder/ms-marco-MiniLM-L6-v2`, 8-bit quantized, exact revision and checksums in `app/retrieval/reranker.py`. **Fixed before any score:** it reranks the top 20 and returns the best 5, and is not tuned on the evaluation questions. Kept only if it improves results and fits |
+| W10 | Reranker `cross-encoder/ms-marco-MiniLM-L6-v2`, 8-bit quantized, exact revision and checksums in `app/retrieval/reranker.py`. **Fixed before any score:** it reranks the top 20 and returns the best 5, and is not tuned on the evaluation questions. **Result:** mixed, and about 1.2 seconds slower, so it is not part of the default search (user, 2026-12-27). The code stays |
 
 **W8, how a separate opinion is found.** A line with only a judge's name starts an opinion. Lines such as "Per X, J." belong to the summary before the judgment and must be left out. This finds 6 of the 50 judgments, and a separate search for words such as "my learned brother" finds the same 6. Positions are counted in the database:
 
