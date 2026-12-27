@@ -296,3 +296,40 @@ Code: `app/citation/`. How it works: `architecture/data-ingestion.md`, section 8
 - A change that nobody saw cannot be logged: if the text changes and returns before any start, request or `check`, the old review still counts. Run `check` after every ingestion.
 - Discarding uncommitted changes in Git, or an older commit, can remove a line from the log.
 - A PDF that changes without a new size or modification time is noticed at the next start or `check`.
+
+### Automatic checks of paragraph numbers (direction approved by the user on 2026-12-27)
+
+A second program, the **number Validator** (`app/numbering/`), looks for a reason to doubt each number that the parser found. It replaces most of the planned hand review; people look at samples and exceptions.
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| V1 | **The parser stays as it is.** The Validator is separate: it reads the stored paragraphs and the PDF's lines, and changes neither | A change of the parser would move positions, and so rebuild chunks, vectors and reviews | It must find each paragraph's lines again |
+| V2 | **It only accepts or withholds** a number the parser found. It never invents or corrects one | An automatic correction would be a new, unchecked number | A missed number stays missed; only the paragraph around it is withheld |
+| V3 | Results are `validated`, `uncertain` (always with reasons) and `not_detected`. **`validated` is never `checked`**, which only a human can set, and says nothing about claim support. No percentages | Too few known errors to calculate an honest confidence | Two sets of words to keep apart |
+| V4 | **Phase A is report-only.** It is not connected to `decide()`, the API or the database, and changes no review. Reports go to `data/reports/numbering/` | Measure first, use later | No number is shown because of it |
+| V5 | **A number used twice in a judgment is withheld** until Phase C adds opinion parts (as in CS24) | "Paragraph 12" could be either of two opinions | Hundreds of probably right numbers are withheld |
+| V6 | **Known cases are saved before the rules run on them** (`docs/numbering-expected.json`). No rule names a judgment, and a changed rule gets a new version and a full rerun | Prevents tuning to known examples | None of the 152 PDFs is independent any more, so accuracy can only be measured in Phase B |
+
+**Later phases, none approved to start:** B – measure on new judgments, answers locked first; C – opinion parts; D – store results and connect them to `decide()`; E – optional parser improvements.
+
+**What this changes:** CS3 (human check of every number shown), CS5 (screening) and CS8 will be revised in Phase D. **Until then they apply unchanged.** Phase B replaces the statement that no further validation set is planned.
+
+**Result of Phase A (built on 2026-12-27, rules version 1, waiting for the user's review)**
+
+- All 21 known paragraphs with missed numbers are withheld, and the reason names the missed number each time.
+- **4 of the 19 known false numbers pass, and 8 of the 10 separate candidates.** All 29 come from an earlier parser; none is in the current data. The 12 are table rows or list headings that continue the court's numbering and contain nothing suspicious themselves.
+- Measured, **not built**: also doubting a stored number that is printed again, like the court's own, inside another paragraph. It would catch 11 of the 12 and withhold 12 more numbers in the current data (5 in the MVP). It would be rules version 2 and needs the user's approval.
+- Details: `architecture/data-ingestion.md`, section 9.
+
+## Version 1 scope (decided by the user on 2026-12-27; replaces earlier decisions where they differ)
+
+| ID | Decision | Replaces |
+|---|---|---|
+| W1 | Scope is steps A–D in `ROADMAP.md`, on the 50 judgments. The rest is future work | The task order of Phase 1; the gate before Task 1.6 |
+| W2 | **A `validated` number is shown** with judgment and PDF page. **A withheld one is never shown or guessed:** judgment, PDF page and "paragraph number not verified". The paragraph stays searchable | CS3 (human check of every number), V4 |
+| W3 | The validation result is read from the report or a small lookup file. No schema change. Paragraphs are identified by their stable key, never by the printed number | Phase D of V1–V6 |
+| W4 | A small LangGraph flow with rule-based routing | R4 (LangGraph deferred) |
+| W5 | BM25, RRF and a small reranker are part of version 1 | Phase 2 of the roadmap |
+| W6 | Qdrant only if it already works. It is not installed, so NumPy search is used behind the same interface | – |
+
+Unchanged: `validated` is not a human check, and says nothing about claim support. A `flagged` review still hides a number.

@@ -212,3 +212,65 @@ In these judgments the numbering restarts, so 182 numbers appear more than once 
 | | | Joint "Order" | 122–124 | 37 |
 
 Task 1.6 adds more reviews: every paragraph chosen for it is compared with its PDF.
+
+## 9. Automatic number checks (Phase A, report only)
+
+Code: `backend/app/numbering/`. Decisions: `../DECISIONS.md`, V1–V6. The parser *finds* numbers; the Validator looks for a reason to *doubt* each one. It is not connected to `decide()`, the API or the database, so no number is shown because of it.
+
+### How it works
+
+1. **`lines.py`** finds the printed lines of each stored paragraph again, by spelling its text out of the PDF's lines. If the text does not fit exactly, there is no match and the number is withheld.
+2. **`rules.py`** runs nine rules on every number. One reason is enough to withhold it.
+3. **`report.py`** writes a JSON file to `data/reports/numbering/`: numbers, positions, pages and reasons, but no judgment text. It never replaces an earlier report.
+
+| # | Reason | The number is withheld when |
+|---|---|---|
+| 1 | `not_aligned` | the paragraph's text could not be matched to the PDF, or the PDF is missing or another file |
+| 2 | `unreadable_page` | the paragraph touches a page with content we cannot read |
+| 3 | `number_not_printed` | its first line does not start with this number |
+| 4 | `sequence_gap` | the numbers jump, such as 5 to 7. Both sides are withheld |
+| 5 | `bad_restart` | numbering begins, or begins again, at another number than 1 |
+| 6 | `parent_missing` | 4.1 is stored but 4 is not |
+| 7 | `number_inside` | a line inside starts with the same number, the next one or the first child |
+| 8 | `number_in_margin` | a line inside starts with any number printed exactly like the court's own |
+| 9 | `number_repeated` | the same number is used twice in the judgment (until opinion parts exist) |
+
+```powershell
+.venv\Scripts\python -m app.numbering                         # The 50 MVP judgments
+.venv\Scripts\python -m app.numbering --dataset validation80  # Or recheck22, old_parser80
+```
+
+It ends with 0, 1 (a known case passed, or a PDF problem) or 2 (it could not run). `old_parser80` ends with 1 on purpose: 12 known false numbers pass.
+
+### Results of rules version 1 (2026-12-27)
+
+These judgments were also used to design the rules, so **this is not an independent accuracy measurement**. Phase B is needed for that.
+
+| | MVP 50 | 80 set | 22 set |
+|---|---|---|---|
+| Judgments with text | 50 | 78 | 20 |
+| Detected numbers | 2,462 | 4,371 | 1,056 |
+| `validated` | 2,024 (82.2%) | 3,364 (77.0%) | 904 (85.6%) |
+| Withheld only because the number is repeated | 346 | 882 | 101 |
+| Withheld for another reason | 92 (3.7%) | 125 (2.9%) | 51 (4.8%) |
+| Paragraphs without a number | 242 | 434 | 55 |
+| Paragraphs matched to their lines (target 99.5%) | 2,704 of 2,704 | 4,798 of 4,805 (99.85%) | 1,110 of 1,111 (99.91%) |
+
+The 8 unmatched paragraphs have no number, so no number was withheld for that reason.
+
+| Known cases (`docs/numbering-expected.json`) | Withheld | |
+|---|---|---|
+| Paragraphs that hold missed numbers, in the MVP | 5 of 5 | The missed number is named each time |
+| The same, in the 80 and 22 sets | 16 of 16 | The missed number is named each time |
+| False numbers of the earlier parser | **15 of 19** | 4 of the 15 only because the number is repeated. The other 4 pass: 7–10 in `2024_1_281_305`, rows of a table |
+| Separate false-number candidates, all confirmed on the page | **2 of 10** | 8 pass: 2 in `2019_10_381_530` (a list heading), 1–7 in `2024_1_743_908` (a contents table) |
+
+**Compared with the locked answers** (current parser, viewed pages only): 994 correct numbers validated, 0 wrong numbers validated, 134 correct numbers withheld, 101 of them because of a repeated number (alone or with another reason). 0 wrong is weak evidence here: the current parser has no known false number on those pages.
+
+### Limits
+
+- **A false number that fits the sequence passes** if nothing in its own paragraph looks suspicious.
+- Parser and Validator read the same PDF text. A mistake in reading the PDF is invisible to both.
+- Roman numerals, letters and numbers in the middle of a line are not checked.
+- It cannot tell a quoted "8.1" from the court's own, so it withholds both.
+- A right number is often withheld: quoted statutes, numbered lists and tables start lines with fitting numbers.

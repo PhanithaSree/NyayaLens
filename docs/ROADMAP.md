@@ -2,6 +2,28 @@
 
 **Status: Phase 0 and Phase 1 grouping approved by the user on 2026-12-26.** Task 0.5 changes approved the same day. Numbers in brackets are the items in master prompt section 16.
 
+## Version 1: the current plan (user, 2026-12-27; wins over everything below)
+
+Existing 50 judgments only. The user approves after each of A, B, C and D, not after small steps.
+
+| Step | Work |
+|---|---|
+| A | Hybrid search: semantic + BM25 + RRF, then a small local reranker if memory allows. About 20 evaluation questions with expected paragraphs, reviewed by the user |
+| B | Grounded answers from the free Groq API; citation check in code; small LangGraph flow: route → retrieve → answer → verify → fallback. Rule-based routing, at most 2 LLM calls per question |
+| C | One FastAPI endpoint and one React page: question, answer, evidence paragraphs, verification badges, "not legal advice" notice |
+| D | Recall@5 and MRR for semantic, hybrid, and hybrid + reranker; citation validity. Real numbers only. Then the README |
+
+**Everything else below that is not finished is future work.**
+
+## Future work: before adding new judgments
+
+Not approved now. All work on the parser and the number Validator has stopped.
+
+- **Rules version 2:** also doubt a stored number that is printed again, like the court's own, inside another paragraph.
+- **The 12 known false numbers that still pass** (all from the earlier parser, none in the 50 judgments): 7–10 in `2024_1_281_305`, 2 in `2019_10_381_530`, 1–7 in `2024_1_743_908`. Version 2 would catch an estimated 11.
+- **Phase B:** measure the Validator on new judgments, with the answers locked first.
+- **Phase C:** opinion parts, so that repeated numbers can be shown.
+
 ## Phase 0 – Research and architecture (5 tasks)
 
 | Task | Scope | Output |
@@ -54,8 +76,8 @@ The Qdrant steps planned earlier are deferred (R2).
 |---|---|---|
 | 1 ✅ | Before 1.6 | Record the decisions and the design. Documents only |
 | 2 ✅ | Before 1.6 | Review list, statuses and transition rules, loader with checksum checks, invalidation log, `check` command, tests (CS19–CS24) |
-| 3 | Before 1.6 | Opinion parts, automatic screening, and the law-report page check for each judgment |
-| 4 | Before 1.6 | **Your PDF review:** 5 paragraph records and 15 parts (`architecture/data-ingestion.md`, section 8). Starts with a small command that fills in the checksums for you |
+| 3 | Before 1.6 | **Automatic number checks** (`DECISIONS.md`, V1–V6). Phase A, report only: built, waits for review. Not approved to start: B (measure on new judgments), C (opinion parts), D (store results and connect them), E (optional parser improvements). The law-report page check also stays in this step |
+| 4 | Before 1.6 | **Your PDF review:** 5 paragraph records and 15 parts (`architecture/data-ingestion.md`, section 8). Will shrink to samples and exceptions if Phase D is approved. Starts with a small command that fills in the checksums for you |
 | 5 | Task 1.9 | Page finder and citation builder. Law-report page only where step 3 validated it |
 | 6 | Task 1.9 | Citation check on the LLM's output. **You write the first version.** Measured on at least 60 labelled statements |
 | 7 | Tasks 1.10 and 1.11 | API and UI: the `answer_withheld` status, the notice about removed statements, and the wording of CS7 |

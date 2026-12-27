@@ -1,0 +1,772 @@
+{
+ "about": "Known cases for the number Validator, saved before any rule was run on them. Each was compared with an image of the PDF page by Claude, not by the project owner. No judgment text is included. old_parser80 is the output of an earlier parser, kept in data/validation/validation.db.",
+ "missed_numbers": [
+  {
+   "dataset": "mvp50",
+   "cnr": "ESCR010001792019",
+   "dataset_path": "2019_12_768_795",
+   "position": 40,
+   "detected_number": "3.5.2",
+   "page_start": 9,
+   "page_end": 10,
+   "text_sha256": "2e8732c13d64b8c2e5f8a52aa7002dfbfa327c0d36005a4381ec2b80fc8cf265",
+   "missed": [
+    "3.5.3",
+    "3.5.4",
+    "3.5.5"
+   ]
+  },
+  {
+   "dataset": "mvp50",
+   "cnr": "ESCR010003202019",
+   "dataset_path": "2019_14_781_817",
+   "position": 52,
+   "detected_number": "8",
+   "page_start": 6,
+   "page_end": 10,
+   "text_sha256": "30449b095d1b083de3e5ab36ced9585de16e5c45588cc4d53bc2a63df2b31509",
+   "missed": [
+    "8.1",
+    "8.2",
+    "8.3",
+    "8.4",
+    "8.5"
+   ]
+  },
+  {
+   "dataset": "mvp50",
+   "cnr": "ESCR010003892022",
+   "dataset_path": "2022_4_556_588",
+   "position": 34,
+   "detected_number": "6",
+   "page_start": 6,
+   "page_end": 10,
+   "text_sha256": "e8828d7f3dceb0885d41c6f595a2e8b8f7a2dea482cf0dd4f57c90fde935cda5",
+   "missed": [
+    "7"
+   ]
+  },
+  {
+   "dataset": "mvp50",
+   "cnr": "ESCR010007912023",
+   "dataset_path": "2023_15_821_840",
+   "position": 86,
+   "detected_number": "23",
+   "page_start": 16,
+   "page_end": 17,
+   "text_sha256": "2251478911913e62707654c54483e995f6710b12c5d5c8cadd1851e7a71b7134",
+   "missed": [
+    "23.1",
+    "23.2",
+    "23.3"
+   ]
+  },
+  {
+   "dataset": "mvp50",
+   "cnr": "ESCR010007912023",
+   "dataset_path": "2023_15_821_840",
+   "position": 94,
+   "detected_number": "30",
+   "page_start": 19,
+   "page_end": 20,
+   "text_sha256": "f23581b4a3a40c18014f605ef6290233c4da703a0309c1de7bfd379f31b2dae4",
+   "missed": [
+    "30.1",
+    "30.2"
+   ]
+  },
+  {
+   "dataset": "validation80",
+   "cnr": "ESCR010005452019",
+   "dataset_path": "2019_2_1047_1054",
+   "position": 60,
+   "detected_number": "34",
+   "page_start": 7,
+   "page_end": 8,
+   "text_sha256": "d57f01f843e6a8809f865d60d927c6436ce78d014eef3c718ab8070880797902",
+   "missed": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "dataset": "validation80",
+   "cnr": "ESCR010001172019",
+   "dataset_path": "2019_11_660_692",
+   "position": 59,
+   "detected_number": "2",
+   "page_start": 12,
+   "page_end": 17,
+   "text_sha256": "183033dad12019f46a107453826a02ff208eb855f2d43c795d697f98d7d965e9",
+   "missed": [
+    "2.1",
+    "2.2"
+   ]
+  },
+  {
+   "dataset": "validation80",
+   "cnr": "ESCR010001172019",
+   "dataset_path": "2019_11_660_692",
+   "position": 62,
+   "detected_number": "5",
+   "page_start": 18,
+   "page_end": 18,
+   "text_sha256": "2efe5a5e17099e016e2343d4f20d1b4f820c7c045d20f52f4ee138b51d457ef7",
+   "missed": [
+    "5.1",
+    "5.2",
+    "5.3",
+    "5.4",
+    "5.5"
+   ]
+  },
+  {
+   "dataset": "validation80",
+   "cnr": "ESCR010001172019",
+   "dataset_path": "2019_11_660_692",
+   "position": 63,
+   "detected_number": "6",
+   "page_start": 18,
+   "page_end": 19,
+   "text_sha256": "8c8a3e707a730dbb1c463b56d2b26f08410dc730a4a41afa2995a94ae03436a9",
+   "missed": [
+    "6.1"
+   ]
+  },
+  {
+   "dataset": "validation80",
+   "cnr": "ESCR010001172019",
+   "dataset_path": "2019_11_660_692",
+   "position": 64,
+   "detected_number": "7",
+   "page_start": 19,
+   "page_end": 31,
+   "text_sha256": "7bde9ae031945900b297547724b6b0fc94ab420a223f4a4f3064694e96e6d605",
+   "missed": [
+    "9",
+    "9.1",
+    "9.2",
+    "11"
+   ]
+  },
+  {
+   "dataset": "validation80",
+   "cnr": "ESCR010002322020",
+   "dataset_path": "2020_3_649_660",
+   "position": 26,
+   "detected_number": "2",
+   "page_start": 4,
+   "page_end": 5,
+   "text_sha256": "5f2c1b93214d675f79411c45ff62bb6fa72520e7d9c52ecab4c859cede0c0596",
+   "missed": [
+    "2.1",
+    "2.2",
+    "2.3"
+   ]
+  },
+  {
+   "dataset": "validation80",
+   "cnr": "ESCR010001092021",
+   "dataset_path": "2021_1_782_798",
+   "position": 32,
+   "detected_number": "3",
+   "page_start": 6,
+   "page_end": 8,
+   "text_sha256": "0cb8a27da6c058cc22162324f6795c9b4cce73a84dacf51d800f4d96f1acd395",
+   "missed": [
+    "3.1",
+    "3.2",
+    "3.3",
+    "3.5",
+    "3.6"
+   ]
+  },
+  {
+   "dataset": "validation80",
+   "cnr": "ESCR010000532024",
+   "dataset_path": "2024_1_743_908",
+   "position": 286,
+   "detected_number": "48.6",
+   "page_start": 129,
+   "page_end": 141,
+   "text_sha256": "972e8d290df1c3a2357be72780c5e5ec6ec8207018dc9fd97bb325810bf5719c",
+   "missed": [
+    "48.7"
+   ]
+  },
+  {
+   "dataset": "recheck22",
+   "cnr": "ESCR010000692020",
+   "dataset_path": "2020_12_279_300",
+   "position": 26,
+   "detected_number": "3",
+   "page_start": 5,
+   "page_end": 8,
+   "text_sha256": "c870370d4ae108872a63c08f878be05dff5ff60ca01ca43dd80c3982b3508ed8",
+   "missed": [
+    "3.1",
+    "3.2",
+    "3.3",
+    "3.6",
+    "3.7"
+   ]
+  },
+  {
+   "dataset": "recheck22",
+   "cnr": "ESCR010004712020",
+   "dataset_path": "2020_8_583_730",
+   "position": 177,
+   "detected_number": "5.5",
+   "page_start": 42,
+   "page_end": 43,
+   "text_sha256": "1cab026dd09eb48ed531210974a29265cd5183e22c2b4381afb3cdedde59a6f4",
+   "missed": [
+    "6.0"
+   ]
+  },
+  {
+   "dataset": "recheck22",
+   "cnr": "ESCR010004712020",
+   "dataset_path": "2020_8_583_730",
+   "position": 185,
+   "detected_number": "6.8",
+   "page_start": 44,
+   "page_end": 44,
+   "text_sha256": "a8619e1eb35f2072a352586d7f1670d967de74dcd91be87a205c9eb2334be650",
+   "missed": [
+    "7.0"
+   ]
+  },
+  {
+   "dataset": "recheck22",
+   "cnr": "ESCR010004712020",
+   "dataset_path": "2020_8_583_730",
+   "position": 195,
+   "detected_number": "7.10",
+   "page_start": 47,
+   "page_end": 47,
+   "text_sha256": "737c0c95be1c1f751d9bd01ee6cd9371ab64fc743cbd69e9923643bbac621ee6",
+   "missed": [
+    "8.0"
+   ]
+  },
+  {
+   "dataset": "recheck22",
+   "cnr": "ESCR010004712020",
+   "dataset_path": "2020_8_583_730",
+   "position": 212,
+   "detected_number": "9.1",
+   "page_start": 54,
+   "page_end": 63,
+   "text_sha256": "98fb243b54bbb1467378175788e551151b74a5b61e10e2e1c52f9a013a137ee6",
+   "missed": [
+    "9.3"
+   ]
+  },
+  {
+   "dataset": "recheck22",
+   "cnr": "ESCR010004712020",
+   "dataset_path": "2020_8_583_730",
+   "position": 246,
+   "detected_number": "20",
+   "page_start": 104,
+   "page_end": 106,
+   "text_sha256": "ceb43d0d98414a261b6ab6bf7637f859cba03525213220268513cf66787b637d",
+   "missed": [
+    "27"
+   ]
+  },
+  {
+   "dataset": "recheck22",
+   "cnr": "ESCR010001522024",
+   "dataset_path": "2024_3_462_584",
+   "position": 138,
+   "detected_number": "16.9",
+   "page_start": 26,
+   "page_end": 26,
+   "text_sha256": "82c8dec71df91cf892093a5af4a243e06f567b70bf9096b8e072765be0ac6284",
+   "missed": [
+    "16.10"
+   ]
+  },
+  {
+   "dataset": "recheck22",
+   "cnr": "ESCR010005092023",
+   "dataset_path": "2023_10_824_841",
+   "position": 28,
+   "detected_number": "3",
+   "page_start": 4,
+   "page_end": 8,
+   "text_sha256": "17a4bcce57842b7bc7959f77308cc8c1787484726de591ed007b487988fcccd7",
+   "missed": [
+    "3.1",
+    "3.6"
+   ]
+  }
+ ],
+ "false_numbers": [
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000322024",
+   "dataset_path": "2024_1_281_305",
+   "position": 41,
+   "detected_number": "7",
+   "page_start": 7,
+   "page_end": 7,
+   "text_sha256": "899a23bf1a16d3bf7c82fd382b511066576fdc47adac8549974c705013c74916",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a table of claims",
+   "pages_viewed": [
+    7
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000322024",
+   "dataset_path": "2024_1_281_305",
+   "position": 42,
+   "detected_number": "8",
+   "page_start": 7,
+   "page_end": 7,
+   "text_sha256": "006952a88e04acc8a299630d638f0e6471de7d564a1c9d44121712055f7885ae",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a table of claims",
+   "pages_viewed": [
+    7
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000322024",
+   "dataset_path": "2024_1_281_305",
+   "position": 43,
+   "detected_number": "9",
+   "page_start": 7,
+   "page_end": 7,
+   "text_sha256": "68ab94bac516ea61f65b0e49e26d8c1e26e9903f9586d94e677f79d9efd96a22",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a table of claims",
+   "pages_viewed": [
+    7
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000322024",
+   "dataset_path": "2024_1_281_305",
+   "position": 44,
+   "detected_number": "10",
+   "page_start": 7,
+   "page_end": 7,
+   "text_sha256": "389174f18c6921b4c1c3435a8893e6c1ed023bfa88f8d945bcf2d57feac8039b",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a table of claims",
+   "pages_viewed": [
+    7
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000322024",
+   "dataset_path": "2024_1_281_305",
+   "position": 45,
+   "detected_number": "11",
+   "page_start": 7,
+   "page_end": 10,
+   "text_sha256": "e2d07ec996f6c18dc2e7ae56d9d99391279cba4054403624639465d45f1d8b2a",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a table of claims",
+   "pages_viewed": [
+    7
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010004512024",
+   "dataset_path": "2024_9_490_608",
+   "position": 76,
+   "detected_number": "6.1",
+   "page_start": 20,
+   "page_end": 20,
+   "text_sha256": "b37124a0f58e9ed6eb20425f5ca4b0638726f821b02d51153a34400ac1778f13",
+   "verdict": "confirmed_false",
+   "printed_as": "clause of a quoted purchase order",
+   "pages_viewed": [
+    20
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010004512024",
+   "dataset_path": "2024_9_490_608",
+   "position": 77,
+   "detected_number": "6.2",
+   "page_start": 20,
+   "page_end": 20,
+   "text_sha256": "3fa7261e0b8ce73615bed288700598aa7653c1c95d79ff8676aaabd83dd8dcf3",
+   "verdict": "confirmed_false",
+   "printed_as": "clause of a quoted purchase order",
+   "pages_viewed": [
+    20
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010001622020",
+   "dataset_path": "2020_2_1_131",
+   "position": 182,
+   "detected_number": "8",
+   "page_start": 47,
+   "page_end": 47,
+   "text_sha256": "65cd8846edfb46a5d119f0ba98da66d036f88a13313ef696c533e43b30aaaaf7",
+   "verdict": "confirmed_false",
+   "printed_as": "item of a list of bail conditions",
+   "pages_viewed": [
+    47,
+    48
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010001622020",
+   "dataset_path": "2020_2_1_131",
+   "position": 183,
+   "detected_number": "9",
+   "page_start": 48,
+   "page_end": 48,
+   "text_sha256": "e7f5cbdb609712412c2d62d8956ab1fa06c5aa2075a49770a50fa7e8f8209dbb",
+   "verdict": "confirmed_false",
+   "printed_as": "item of a list of bail conditions",
+   "pages_viewed": [
+    47,
+    48
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010001622020",
+   "dataset_path": "2020_2_1_131",
+   "position": 184,
+   "detected_number": "10",
+   "page_start": 48,
+   "page_end": 48,
+   "text_sha256": "75259c80b066606d1502826fc7f2ac46479126bdf1a457c86cdb4df51ae783e2",
+   "verdict": "confirmed_false",
+   "printed_as": "item of a list of bail conditions",
+   "pages_viewed": [
+    47,
+    48
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010001622020",
+   "dataset_path": "2020_2_1_131",
+   "position": 185,
+   "detected_number": "11",
+   "page_start": 48,
+   "page_end": 49,
+   "text_sha256": "01ea2301024e7bda2aa737b8d9cec47cf693d6196b8ab5fb51cbe5b5e1973fa7",
+   "verdict": "confirmed_false",
+   "printed_as": "item of a list of bail conditions",
+   "pages_viewed": [
+    47,
+    48
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010005602025",
+   "dataset_path": "2025_4_2080_2236",
+   "position": 209,
+   "detected_number": "86.1",
+   "page_start": 100,
+   "page_end": 100,
+   "text_sha256": "2b5750d2ad31877b3e6221a2afe67a627a7e765b471c5f203c6dcf0e1627612c",
+   "verdict": "confirmed_false",
+   "printed_as": "paragraph of a quoted judgment",
+   "pages_viewed": [
+    100,
+    101
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010005602025",
+   "dataset_path": "2025_4_2080_2236",
+   "position": 210,
+   "detected_number": "86.2",
+   "page_start": 101,
+   "page_end": 101,
+   "text_sha256": "85e624fb6918a37794d2bd3e7218c61c9abc1177b66474ae99c7e2e4841c0b13",
+   "verdict": "confirmed_false",
+   "printed_as": "paragraph of a quoted judgment",
+   "pages_viewed": [
+    100,
+    101
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010005602025",
+   "dataset_path": "2025_4_2080_2236",
+   "position": 211,
+   "detected_number": "86.3",
+   "page_start": 101,
+   "page_end": 101,
+   "text_sha256": "50d9fde904f39b4ce554e4aa1551553f15edf70455f8f66b5fc1fcc1df15f091",
+   "verdict": "confirmed_false",
+   "printed_as": "paragraph of a quoted judgment",
+   "pages_viewed": [
+    100,
+    101
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010005602025",
+   "dataset_path": "2025_4_2080_2236",
+   "position": 212,
+   "detected_number": "86.4",
+   "page_start": 101,
+   "page_end": 101,
+   "text_sha256": "097e371b21acdeed11e0951b4b294d9568d63b573273f02095ca668c92e3d1d7",
+   "verdict": "confirmed_false",
+   "printed_as": "paragraph of a quoted judgment",
+   "pages_viewed": [
+    100,
+    101
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010005602025",
+   "dataset_path": "2025_4_2080_2236",
+   "position": 213,
+   "detected_number": "86.5",
+   "page_start": 101,
+   "page_end": 114,
+   "text_sha256": "79c7f408699bfb06ac7eaa882335f179473f9854f060dc1d6795d30044dd57f1",
+   "verdict": "confirmed_false",
+   "printed_as": "paragraph of a quoted judgment",
+   "pages_viewed": [
+    100,
+    101
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010004752023",
+   "dataset_path": "2023_9_583_636",
+   "position": 105,
+   "detected_number": "5",
+   "page_start": 32,
+   "page_end": 33,
+   "text_sha256": "072c76c1b7a59d449206e6c50d4c81d73ffc0e03628467987fe47703c3764b50",
+   "verdict": "confirmed_false",
+   "printed_as": "item of a quoted advertisement",
+   "pages_viewed": [
+    31,
+    32,
+    33,
+    34,
+    37
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010004752023",
+   "dataset_path": "2023_9_583_636",
+   "position": 106,
+   "detected_number": "6",
+   "page_start": 33,
+   "page_end": 34,
+   "text_sha256": "78f5308a781ae150645aed8e9ae919bdae7afd4672b97b59126b1c95dcc8ddc4",
+   "verdict": "confirmed_false",
+   "printed_as": "item of a quoted advertisement",
+   "pages_viewed": [
+    31,
+    32,
+    33,
+    34,
+    37
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010004752023",
+   "dataset_path": "2023_9_583_636",
+   "position": 107,
+   "detected_number": "7",
+   "page_start": 34,
+   "page_end": 38,
+   "text_sha256": "e36a0685aa164a729a62c45ed1b4254801031c0cda9ebc9220447e28771a940c",
+   "verdict": "confirmed_false",
+   "printed_as": "item of a quoted advertisement",
+   "pages_viewed": [
+    31,
+    32,
+    33,
+    34,
+    37
+   ]
+  }
+ ],
+ "false_number_candidates": [
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000302019",
+   "dataset_path": "2019_10_381_530",
+   "position": 141,
+   "detected_number": "2",
+   "page_start": 34,
+   "page_end": 35,
+   "text_sha256": "1faac5c6bdd0328aa3e3ade9791206bdf593aed9ef8b5d97fa892884333c2392",
+   "verdict": "confirmed_false",
+   "printed_as": "heading in a list of statutory provisions",
+   "pages_viewed": [
+    34,
+    35,
+    36
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000302019",
+   "dataset_path": "2019_10_381_530",
+   "position": 142,
+   "detected_number": "3",
+   "page_start": 35,
+   "page_end": 37,
+   "text_sha256": "267f846c9f52f75f33cff89c638eff28fee54d335039218c7f15688c18d6f0a3",
+   "verdict": "confirmed_false",
+   "printed_as": "heading in a list of statutory provisions",
+   "pages_viewed": [
+    34,
+    35,
+    36
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000532024",
+   "dataset_path": "2024_1_743_908",
+   "position": 65,
+   "detected_number": "1",
+   "page_start": 17,
+   "page_end": 17,
+   "text_sha256": "39b94877e0a09b48847d91b90553048f04e5cb5fe9cbfe6b9187be7f000c73a5",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a contents table",
+   "pages_viewed": [
+    17
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000532024",
+   "dataset_path": "2024_1_743_908",
+   "position": 66,
+   "detected_number": "2",
+   "page_start": 17,
+   "page_end": 17,
+   "text_sha256": "efff60952d32c7e4a8bf5ebb0eff7d94b24d1f823caf5823b965445cd0b88ecf",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a contents table",
+   "pages_viewed": [
+    17
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000532024",
+   "dataset_path": "2024_1_743_908",
+   "position": 67,
+   "detected_number": "3",
+   "page_start": 17,
+   "page_end": 17,
+   "text_sha256": "41eb102978e5314691efb0b79a921e40c80f49e495ff01e551ef58f4d2e55816",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a contents table",
+   "pages_viewed": [
+    17
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000532024",
+   "dataset_path": "2024_1_743_908",
+   "position": 68,
+   "detected_number": "4",
+   "page_start": 17,
+   "page_end": 17,
+   "text_sha256": "4641ac56c6d337f1de12322ebc0f5b4a3b5e06469bdbabe370989069c3d61fce",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a contents table",
+   "pages_viewed": [
+    17
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000532024",
+   "dataset_path": "2024_1_743_908",
+   "position": 69,
+   "detected_number": "5",
+   "page_start": 17,
+   "page_end": 17,
+   "text_sha256": "7a49ccc0d92ee066036546bc915ef83816a8910b69cc692a71b8f7fc2dad428c",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a contents table",
+   "pages_viewed": [
+    17
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000532024",
+   "dataset_path": "2024_1_743_908",
+   "position": 70,
+   "detected_number": "6",
+   "page_start": 17,
+   "page_end": 17,
+   "text_sha256": "1cfa9165c72e6c6ea56f9dcac470cd6b5f1cfe276d72bfadd2f7818c3b589fa2",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a contents table",
+   "pages_viewed": [
+    17
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000532024",
+   "dataset_path": "2024_1_743_908",
+   "position": 71,
+   "detected_number": "7",
+   "page_start": 17,
+   "page_end": 17,
+   "text_sha256": "9735595d8a985755598f494c2865335be82366d359527484ee81d1edb4da20b2",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a contents table",
+   "pages_viewed": [
+    17
+   ]
+  },
+  {
+   "dataset": "old_parser80",
+   "cnr": "ESCR010000532024",
+   "dataset_path": "2024_1_743_908",
+   "position": 72,
+   "detected_number": "8",
+   "page_start": 17,
+   "page_end": 56,
+   "text_sha256": "0a97b348a5058957983cbceda0c468e98b5d708ca372f4b2e240c939f44fe7c2",
+   "verdict": "confirmed_false",
+   "printed_as": "row of a contents table",
+   "pages_viewed": [
+    17
+   ]
+  }
+ ]
+}

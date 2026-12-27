@@ -1,16 +1,15 @@
 # Progress
 
 - **Current phase:** 1 – Working MVP
-- **Current task:** none. Citation safety, step 2 of 7, is built and waits for the user's review: review list, statuses, invalidation log, loader and `check` command (`DECISIONS.md`, CS19–CS24). Internal code, not connected to the API. **No paragraph number can be shown yet:** the only five reviews are doubts (`flagged`)
+- **Current task:** none. Version 1 has a new, smaller scope: steps A–D (`ROADMAP.md`, `DECISIONS.md` W1–W6). The number Validator is finished as version 1 (V1–V6)
 - **Last finished:** Task 1.5b: exact search and source tracing work for both models as internal backend code, not connected to the API (`DECISIONS.md`, R1–R7, N1–N7 and T1–T6)
-- **Next step:** the user reviews step 2 and decides on its commit. Then step 3 (opinion parts, screening, law-report page check), with its own approval
-- **Gate before Task 1.6:** citation-safety steps 3 and 4 (`ROADMAP.md`). The seven questions are decided (`DECISIONS.md`, CS1–CS18)
+- **Next step:** step A (hybrid search and about 20 evaluation questions), after the user's approval
 - **Known limitation:** paragraph numbers are unreliable in parts of four judgments. In `2019_14_781_817` and `2023_15_821_840` a citation names the parent paragraph; in `2019_12_768_795` and `2022_4_556_588` it names the wrong paragraph. Only the last one has a stored warning, and the other 46 are not proven free of the problem (`ingestion-recheck-plan.md` section 7, `DECISIONS.md` I6). Source tracing finds the right text and page, but passes the wrong number on
 - **Known limitation:** the stored text is not always letter-perfect. The PDF says "cut off has"; we stored "cut offhas". A search for common cases found 7 in 4 paragraphs of 2 judgments (`2023_15_513_524`, `2025_5_1854_1890`); there may be more. The ingestion rules are frozen (I5), so nothing was changed. It matters if exact quotes are ever shown
 - **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`
 - **Blockers:** Task 1.6 waits for citation-safety steps 3 and 4. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
 - **Search limitations:** a high score does not prove relevance or legal support, and search returns something even when no judgment has the answer. Tracing shows where a text comes from, not that it supports a statement. Whether the results are relevant has not been measured (Tasks 1.6 and 1.7). No metadata filters or citation verification yet, and no citation may be shown to users
-- **Test status:** backend 472 of 472 pass; frontend 2 of 2 pass (backend run on 2026-12-27 after citation-safety step 2; frontend last run before Task 1.5b)
+- **Test status:** backend 549 of 549 pass; frontend 2 of 2 pass (backend run on 2026-12-27 after Phase A of the number checks; frontend last run before Task 1.5b)
 
 ## Completed
 
@@ -36,7 +35,8 @@
 | 2026-12-27 | Phase 1 Task 1.5b Step 3: `VectorStore` renamed to `EmbeddingFileStore`; question embedding (`QuestionVector`); exact search (`NumpyVectorSearcher`, `ChunkHit`) for MiniLM and bge-small separately; 48 new tests (written by Claude at the user's request, reviewed by the user). Vector files and database unchanged | `backend/app/embedding/`, `backend/app/retrieval/search.py`, `backend/tests/{test_embedding,test_search}.py`, `DECISIONS.md` N1–N7 |
 | 2026-12-27 | Phase 1 Task 1.5b Step 4: source tracing (`trace_hits`) and a text checksum in `ChunkHit`; 35 new tests. All 6,739 chunks (3,996 MiniLM, 2,743 bge-small) gave the same result as separately written SQL; all 50 PDFs match their stored checksums. Time and memory measured in two series. Data unchanged | `backend/app/retrieval/{sources,search}.py`, `backend/tests/{test_sources,test_search}.py`, `backend/evaluation/measure_search.py`, `DECISIONS.md` T1–T6 |
 | 2026-12-27 | Citation-safety design approved by the user (seven decisions, five corrections, two clarifications) and recorded. Documents only, no code or data changed | `DECISIONS.md` CS1–CS18, `ROADMAP.md`, `CLAUDE.md`, `architecture/{rag-architecture,evaluation,product-scope,data-ingestion,system-design,agent-workflows}.md` |
-| 2026-12-27 | Citation safety, step 2: review list, statuses, invalidation log, loader and `check` command; 149 new tests. The 17 tests of the log, with separate programs, also pass on Ubuntu (WSL). 25 safeguards removed one at a time in a copy: each time a test failed. The five known doubts are recorded as `flagged` and match SQLite and the PDFs. Database, PDFs and vectors unchanged | `backend/app/citation/`, `backend/tests/{test_reviews,test_durable_log,log_worker}.py`, `.gitignore`, `DECISIONS.md` CS19–CS24 |
+| 2026-12-27 | Citation safety, step 2: review list, statuses, invalidation log, loader and `check` command; 149 new tests. The 17 tests of the log, with separate programs, also pass on Ubuntu (WSL). 25 safeguards removed one at a time in a copy: each time a test failed. The five known doubts are recorded as `flagged` and match SQLite and the PDFs. Database, PDFs and vectors unchanged. Commit `e45bf2f` | `backend/app/citation/`, `backend/tests/{test_reviews,test_durable_log,log_worker}.py`, `.gitignore`, `DECISIONS.md` CS19–CS24 |
+| 2026-12-27 | Automatic number checks, Phase A: Validator with nine rules, report only; 77 new tests. All 21 known paragraphs with missed numbers are withheld; 15 of 19 known false numbers of the earlier parser and 2 of 10 extra candidates are withheld, **the other 12 pass**. Two runs gave identical reports. 24 rules and safeguards removed one at a time in a copy: each time a test failed. 554 files (data, parser, schema, reviews, existing tests) unchanged | `backend/app/numbering/`, `backend/tests/test_numbering.py`, `numbering-expected.json`, `DECISIONS.md` V1–V6 |
 
 ### Search measurements of step 4 (2026-12-27)
 
@@ -87,7 +87,7 @@ For the same 4 questions, the top 10 equalled the full cosine formula for both m
 ## Awaiting the user
 
 - Compare a few stored judgments with their PDFs yourself.
-- Review citation-safety step 2 and decide on its commit.
+- Optional: compare a few known cases in `numbering-expected.json` with the PDFs. Claude checked them, not you.
 - Decide two open questions (end of `DECISIONS.md`): no statements despite enough evidence, before step 6; the judgment identifier in API links, in Task 1.10.
 - Compare the five sample traces from step 4 with their PDFs.
 - Later, in citation-safety step 4: compare 5 paragraph records and 15 opinion parts with their PDFs (`architecture/data-ingestion.md`, section 8).

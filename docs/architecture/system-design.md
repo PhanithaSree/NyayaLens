@@ -71,7 +71,7 @@ The embedder uses ONNX Runtime, not PyTorch (decision V2).
 
 | Status | Technologies |
 |---|---|
-| **Implemented and tested** | SQLite with SQLAlchemy and Alembic; PDF ingestion; chunking; ONNX Runtime embeddings in `.npz` files; NumPy exact search (`NumpyVectorSearcher`) and source tracing (`trace_hits`), both internal and not yet connected to the API; paragraph review list with invalidation log (`app/citation/`), also internal; basic FastAPI app (health check, request IDs); React skeleton |
+| **Implemented and tested** | SQLite with SQLAlchemy and Alembic; PDF ingestion; chunking; ONNX Runtime embeddings in `.npz` files; NumPy exact search (`NumpyVectorSearcher`) and source tracing (`trace_hits`), both internal and not yet connected to the API; paragraph review list with invalidation log (`app/citation/`), also internal; number Validator (`app/numbering/`), report only; basic FastAPI app (health check, request IDs); React skeleton |
 | **Approved, not implemented** | Groq connection; selected LangChain parts; answer workflow in plain Python; the rest of citation safety (opinion parts, screening, citation builder and check); research API and chat page |
 | **Deferred** | LangGraph; Qdrant; PostgreSQL and pgvector; BM25, RRF, MMR, query rewriting and reranking (Phase 2) |
 | **Rejected** | ChromaDB; Sentence Transformers with PyTorch for embedding; LangSmith as a service; a local LLM in the MVP |
@@ -122,6 +122,7 @@ backend/app/
   citation/    review list and whether a number may be shown; planned: opinion parts,
                screening, citation builder and check
     reviews/   one JSON file per reviewed judgment and the invalidation log, kept in Git
+  numbering/   automatic checks of paragraph numbers; report only, not connected
   workflow/    answer steps and routing in plain Python (LangGraph deferred)
   llm/         client, cache, budget, prompts
 backend/migrations/   Alembic database migrations
