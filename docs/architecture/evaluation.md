@@ -2,7 +2,7 @@
 
 Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`.
 
-> **Updated on 2026-12-27 (`../DECISIONS.md`, I6 and R6):** the citation-safety design is approved before the question set is made (Task 1.6), because labels point to paragraphs and some paragraph numbers are unreliable. "Citation located" means only that the source exists.
+> **Updated on 2026-12-27 (`../DECISIONS.md`, CS1–CS18):** the citation-safety design is approved but not built. Its steps 1–4 (`../ROADMAP.md`) come before the question set (Task 1.6), because labels point to paragraphs and some paragraph numbers are unreliable. "Citation located" means only that the source exists.
 
 ## 1. Question set (Task 1.6)
 
@@ -18,11 +18,15 @@ Status: **approved** by the user on 2026-12-26, with changes to the database (A1
 
 Each record has the question, type, expected judgment CNRs and **paragraphs**, a short note on why, and who reviewed it.
 
+**How a label names a paragraph:** by CNR, position and the SHA-256 of its text, never by the detected number, a chunk ID or a database ID. A **character range** in the original stored text is optional, for long paragraphs (CS17). It records where the relevant passage is; the metrics in section 2 still count whole paragraphs.
+
 **Rules**
 
 - Questions cover several of the legal domains found in the 50-judgment MVP corpus. That corpus was chosen to cover different PDF layouts (`../task-1.3-plan.md`), not by stratified sampling, and does not represent Indian case law as a whole. Results by domain are shown as counts only, because each group is small.
 - Labels point to paragraphs, not chunks, so different chunkers can be compared fairly.
-- I may draft questions. **You review every expected source.** Drafts are written without copying the paragraph's wording.
+- I may draft questions. **You compare every expected paragraph with its PDF** (CS5), and the result goes into the review list. Paragraphs nobody reviewed stay "not checked".
+- If a paragraph's text or PDF checksum changes, its label is no longer valid and needs a fresh review. The earlier review is kept (CS10).
+- Drafts are written without copying the paragraph's wording.
 - 25 questions are for development and 15 are held back. The held-back set is used only for final comparisons.
 - New relevant paragraphs found later are reviewed and added, and all methods are scored again.
 - Labels are fixed before retrieval is tuned.
@@ -49,7 +53,7 @@ Retrieval metrics use the 32 answerable questions, split between both sets.
 
 | Check | Method |
 |---|---|
-| Citation located | Code |
+| Citation located | Code. Existence only, not support |
 | Statement supported by its paragraph | **You**, on a 3-point scale: supported, partly, not supported |
 | Correct refusal on the 8 unanswerable questions | Code, then your review |
 | Wrong refusal on answerable questions | Code |
@@ -62,6 +66,13 @@ Retrieval metrics use the 32 answerable questions, split between both sets.
 ## 4. Workflow checks
 
 Routing accuracy for each path, citation-check results on deliberately false labels, and the failure rate. Most of these are ordinary tests.
+
+**Citation written by the LLM (check 4 of `rag-architecture.md`, section 6).** Before any answer is shown, measure it on **at least 60 labelled statements**: some with invented citations, some legitimate ones with sections, articles, dates and instrument paragraphs. Report both errors separately:
+
+- **Missed:** an invented citation passed.
+- **Wrongly removed:** a legitimate statement was rejected.
+
+The statements used to write the rules are not used to measure them. For real answers, also count how many statements were removed and how often the result was `answer_withheld`.
 
 Each search path needs at least one test with a **real small database**. In Law-Aware AI, a mock used the wrong method name and hid a broken step [traced, not tested].
 
@@ -81,6 +92,6 @@ Raw files are kept and never edited. Every score in the README names its run and
 |---|---|
 | MiniLM or bge-small (1.7) | Higher Recall@10 on the development set, confirmed on the held-back set. If the difference is within the noise, choose MiniLM |
 | Keep a Phase 2 technique | It improves the development set, does not harm the held-back set, and adds acceptable delay |
-| MVP ready (1.12) | Every shown citation opens a real paragraph; no invented case appears; the results are published as measured |
+| MVP ready (1.12) | Every shown citation opens a real paragraph; no unchecked paragraph number is shown; no invented case appears; the results are published as measured |
 
 We set **no target score** before the baseline exists. A target chosen now would be a guess.

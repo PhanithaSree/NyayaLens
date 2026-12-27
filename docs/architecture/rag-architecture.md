@@ -1,6 +1,6 @@
 # RAG architecture
 
-Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`. Updated on 2026-12-27 with decisions R1–R7 (`../DECISIONS.md`).
+Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`. Updated on 2026-12-27 with decisions R1–R7 and the citation-safety design CS1–CS18 (`../DECISIONS.md`).
 
 ## 1. From question to answer (MVP)
 
@@ -15,7 +15,8 @@ question
  → map chunks back to their original paragraphs, remove repeats
  → fill the evidence budget, best first, one label per paragraph
  → LLM: statements, each with evidence labels
- → code: check labels
+ → code: check labels and wording, remove statements that fail
+ → code: build the citations from our own data
  → show passed statements, or explain why there is no answer
 ```
 
@@ -97,7 +98,8 @@ missing: what the evidence does not cover
 
 - **Each label is one paragraph, not one chunk.** A chunk can cover paragraphs 12 to 14, so a label on the chunk could not say which one is cited. If only part of a long paragraph was retrieved, the label covers that part and links to the full paragraph.
 - Labels `E1…En` exist only for one request. The model never sees or writes database IDs.
-- The model is told not to write case names or citations itself. The app adds them from the database.
+- The model is told not to write case names or citations itself. The app adds them from the database, and removes statements that contain an invented one (section 6).
+- The detected paragraph number is left out of the model's copy. The stored text is not changed, and only the stored text is shown as the source (section 6).
 - The evidence is placed between markers and described as quoted material, not instructions.
 - Temperature is 0. This reduces variation but does not guarantee identical answers.
 
@@ -123,7 +125,7 @@ Passing one level says nothing about the next one. **Source traceability does no
 | Internal paragraph position | Yes, unique within a judgment. With the CNR, it names a paragraph without database row numbers |
 | Exact source text | Yes, as stored, with the character range each chunk covers. It can differ slightly from the PDF: "cut off has" became "cut offhas" (`../DECISIONS.md`, T1–T6) |
 | Provenance | Yes: source link, license, PDF checksum |
-| **Whether the number is reliable** | **No. This is the gap** |
+| **Whether the number is reliable** | **No.** It will be kept in a reviewed list in Git (CS1; not built yet) |
 
 ### Known unreliable numbers
 
@@ -136,24 +138,108 @@ Passing one level says nothing about the next one. **Source traceability does no
 
 - **The existence check and source tracing pass for all four**, so it must not be read as proof that the number is right.
 - The stored page range still covers the text in all four (`../ingestion-recheck-plan.md`, section 7).
+- **None is confirmed by a human yet,** so the five affected paragraphs count as `flagged`. The exact list is in `data-ingestion.md`, section 8.
 - These are the *known* cases, not proof that the other 46 have none.
 
-**The design is not decided.** The open questions are in `../DECISIONS.md`. It is approved before Task 1.6 and built before any answer shows a citation (R6).
+### The approved design (CS1–CS18; not built yet)
+
+**Main rule:** the LLM never supplies citation details. It returns statements with evidence labels, and code builds each citation from our own data. Anything unknown or uncertain is treated as not reliable.
+
+Planned package: `app/citation/`, with the review list, opinion parts, screening and citation builder. The order of work is in `../ROADMAP.md`.
+
+#### Status of a paragraph number
+
+| Status | Meaning | Set by | What a citation shows |
+|---|---|---|---|
+| `not_checked` | Nobody has reviewed it, or the review is no longer valid. The default | Code | PDF page only |
+| `flagged` | Possible problem, not confirmed | Screening, Claude or a human | PDF page only |
+| `checked` | Number, start, end and opinion part confirmed against the PDF | **Human only** | "paragraph 24" and the page |
+| `less_precise` | Number confirmed, but the stored text also holds its sub-paragraphs | **Human only** | "within paragraph 8" and the page |
+| `wrong` | Confirmed incorrect | **Human only** | PDF page only, never the number |
+| `not_detected` | No number was found in the text | Code | PDF page, "paragraph number not detected" |
+
+| From | To | When |
+|---|---|---|
+| `not_checked` | `flagged` | Screening, Claude or a human has a doubt |
+| `not_checked` or `flagged` | `checked`, `less_precise` or `wrong` | A human compared it with the PDF |
+| `flagged` | `flagged`, with a note | A human looked and is still unsure |
+| A human result | Another human result | A human corrects it; the earlier review is kept |
+| Any stored status | `not_checked`, and reported | The text or PDF checksum no longer matches |
+
+- **Screening never overwrites a human result.** If they disagree, it reports the conflict.
+- **A judgment has its own review status,** worked out by code: whether it was screened, and whether none, some or all of its paragraphs were checked by a human. No flag does not mean verified.
+
+#### When a checksum no longer matches (CS10)
+
+1. The review stops being valid at once, and the number is hidden. The citation gives the PDF page only.
+2. The earlier review stays in the list: its status, reason, reviewer role, date and old checksums. It is marked as no longer valid and is never silently erased.
+3. A report names the paragraph and its **earlier** status, so a former `wrong` or `flagged` is not forgotten.
+4. A fresh human review is added as a **new** record. Only that can bring the number back. An invalidated review never becomes valid again by itself.
+
+The same applies to the review of an opinion part.
+
+#### Original text and the LLM's copy (CS13)
+
+| | Original text | LLM's copy |
+|---|---|---|
+| Where | SQLite. **The source of truth** | Made for one request, never stored as evidence |
+| Number at the start of the paragraph | Kept | Left out |
+| Shown to the user as source text | **Yes** | **Never** |
+| May be treated as a quotation of our stored text | Yes | **Never** |
+| Used for checksums, character ranges and evaluation labels | Yes | Never |
+
+Example: the stored text begins "24. The appellant…". The LLM receives "The appellant…". The user who opens the source sees "24. The appellant…".
+
+An LLM statement is the model's own wording, and is never presented as the court's words.
+
+#### What a citation shows
+
+- Case name and citation, from the database.
+- PDF page, always, and the paragraph number when its status allows it.
+- **Opinion or part,** for judgments with several. The words "the Court" are used only when a human confirmed the part as the majority. If the LLM writes "the Court held" about any other part, the statement is removed whole. This wording check is imperfect.
+- **Law-report page, optional (CS18).** Shown beside the PDF page only if, for that judgment: the PDF checksum matches; the number of PDF pages equals the report's page range; and the expected printed number is found in the margin of **every** page. One failure means PDF page only, for the whole judgment. A research check passed for all 50 (1,639 pages), but project code must repeat it first.
+- "Source located" and "Claim support has not been checked".
+
+The original source text is displayed unchanged, so printed numbers inside it stay visible (CS16).
 
 ### Citation check (you write the first version in Task 1.9)
 
-| Check | If it fails |
-|---|---|
-| 1. Each statement has at least one label | Remove the statement |
-| 2. The label was offered in this request | Remove the label |
-| 3. Its judgment and paragraph (or page) exist in the database. **Existence only**, see above | Remove the label and log an error |
-| 4. Any citation written in the text, such as `2023 INSC 606`, appears in the evidence used | Remove the statement |
+**For each statement.** If any check fails, the **whole statement** is removed. Code never edits the LLM's text.
 
-- Removing a statement can change how the rest reads, so statements must make sense on their own.
-- Check 4 finds citations in known formats. It cannot reliably catch a case *name* written from memory.
-- If no statements remain, the result becomes "insufficient evidence".
-- The UI says how many statements were removed.
-- **The UI wording must be exact:** "Source located", not "Verified". The check proves the paragraph exists and was used. It does not prove that the paragraph supports the statement. That is the Phase 3 check.
+| Check | Passes when |
+|---|---|
+| 1. Label present | The statement has at least one label |
+| 2. Labels known | **Every** label was offered in this request |
+| 3. Source exists | Each label's judgment and paragraph are in the database, and its text is still the text that was retrieved. **Existence only**, see above. A failure is also logged as an error. An outdated *review* is different: it only hides the number (CS10) and does not remove the statement |
+| 4. No citation written by the LLM (CS14) | See the next table |
+
+| In the statement | Result |
+|---|---|
+| Law-report or neutral citation, such as "(1980) 2 SCC 684" or "2020 INSC 184" | Always removed |
+| Page reference, such as "on page 406" | Always removed |
+| Paragraph reference, such as "(para 3.5.4)" | Removed, except a paragraph of a Schedule, Memorandum, notification or similar instrument whose same phrase is in the cited evidence |
+| Case name or case number | Passes only if it is in the cited evidence |
+| Section, article, rule, clause, date, amount, percentage | Passes. Whether it is the *right* section is claim support, which is not checked |
+| Unclear | Removed |
+
+Only a reason code is logged, not the statement.
+
+**For the whole answer (CS15)**
+
+| Situation | Status | What the user sees |
+|---|---|---|
+| Search returned no usable evidence | `nothing_found` | "No matching passages were found in the indexed judgments." |
+| The LLM says the evidence is not enough | `insufficient_evidence` | That message, and the located sources |
+| **One or more valid statements** | `answered` | Those statements, and how many were removed: "The answer may be incomplete." |
+| **No valid statement left** | `answer_withheld` | "An answer was generated but did not pass the citation checks.", and the located sources. No answer text |
+
+`search_failed`, `llm_unavailable` and `limit_reached` stay as they are.
+
+- Removing a statement can change how the rest reads, for example when it held an exception. So each statement must make sense on its own, and the notice is always shown.
+- **What we know about check 4:** a draft outside the project handled 27 of 27 examples as intended, but Claude wrote the examples and adjusted the draft to them, so this is **not an accuracy result**. On 12,173 sentences from judgments it would remove 6.1%; judgments cite far more than an answer should, so this does not predict the rate for answers.
+- **Known gaps:** "the twenty-fourth paragraph" slips through; "The Tenth Schedule stands independently of Paragraph 7" is wrongly removed; a case name written in an unusual form can be missed.
+- **Deferred, not approved:** a filter for quotation marks in an LLM statement (`../DECISIONS.md`, end of the citation-safety section). It is not one of the checks above.
+- **The UI wording must be exact:** "Source located", not "Verified". The check proves that the paragraph exists and was used, not that it supports the statement. That is the Phase 3 check.
 
 ## 7. Phase 2 experiments
 

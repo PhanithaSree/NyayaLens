@@ -22,13 +22,13 @@
 | 1.4 ✅ | Legal-aware chunking that keeps paragraph numbers [7] | Chunking |
 | 1.5a ✅ | Local embeddings with ONNX Runtime for both chunk sets, saved as checked vector files (`task-1.5a-plan.md`) [8] | |
 | 1.5b ✅ | Semantic retrieval with NumPy exact cosine search over the vector files; steps below (`DECISIONS.md`, R1–R7, N1–N7 and T1–T6) [9, 10] | None: Claude wrote the search function at the user's request (N7) |
-| **Gate** | **Citation-safety design approved by the user** (`DECISIONS.md`, R6 and open questions). Needed before 1.6, because its questions are labelled with expected paragraphs | |
-| 1.6 | Evaluation set (30–50 questions) and retrieval metrics [17] | Review expected sources |
+| **Gate** | **Citation safety.** Design approved ✅ (`DECISIONS.md`, CS1–CS18); steps 1–4 below must be finished before 1.6, because its questions are labelled with expected paragraphs | Review of 5 records and 15 parts (step 4) |
+| 1.6 | Evaluation set (30–50 questions) and retrieval metrics [17] | Compare every selected paragraph with its PDF |
 | 1.7 | Baseline run; MiniLM vs bge-small comparison [17] | |
 | 1.8 | Free-tier LLM client, response cache, token budget, structured output. The LangChain packages are chosen and approved here (R5) [11, 12] | |
-| 1.9 | Answer workflow in plain Python: intent → retrieve → answer → citation check → fallback. Includes building the approved citation-safety design. LangGraph is deferred (R4) [13] | Routing, citation check |
-| 1.10 | Chat API, input validation, rate limiting, prompt-injection tests [15, 18] | |
-| 1.11 | React chat with citations, supporting paragraphs and coverage notice [14] | |
+| 1.9 | Answer workflow in plain Python: intent → retrieve → answer → citation check → fallback. Includes citation-safety steps 5 and 6. LangGraph is deferred (R4) [13] | Routing, citation check |
+| 1.10 | Chat API, input validation, rate limiting, prompt-injection tests; includes citation-safety step 7 (API) [15, 18] | |
+| 1.11 | React chat with citations, supporting paragraphs and coverage notice; includes citation-safety step 7 (UI) [14] | |
 | 1.12 | End-to-end tests, answer evaluation, README, screenshots, demo, free-hosting check. No public link before the PostgreSQL review (R3) [16] | |
 
 **Steps of Task 1.5b, each with its own approval:**
@@ -48,7 +48,19 @@ The Qdrant steps planned earlier are deferred (R2).
 1. ✅ Extended validation of ingestion on 80 unseen judgments. Result: not accepted (`extended-validation-plan.md` section 10).
 2. ✅ Ingestion fixes, then a recheck on 22 new judgments. Rules frozen with known limitations (`ingestion-recheck-plan.md` section 7).
 
-**Citation safety, in order:** the design is approved before Task 1.6; it is built in Task 1.9; and no user-facing answer shows a citation before it is built and tested (`DECISIONS.md`, I6 and R6). This covers the chat API (1.10) and the chat page (1.11).
+**Steps of citation safety, each with its own approval** (called S1–S7 in the discussion; decisions CS1–CS18):
+
+| Step | When | Work |
+|---|---|---|
+| 1 | Before 1.6 | Record the decisions and the design. Documents only |
+| 2 | Before 1.6 | Review list, statuses and transition rules, loader with checksum checks that keeps earlier reviews, tests |
+| 3 | Before 1.6 | Opinion parts, automatic screening, and the law-report page check for each judgment |
+| 4 | Before 1.6 | **Your PDF review:** 5 paragraph records and 15 parts (`architecture/data-ingestion.md`, section 8) |
+| 5 | Task 1.9 | Page finder and citation builder. Law-report page only where step 3 validated it |
+| 6 | Task 1.9 | Citation check on the LLM's output. **You write the first version.** Measured on at least 60 labelled statements |
+| 7 | Tasks 1.10 and 1.11 | API and UI: the `answer_withheld` status, the notice about removed statements, and the wording of CS7 |
+
+Task 1.6 has its own approval after step 4. No user-facing answer shows a citation before all of this is built and tested (I6 and R6). This covers the chat API (1.10) and the chat page (1.11).
 
 The 50 judgments are the MVP corpus. Expanding it is considered only after the MVP is evaluated (A4).
 

@@ -1,6 +1,6 @@
 # System design
 
-Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`.
+Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`. Updated on 2026-12-27 with the citation-safety design (`../DECISIONS.md`, CS1–CS18), which is **approved but not built**.
 
 ## 1. Overview
 
@@ -12,7 +12,7 @@ flowchart LR
   subgraph API["FastAPI process"]
     R[Routes, validation, limits] --> G[Answer workflow: plain Python]
     G --> RET[Retriever + query embedder]
-    G --> CHK[Citation check: code]
+    G --> CHK[Citation check and builder: code, planned]
     G --> LLMC[LLM client + cache + daily budget]
   end
   subgraph Offline["Ingestion command, run separately"]
@@ -22,6 +22,7 @@ flowchart LR
   RET --> VEC[(.npz files: vectors)]
   RET --> DB[(SQLite file: text and metadata)]
   CHK --> DB
+  CHK --> REV[(Review list in Git, planned)]
   ING --> DB
   ING --> VEC
   S3[(Public judgments dataset)] --> ING
@@ -31,7 +32,7 @@ flowchart LR
 **Two rules shape the design**
 
 1. **The relational database holds the truth.** It is SQLite in Phase 1. The `.npz` files hold vectors, chunk positions and checksums, never legal text, and can be rebuilt at any time.
-2. **The LLM writes sentences, not facts about sources.** Case names, citations, paragraph numbers and links shown to the user come from the database.
+2. **The LLM writes sentences, not facts about sources.** Case names, citations, pages and links shown to the user come from the database. A paragraph number is shown only after a human checked it against the PDF (CS3, CS12).
 
 ## 2. Fitting an 8 GB computer
 
@@ -71,7 +72,7 @@ The embedder uses ONNX Runtime, not PyTorch (decision V2).
 | Status | Technologies |
 |---|---|
 | **Implemented and tested** | SQLite with SQLAlchemy and Alembic; PDF ingestion; chunking; ONNX Runtime embeddings in `.npz` files; NumPy exact search (`NumpyVectorSearcher`) and source tracing (`trace_hits`), both internal and not yet connected to the API; basic FastAPI app (health check, request IDs); React skeleton |
-| **Approved, not implemented** | Groq connection; selected LangChain parts; answer workflow in plain Python; citation checks; research API and chat page |
+| **Approved, not implemented** | Groq connection; selected LangChain parts; answer workflow in plain Python; citation safety (review list, opinion parts, screening, citation builder and check); research API and chat page |
 | **Deferred** | LangGraph; Qdrant; PostgreSQL and pgvector; BM25, RRF, MMR, query rewriting and reranking (Phase 2) |
 | **Rejected** | ChromaDB; Sentence Transformers with PyTorch for embedding; LangSmith as a service; a local LLM in the MVP |
 
@@ -118,6 +119,8 @@ backend/app/
   chunking/    split paragraphs to fit each model
   embedding/   models, embedder, vector files
   retrieval/   vector search, tracing results to their source
+  citation/    planned: review list, opinion parts, screening, citation builder and check
+    reviews/   planned: one JSON file per judgment, kept in Git
   workflow/    answer steps and routing in plain Python (LangGraph deferred)
   llm/         client, cache, budget, prompts
 backend/migrations/   Alembic database migrations
@@ -138,13 +141,17 @@ This is simpler than the structure in the master prompt. `agents/`, `mcp/` and `
 | `GET /api/coverage` | Real counts and date range of indexed judgments |
 | `GET /api/health` | Whether the database, vectors and settings are ready. Built so far: status and version only |
 
-`status` is one of `answered`, `insufficient_evidence`, `nothing_found`, `search_failed`, `llm_unavailable` or `limit_reached`. If the LLM is unavailable, the retrieved paragraphs are still returned.
+`status` is one of `answered`, `insufficient_evidence`, `answer_withheld`, `nothing_found`, `search_failed`, `llm_unavailable` or `limit_reached`. If the LLM is unavailable, the retrieved paragraphs are still returned.
+
+- **`answer_withheld` (planned, CS15):** an answer was generated, but no statement passed the citation checks. The response has the located sources and no answer text. It is not `insufficient_evidence`, which means the LLM said the evidence is not enough.
+- **`answered`** also returns how many statements were removed.
+- Every returned source follows the same rules: PDF page always, paragraph number only when a human checked it, "Source located" and "Claim support has not been checked". Exact response fields are designed in Task 1.10.
 
 ## 6. Frontend (MVP)
 
 | Screen | Contents |
 |---|---|
-| **Research** | Question box, coverage notice, statements with citation buttons, evidence panel, clear failure messages |
+| **Research** | Question box, coverage notice, statements with citation buttons, notice about removed statements, evidence panel, clear failure messages |
 | **Judgment view** | Case details, highlighted paragraph with neighbours, source link |
 
 - The dashboard, library, comparison, reports and updates pages arrive with their features. No placeholder pages and no invented statistics.
@@ -187,7 +194,7 @@ Each request gets an ID, returned to the user and used in every log line. One da
 - retrieved chunk IDs and scores
 - time spent on search, LLM and checking
 - tokens used, model, prompt version, cache hit
-- citations passed and removed
+- statements passed and removed, with a reason code for each removal
 
 Questions are stored only in the local database, not in log files. Phase 5 will consider a free, self-hosted dashboard if memory allows.
 
@@ -198,5 +205,6 @@ Questions are stored only in the local database, not in log files. Phase 5 will 
 | Groq changes limits or withdraws the model | High; it withdrew several in 2026 [Fact] | Model is a setting; Gemini tested as a manual alternative |
 | Too little RAM | High | Section 2 rules; SQLite; ONNX |
 | Paragraph numbers missed | Medium: 18% of recent sample PDFs [Fact] | Cite the page and say so |
+| Paragraph number stored but wrong or less precise | Known in 4 of the 50 judgments; the others are not proven free of it | Show the PDF page only, until a human has checked the number (CS3) |
 | An argument is presented as the court's finding | Medium | UI warning now; passage labels in Phase 3 |
 | Acts cannot be obtained | Medium | See `data-ingestion.md`, section 6 |

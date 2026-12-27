@@ -2,7 +2,7 @@
 
 Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4).
 
-> **Updated on 2026-12-27 (`../DECISIONS.md`, I6 and R6):** M3 checks that a paragraph exists. That does not prove that its number is right, or that it supports the statement. M2, M3 and M4 also need the citation-safety design, approved before Task 1.6 and built before any answer shows a citation.
+> **Updated on 2026-12-27 (`../DECISIONS.md`, CS1–CS18):** M3 checks that a paragraph exists. That does not prove that its number is right, or that it supports the statement. The citation-safety design for M2, M3, M4 and M7 is approved but **not built**; no answer shows a citation before it is built and tested.
 
 **Labels used in all architecture documents**
 
@@ -40,11 +40,11 @@ A [Stanford study](https://arxiv.org/abs/2405.20362) found that commercial legal
 |---|---|---|
 | M1 | Ask a research question in English | An answer or a clear explanation is returned |
 | M2 | Answer made of separate statements, each with citations | No statement is shown without a citation that passed the check |
-| M3 | Citation check in code | Judgment and paragraph exist in our database and were given to the model |
-| M4 | Open the cited paragraph in context | One click shows the paragraph, page, case name and citation |
+| M3 | Citation check in code | Judgment and paragraph exist in our database and were given to the model. Statements in which the model wrote a citation itself are removed |
+| M4 | Open the cited paragraph in context | One click shows the original paragraph text, PDF page, case name and citation. The paragraph number appears only if a human checked it; the opinion or part is named where a judgment has several |
 | M5 | Source links | Each judgment names its source; official links are shown for Acts we recognise |
-| M6 | Honest limits | Coverage notice, "not legal advice" notice, "precedent status not verified", and a warning not to enter confidential facts, because questions go to Groq |
-| M7 | Useful failure | "Search failed", "nothing found", "not enough evidence" and "daily limit reached" are different messages |
+| M6 | Honest limits | Coverage notice, "not legal advice" notice, "precedent status not verified", "claim support has not been checked", and a warning not to enter confidential facts, because questions go to Groq |
+| M7 | Useful failure | "Search failed", "nothing found", "not enough evidence", "answer withheld by the citation checks" and "daily limit reached" are different messages. The user is told how many statements were removed |
 | M8 | The 50 existing Supreme Court judgments, 2019–2025 (decision A4). About 500 may be considered later, subject to evaluation and the user's approval | Ingestion can be repeated, and reports failures |
 | M9 | Evaluation | 30–50 reviewed questions, with saved raw results |
 | M10 | Basic security | Input limits, rate limits, injection tests, no secrets in logs |

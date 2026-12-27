@@ -1,6 +1,6 @@
 # Data ingestion
 
-Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`.
+Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`. Section 8 was added on 2026-12-27 (`../DECISIONS.md`, CS1–CS18).
 
 ## 1. Pipeline
 
@@ -92,11 +92,11 @@ erDiagram
 ## 4. Paragraph rules
 
 1. A number is stored only if it is found in the text **and** fits the sequence. We never invent or fill in a number.
-2. If numbering is not found, the text is stored in page order with an empty number. The citation then reads "PDF page 12 (paragraph number not detected)". PDF pages are counted from 1 and can differ from the printed page.
+2. If numbering is not found, the text is stored in page order with an empty number. The citation then reads "PDF page 12 (paragraph number not detected)". PDF pages are counted from 1 and can differ from the printed page. A number that *was* found is still not shown to users until a human has checked it (section 8).
 3. Section types are `judgment`, `headnote` and `other`. Only `judgment` is searched or cited.
 4. If the start of the judgment cannot be found reliably, the file is marked failed for review. Guessing could present a headnote as the court's words.
 5. Editor's text after the judgment, such as "Headnotes prepared by", is stored as `other`. All 50 files in the Task 1.3 sample end with an editor's line [Fact].
-6. Numbering may restart only at a new opinion or order. The same number can then appear twice in one judgment (7 of the 50 [Fact]), so a citation also needs the page or the judge.
+6. Numbering may restart only at a new opinion or order. The same number can then appear twice in one judgment (7 of the 50 [Fact]), so a citation needs the page **and** the opinion or part (CS6).
 7. A quotation, and any number inside it, stays with the paragraph that quotes it.
 8. Short headings are stored as `judgment` without a number. Footnotes, judge names and contents lists are stored as `other`.
 
@@ -136,3 +136,58 @@ The Copyright Act copy we read allows reproducing an Act only *together with com
 ## 7. Updates (Phase 5)
 
 The dataset's maintainers state updates twice a month [Fact]. We compare CNR and checksum, add new files, and keep old versions. The UI will say "last updated on …", never "real time".
+
+## 8. Paragraph and opinion review
+
+**Approved, not built yet** (`../DECISIONS.md`, CS1–CS11). The ingestion rules stay frozen (I5): a review never changes stored text or numbers. It only decides whether a number may be shown. The statuses are explained in `rag-architecture.md`, section 6.
+
+### The review list
+
+One JSON file per judgment, in Git, planned as `backend/app/citation/reviews/<CNR>.json`. The exact format is settled in citation-safety step 2.
+
+| Part | Holds |
+|---|---|
+| Judgment | CNR, PDF checksum |
+| Paragraph review | Position, SHA-256 of the text, opening words, status, reason, reviewer role, date |
+| Opinion or part review | First position with its text checksum, type, author, majority status (`majority`, `separate`, `dissenting` or `unclear`), reviewer role, date |
+
+- **An entry counts only if everything matches:** CNR, position, text checksum, PDF checksum and opening words. Otherwise the number is hidden and the entry is reported.
+- **Earlier reviews are kept.** On a mismatch, the old review is marked as no longer valid, not deleted or overwritten. A fresh human review is added beside it (CS10).
+- The reviewer is recorded as a role, such as "project owner", never as a name or email address.
+- Claude and the screening may only set `flagged`.
+
+### To review in step 4: 5 paragraph records in 4 judgments
+
+*Position* is our stored order in the judgment, not the printed number. The last column is a **suspicion**; all five count as `flagged` until a human compared them with the PDF.
+
+| # | Judgment | CNR | Position | Stored number | PDF pages | Also contains | Suspected |
+|---|---|---|---|---|---|---|---|
+| 1 | `2019_12_768_795` | `ESCR010001792019` | 40 | 3.5.2 | 9–10 | 3.5.3, 3.5.4, 3.5.5 | Wrong |
+| 2 | `2022_4_556_588` | `ESCR010003892022` | 34 | 6 | 6–10 | 7 | Wrong |
+| 3 | `2019_14_781_817` | `ESCR010003202019` | 52 | 8 | 6–10 | 8.1–8.5 | Less precise |
+| 4 | `2023_15_821_840` | `ESCR010007912023` | 86 | 23 | 16–17 | 23.1–23.3 | Less precise |
+| 5 | `2023_15_821_840` | `ESCR010007912023` | 94 | 30 | 19–20 | 30.1, 30.2 | Less precise |
+
+### To review in step 4: 15 opinions or parts in 7 judgments
+
+In these judgments the numbering restarts, so 182 numbers appear more than once within a judgment (366 paragraphs). For each part, a human confirms the start, the author or type, and the majority status. No majority status is suggested here.
+
+| Judgment | CNR | Part | Positions | Starts on PDF page |
+|---|---|---|---|---|
+| `2019_13_605_633` | `ESCR010002412019` | A. S. Bopanna J. | 40–54 | 7 |
+| | | R. Banumathi J. | 56–83 | 17 |
+| `2019_15_223_257` | `ESCR010003522019` | Sanjiv Khanna J. | 57–78 | 13 |
+| | | Deepak Gupta J. | 80–91 | 31 |
+| `2019_18_1007_1077` | `ESCR010004452019` | R. F. Nariman J. | 86–110 | 17 |
+| | | Sanjiv Khanna J. | 112–151 | 50 |
+| `2021_5_458_558` | `ESCR010002732021` | R. F. Nariman J. | 83–162 | 17 |
+| | | K. M. Joseph J. | 164–195 | 77 |
+| `2022_10_660_826` | `ESCR010005902022` | Dr. Dhananjaya Y Chandrachud J. | 88–357 | 18 |
+| | | Sanjiv Khanna J. | 359–420 | 127 |
+| `2024_11_1042_1063` | `ESCR010006892024` | Dr Dhananjaya Y Chandrachud CJI | 32–73 | 3 |
+| | | "Order" in another petition | 75–88 | 19 |
+| `2025_5_1854_1890` | `ESCR010007532025` | Sudhanshu Dhulia J. | 42–71 | 5 |
+| | | Ahsanuddin Amanullah J. | 74–120 | 17 |
+| | | Joint "Order" | 122–124 | 37 |
+
+Task 1.6 adds more reviews: every paragraph chosen for it is compared with its PDF.

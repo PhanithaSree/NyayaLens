@@ -71,7 +71,7 @@ The user changed A1 and A4 and approved the rest. Reasons and alternatives are i
 | Never run user or model text as a query | **Accept** | From the MVP, not only Phase 3 |
 | Uploads separated by user, with a warning | **Defer to Phase 5** | |
 | About 500 judgments, 2019–2025 | **Modify** | 50 as the MVP corpus; 500 optional, considered after the MVP is evaluated (A4) |
-| Page citation when no number is found | **Accept** | Merged into P1 |
+| Page citation when no number is found | **Accept** | Merged into P1. Since 2026-12-27 a detected number is also hidden until a human has checked it (CS3) |
 | Headnotes stored separately, not evidence | **Accept** | They may guide which judgments we select |
 | Unique key `path` or CNR | **Modify** | CNR only: present in every row and unique across 38,439 judgments |
 
@@ -121,7 +121,7 @@ The candidates on Acts, LLM, database and Python are covered by A3, A8, A1 and A
 | ID | Decision | Reason | Trade-off |
 |---|---|---|---|
 | I5 | Freeze the ingestion rules as in commit `f5e10b9` | No critical rule was broken on 22 new judgments (M3's unreadable-content warning was not tested) | Some paragraph numbers are missed, in 4 known MVP judgments (`ingestion-recheck-plan.md` section 7) |
-| I6 | Known unreliable paragraph numbers are never shown as verified legal citations. An explicit citation-safety strategy is required before those sources appear in user-facing answers | A paragraph can exist in the database and still carry the wrong number, so the existence check alone (D4) does not catch this | The strategy is **not designed yet**; it needs its own approval |
+| I6 | Known unreliable paragraph numbers are never shown as verified legal citations. An explicit citation-safety strategy is required before those sources appear in user-facing answers | A paragraph can exist in the database and still carry the wrong number, so the existence check alone (D4) does not catch this | The strategy was designed and approved on 2026-12-27 (CS1–CS18); it is **not built yet** |
 
 ## Accepted for Task 1.5 (approved by the user on 2026-12-26)
 
@@ -213,7 +213,7 @@ Code: `app/embedding/embedder.py` (question) and `app/retrieval/search.py` (sear
 - Similarity does not prove relevance or legal support. Two chunks can score high and argue opposite sides.
 - Search always returns the closest chunks, even when no judgment answers the question. The answer workflow (Task 1.9) needs a way to say "not found".
 - Identical or nearly identical chunks can fill several of the top places.
-- Not built: metadata filters (Phase 2) and citation verification (R6; Task 1.9). Tracing results to paragraphs was added in step 4, below.
+- Not built: metadata filters (Phase 2) and citation verification (R6; Task 1.9). Tracing results to paragraphs was added in step 4, below. The citation-safety design is recorded at the end (CS1–CS18).
 
 ### Source tracing (approved by the user on 2026-12-27, Task 1.5b step 4)
 
@@ -224,7 +224,7 @@ Code: `trace_hits()` in `app/retrieval/sources.py`. Internal only: **no citation
 | T1 | **`ChunkHit` also carries the SHA-256 of the searched text**, and tracing refuses a chunk whose text is different now. Extends R7 | After a rebuild, the same chunk key can belong to another text, and the wrong source would look normal | The searcher must be loaded again after a rebuild |
 | T2 | **Chunk identity and paragraph identity stay separate.** A chunk is what we search; a paragraph is what could be cited. A result lists every covered paragraph with its full text and the exact character range | A chunk can cover up to 4 paragraphs, and one paragraph can be split over up to 37 chunks, so a chunk ID cannot name a paragraph | More data per result |
 | T3 | **A paragraph is named permanently by CNR and position.** Its database ID is also returned, but changes when a judgment is parsed again | Evaluation labels (Task 1.6) must survive a rebuild | A changed parsing rule can still move positions |
-| T4 | **The number is called `detected_number`** and has no reliability mark | It is what was found in the PDF, and some are wrong. How to mark them is one of the open questions below | Every user of the field must know this |
+| T4 | **The number is called `detected_number`** and has no reliability mark | It is what was found in the PDF, and some are wrong. Reliability is kept in a separate reviewed list (CS1, CS3) | Every user of the field must know this |
 | T5 | **Refuse instead of guess:** a malformed or unknown key, no linked paragraph, another judgment's paragraph, text that is not the court's own, a wrong character range, text that cannot be rebuilt exactly, or no PDF link or checksum | The database does not enforce most of these rules | One untraceable result stops the whole call |
 | T6 | **Tracing does not establish claim support** | It shows where a text comes from, not that it answers a question or supports a statement | A separate check is needed (Phase 3) |
 
@@ -233,14 +233,48 @@ Code: `trace_hits()` in `app/retrieval/sources.py`. Internal only: **no citation
 - **Pages belong to the whole paragraph,** not to the part a chunk covers.
 - **"Exact text" means exactly what we stored.** The PDF can differ: "cut off has" was stored as "cut offhas" (7 known cases in 4 paragraphs of 2 judgments). This comes from the frozen ingestion rules (I5).
 
-### Open: citation-safety design
+### Citation safety (approved by the user on 2026-12-27)
 
-The levels and the data we have are in `architecture/rag-architecture.md`, section 6. These questions are **not decided**; each needs the user's approval:
+**Design only. Nothing here is built yet,** and no citation may be shown to users until it is built and tested (R6). How it works: `architecture/rag-architecture.md`, section 6. What has to be reviewed: `architecture/data-ingestion.md`, section 8.
 
-1. Where is unreliable numbering recorded: a new database column, or a reviewed list in Git?
-2. Does it apply to a whole judgment, or only to the affected paragraphs?
-3. What does the user see: the page only, or the number with a caution?
-4. Are "less precise" and "wrong paragraph" treated differently?
-5. How are the other 46 judgments described: "not checked", or checked first?
-6. How are repeated numbers shown, such as separate opinions that both start at 1?
-7. Which words separate "source located" from "supports the statement"?
+The IDs start with `CS` because S1–S4 and P1–P6 already name other decisions above. The last column gives the label used in the discussion.
+
+**The seven questions**
+
+| ID | Decision | Reason | Trade-off | Label |
+|---|---|---|---|---|
+| CS1 | Reviews are kept in a **reviewed list in Git**, one file per judgment. An entry names the paragraph by CNR, position and SHA-256 of its text | Survives a database rebuild, and Git shows who changed what | Must be kept in step with the database, so checksums are compared | 1A |
+| CS2 | Reliability is recorded **per paragraph**. A judgment has a separate review status. No flag does **not** mean verified | One bad number does not condemn a whole judgment, and one good number does not clear it | Two levels to explain | 2C |
+| CS3 | A paragraph number is shown **only after a human compared it with the PDF**. Otherwise the citation gives the PDF page, without a number | A wrong number is worse than none | Few numbers are shown at first | 3D |
+| CS4 | **Less precise** and **wrong** are treated differently. Less precise, once confirmed by a human, reads "within paragraph 8". Wrong is never shown | A parent paragraph still leads the reader to the right place | One more status | 4B, corrected by CS8 |
+| CS5 | Code screens all 50 judgments for likely problems. A human checks **every paragraph chosen for Task 1.6**. The rest stay "not checked" | Effort goes where the evaluation depends on it | Screening misses some problems | 5D |
+| CS6 | A repeated number is shown with its page and its opinion or part. A judge's opinion is **never attributed to the Court** unless a human confirmed that it is the majority | The same number can appear in two opinions that disagree | 15 parts to review by hand | 6B |
+| CS7 | The UI says **"Source located"** and **"Claim support has not been checked"** | Existence is not support (A13, T6) | Less impressive, but true | 7C |
+
+**Corrections, clarifications and additions**
+
+| ID | Decision | Reason | Trade-off | Label |
+|---|---|---|---|---|
+| CS8 | **`wrong` needs human confirmation**, like `checked` and `less_precise`. A doubt is `flagged` or `not_checked`. *Replaces the part of 4B that said "when uncertain, classify as wrong"* | An unconfirmed suspicion is not a fact | None for safety: no unconfirmed number is shown either way | Correction 2 |
+| CS9 | **`flagged`** is a status of its own: a possible problem, not confirmed. Software, Claude or a human may set it | Keeps known doubts visible until someone looks | One more status | P1 |
+| CS10 | **A checksum mismatch** (paragraph text or PDF) ends the validity of the human review and hides the number. **The earlier review is kept for audit, never silently erased.** Only a fresh human review can bring the number back | The review was about another text, but what was decided remains useful history | Every text or PDF change costs a new review | Clarification 1 |
+| CS11 | The review list and the screening are built **before Task 1.6** | Task 1.6 labels paragraphs, so their identity must be settled first | Evaluation starts later | P2 |
+| CS12 | **The LLM never supplies citation details.** It gets evidence labels, text and a part description. Code adds case name, citation, page and number from our data | An LLM cannot vouch for its own citations (D4) | Statements must read well without them | Rule |
+| CS13 | The detected number at the start of a paragraph is left out of the **LLM's copy only**. **The stored text is never changed and stays the source of truth.** The copy is never stored as evidence, displayed or treated as a verbatim quotation | The LLM cannot repeat a number it did not see, and readers see the original | The LLM's input differs from the displayed text | P4, clarification 2 |
+| CS14 | A statement in which the LLM writes a law-report citation, page or paragraph reference is **removed whole**. Instrument paragraphs, case names and case numbers pass only when they appear in the cited evidence. Unclear means removed. Code never edits a statement | Catches invented citations without banning sections, articles and dates | Some legitimate statements are lost, and unusual wording can slip through | P4, correction 4 |
+| CS15 | One or more valid statements: show them, and how many were removed. **None left: `answer_withheld`**, a new status, with no answer text. *Replaces "no statements remain → insufficient evidence"* | The evidence may be fine when only the LLM's wording failed | One more status in the API and UI | Correction 1 |
+| CS16 | Numbers printed **inside displayed source text** stay visible | Source text is shown as stored, not edited | A reader may see a number that we do not vouch for | P3 |
+| CS17 | An evaluation label may add a **character range** to the paragraph | Some paragraphs are several pages long | A little more labelling work | P5 |
+| CS18 | The printed **law-report page is optional**. It is shown beside the PDF page only when the calculation passed for every page of that judgment; one failure means PDF page only | Useful to lawyers, harmful if wrong | A check for each judgment | P6, correction 5 |
+
+**Limits of this design**
+- It does not check **claim support**. A correct citation can stand beside a statement the paragraph does not support.
+- An allowed section or article number can still be the wrong one.
+- Stored text can differ slightly from the PDF (T5 limitations: "cut offhas"), so exact quotation is not promised for it either.
+- A human review can be mistaken. The list records who checked and when.
+
+**Still open**
+- **Quotation-mark filter: deferred and NOT approved.** Words in quotation marks in an LLM statement look like a verbatim quotation, but may come from the LLM's copy or be invented. Idea to discuss in step 6: remove the statement unless the quoted words are found in the *original* stored text. It must not be built without the user's approval.
+- **The LLM returns no statements but says the evidence is enough.** No status covers this: `answer_withheld` does not fit, because no answer was generated. To be decided before step 6.
+- **A stable judgment identifier for API links.** The planned API uses `{id}`; a database ID can change after a rebuild, while the CNR is stable. To be decided in Task 1.10.
+- The exact file format of the review list (step 2).

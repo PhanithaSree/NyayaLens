@@ -1,13 +1,14 @@
 # Progress
 
 - **Current phase:** 1 – Working MVP
-- **Current task:** none. Task 1.5b is complete: exact search and source tracing work for both models as internal backend code, not connected to the API (`DECISIONS.md`, R1–R7, N1–N7 and T1–T6)
-- **Next step:** the user approves the commit of 1.5b step 4. Then the citation-safety design, with its own approval
-- **Gate before Task 1.6:** the citation-safety design. Its seven questions are open (`DECISIONS.md`)
+- **Current task:** none. Citation safety, step 1 of 7, is complete: the approved design is recorded in ten documents, reviewed by the user. **Nothing of it is built**
+- **Last finished:** Task 1.5b: exact search and source tracing work for both models as internal backend code, not connected to the API (`DECISIONS.md`, R1–R7, N1–N7 and T1–T6)
+- **Next step:** citation-safety step 2 (review list, statuses, loader), which needs the user's approval
+- **Gate before Task 1.6:** citation-safety steps 1–4 (`ROADMAP.md`). The seven questions are decided (`DECISIONS.md`, CS1–CS18)
 - **Known limitation:** paragraph numbers are unreliable in parts of four judgments. In `2019_14_781_817` and `2023_15_821_840` a citation names the parent paragraph; in `2019_12_768_795` and `2022_4_556_588` it names the wrong paragraph. Only the last one has a stored warning, and the other 46 are not proven free of the problem (`ingestion-recheck-plan.md` section 7, `DECISIONS.md` I6). Source tracing finds the right text and page, but passes the wrong number on
 - **Known limitation:** the stored text is not always letter-perfect. The PDF says "cut off has"; we stored "cut offhas". A search for common cases found 7 in 4 paragraphs of 2 judgments (`2023_15_513_524`, `2025_5_1854_1890`); there may be more. The ingestion rules are frozen (I5), so nothing was changed. It matters if exact quotes are ever shown
 - **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`
-- **Blockers:** Task 1.6 waits for the citation-safety design. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
+- **Blockers:** Task 1.6 waits for citation-safety steps 1–4. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
 - **Search limitations:** a high score does not prove relevance or legal support, and search returns something even when no judgment has the answer. Tracing shows where a text comes from, not that it supports a statement. Whether the results are relevant has not been measured (Tasks 1.6 and 1.7). No metadata filters or citation verification yet, and no citation may be shown to users
 - **Test status:** backend 323 of 323 pass; frontend 2 of 2 pass (backend run on 2026-12-27 after 1.5b step 4; frontend last run before Task 1.5b)
 
@@ -34,6 +35,7 @@
 | 2026-12-27 | Architecture review: NumPy search for the MVP; Qdrant, LangGraph and PostgreSQL deferred; LangChain selective; citation-safety gate added (decided by the user). Documents only | `DECISIONS.md` R1–R7 and the architecture documents |
 | 2026-12-27 | Phase 1 Task 1.5b Step 3: `VectorStore` renamed to `EmbeddingFileStore`; question embedding (`QuestionVector`); exact search (`NumpyVectorSearcher`, `ChunkHit`) for MiniLM and bge-small separately; 48 new tests (written by Claude at the user's request, reviewed by the user). Vector files and database unchanged | `backend/app/embedding/`, `backend/app/retrieval/search.py`, `backend/tests/{test_embedding,test_search}.py`, `DECISIONS.md` N1–N7 |
 | 2026-12-27 | Phase 1 Task 1.5b Step 4: source tracing (`trace_hits`) and a text checksum in `ChunkHit`; 35 new tests. All 6,739 chunks (3,996 MiniLM, 2,743 bge-small) gave the same result as separately written SQL; all 50 PDFs match their stored checksums. Time and memory measured in two series. Data unchanged | `backend/app/retrieval/{sources,search}.py`, `backend/tests/{test_sources,test_search}.py`, `backend/evaluation/measure_search.py`, `DECISIONS.md` T1–T6 |
+| 2026-12-27 | Citation-safety design approved by the user (seven decisions, five corrections, two clarifications) and recorded. Documents only, no code or data changed | `DECISIONS.md` CS1–CS18, `ROADMAP.md`, `CLAUDE.md`, `architecture/{rag-architecture,evaluation,product-scope,data-ingestion,system-design,agent-workflows}.md` |
 
 ### Search measurements of step 4 (2026-12-27)
 
@@ -84,9 +86,10 @@ For the same 4 questions, the top 10 equalled the full cosine formula for both m
 ## Awaiting the user
 
 - Compare a few stored judgments with their PDFs yourself.
-- Approve the commit of Task 1.5b step 4.
+- Approve the start of citation-safety step 2.
+- Decide two open questions (end of `DECISIONS.md`): no statements despite enough evidence, before step 6; the judgment identifier in API links, in Task 1.10.
 - Compare the five sample traces from step 4 with their PDFs.
-- Decide the seven open citation-safety questions before Task 1.6 (`DECISIONS.md`).
+- Later, in citation-safety step 4: compare 5 paragraph records and 15 opinion parts with their PDFs (`architecture/data-ingestion.md`, section 8).
 - Check the 10 randomly drawn validation judgments listed in `ingestion-fix-plan.md` section 7.
 - Task 1.2 is committed; its detailed review was postponed by you.
 - Any time: request permission for Acts from the Legislative Department.
