@@ -13,14 +13,24 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { EXAMPLES } from "./features/ask/questions";
 import { useAskQuestion } from "./features/ask/useAskQuestion";
 
+const screenIs = (size) =>
+  vi.stubGlobal("matchMedia", () => ({
+    matches: size === "narrow",
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+
 beforeEach(() => {
   post.mockReset();
   // jsdom does not have it. Newer browsers return a promise
   Element.prototype.scrollIntoView = vi.fn(() => Promise.resolve());
+  vi.stubGlobal("scrollBy", vi.fn());
+  screenIs("wide");
 });
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 const QUOTE = {
@@ -40,6 +50,7 @@ const QUOTE = {
   support: "full",
   support_reason: "It says so.",
 };
+const second = { ...QUOTE, position: 8, quote: "The rent is due on the first day." };
 const NOTE = {
   judgment_title: "A versus B",
   citation: "2022INSC2",
@@ -121,7 +132,6 @@ test("loading: sends the typed question and lights no step", () => {
 });
 
 test("answered: one answer in the exact words, with numbers that lead to the sources", async () => {
-  const second = { ...QUOTE, position: 8, quote: "The rent is due on the first day." };
   ask({
     claims: [
       { claim: "A tenant must pay.", support: "full", quotes: [QUOTE] },
@@ -133,15 +143,73 @@ test("answered: one answer in the exact words, with numbers that lead to the sou
     "A tenant must pay. [1]",
     "It is due on day one. [2][1]partly supported",
   ]);
-  expect(within(card).getByText(/Each number links to the court’s own words/)).toBeTruthy();
-  expect(document.activeElement).toBe(await title("Answer"));
+  expect(within(card).getByText(/Each number shows the court’s own words/)).toBeTruthy();
+  const heading = await title("Answer");
+  await waitFor(() => expect(document.activeElement).toBe(heading));
   expect(screen.getAllByRole("status")[0].textContent).toBe("");
 
-  const source = screen.getByRole("article", { name: "Source 2" });
-  fireEvent.click(within(card).getByRole("button", { name: "Source 2" }));
-  expect(document.activeElement).toBe(source);
-  expect(source.className).toContain("source--active");
-  expect(screen.getAllByRole("article", { name: /^Source/ })).toHaveLength(2); // Not three
+  screen.getByRole("heading", { name: "Source 1 of 2" }); // Not three
+});
+
+const third = { ...QUOTE, position: 9, quote: "The rent is paid in cash." };
+const THREE_SOURCES = {
+  claims: [
+    { claim: "A tenant must pay.", support: "full", quotes: [QUOTE] },
+    { claim: "It is due on day one.", support: "full", quotes: [second, third] },
+  ],
+};
+// What the reader sees: the number, the quote and the marked point always belong together
+const shown = () => {
+  const [source, ...more] = screen.getAllByRole("article", { name: /^Source/ });
+  expect(more).toEqual([]);
+  return {
+    source: source.getAttribute("aria-label"),
+    quote: source.querySelector("mark").textContent,
+    title: screen.getByRole("heading", { name: /^Source . of/ }).textContent,
+    point: document.querySelector(".point--marked > span").textContent,
+  };
+};
+const press = (name) => {
+  const button = screen.getByRole("button", { name });
+  button.focus();
+  fireEvent.click(button);
+};
+
+test.each(["wide", "narrow"])("one source at a time, on a %s screen", async (size) => {
+  screenIs(size);
+  ask(THREE_SOURCES);
+  await title("Answer");
+  expect(shown()).toEqual({
+    source: "Source 1",
+    quote: `“${QUOTE.quote}”`,
+    title: "Source 1 of 3",
+    point: "A tenant must pay.",
+  });
+  const message = screen.getAllByRole("status").find((item) => item.closest(".answer"));
+  expect(message.textContent).toBe(""); // Nothing was changed yet
+
+  press("Source 3"); // A number inside a point
+  expect(shown()).toMatchObject({ title: "Source 3 of 3", quote: `“${third.quote}”` });
+  expect(shown().point).toBe("It is due on day one.");
+  expect(message.textContent).toMatch(/^Source 3 of 3 is shown: Ram v. State of Kerala/);
+  expect(screen.getByRole("button", { name: "Source 3" }).getAttribute("aria-pressed")).toBe("true");
+
+  press("Show source 1"); // A number above the source
+  expect(shown()).toMatchObject({ source: "Source 1", point: "A tenant must pay." });
+  // On a phone, the panel has moved, and the keyboard focus moved with it
+  expect(document.activeElement.getAttribute("aria-label")).toBe("Show source 1");
+
+  fireEvent.click(screen.getByText("It is due on day one.")); // The point itself
+  expect(shown()).toMatchObject({ source: "Source 2", point: "It is due on day one." });
+});
+
+test("on a phone, the source opens directly below its point", async () => {
+  screenIs("narrow");
+  ask(THREE_SOURCES);
+  await title("Answer");
+  press("Source 2");
+  const point = screen.getByText("It is due on day one.").closest(".point");
+  expect(point.nextElementSibling.textContent).toContain("Source 2 of 3");
 });
 
 test("a source shows the quote, the short and full name, the page and the stamp", async () => {
@@ -323,7 +391,7 @@ test("the verifier demo stamps what it caught and asks no question", async () =>
   const change = { kind: "removed", before: "It is", word: "not", after: "due." };
   const cases = [real, caught("Changed", change), caught("No paragraph"), caught("No source")];
   post.mockResolvedValueOnce({ data: { cases } });
-  fireEvent.click(await screen.findByRole("button", { name: /demo/i })); // Only one, for source 1
+  fireEvent.click(await screen.findByRole("button", { name: /demo/i }));
   await waitFor(() => expect(screen.getAllByText("Caught")).toHaveLength(3));
   expect(screen.getAllByText(/^We changed the quote/)).toHaveLength(3);
   expect(screen.queryByText(/^The AI changed/)).toBeNull();
@@ -331,6 +399,18 @@ test("the verifier demo stamps what it caught and asks no question", async () =>
   expect([mark.tagName, mark.closest("blockquote").textContent]).toEqual(["DEL", "“It is not due.”"]);
   expect(screen.getByText(/does not use the AI service/)).toBeTruthy();
   expect(post.mock.calls.map(([url]) => url)).toEqual(["/answers", "/verifier-demo"]);
+});
+
+test("the verifier demo tests the source that is shown", async () => {
+  ask(THREE_SOURCES);
+  await title("Answer");
+  press("Show source 2");
+  post.mockResolvedValueOnce({ data: { cases: [] } });
+  press(/demo/i);
+  expect(await screen.findByText(/We changed copies of source 2/)).toBeTruthy();
+  expect(post.mock.calls.at(-1)[1]).toMatchObject({ position: 8 });
+  press("Show source 3"); // The old demo closes: it was about another source
+  expect(screen.queryByText(/We changed copies/)).toBeNull();
 });
 
 test("the error boundary shows a message instead of an empty page", () => {

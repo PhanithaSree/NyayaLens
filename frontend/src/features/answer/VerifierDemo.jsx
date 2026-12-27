@@ -35,7 +35,7 @@ function DemoCase({ item, index }) {
 }
 
 /** Shows that the check catches false citations. It changes copies, never the answer itself. */
-export default function VerifierDemo({ quote }) {
+export default function VerifierDemo({ quote, number }) {
   const { demo, run, close } = useVerifierDemo(quote);
   const open = demo.phase === "done" || demo.phase === "failed";
   return (
@@ -53,7 +53,7 @@ export default function VerifierDemo({ quote }) {
           <div className="demo__box">
             <h3>Demo: can the check be fooled?</h3>
             <p className="soft">
-              We changed copies of source 1 on purpose and ran the same check as for real answers.
+              We changed copies of source {number} on purpose and ran the same check as for real answers.
               This does not use the AI service, and nothing is saved.
             </p>
             <ol className="demo__cases">

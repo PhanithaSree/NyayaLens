@@ -6,6 +6,7 @@ import AnswerWithSources from "./AnswerWithSources";
 import Failure from "./Failure";
 import OpinionNote from "./OpinionNote";
 import TracePanel from "./TracePanel";
+import { useSourceChoice } from "./useSourceChoice";
 import VerifierDemo from "./VerifierDemo";
 
 const NO_DIRECT_ANSWER = "We found no direct answer. These related points may help.";
@@ -59,6 +60,7 @@ function textWithoutPoints(status, answer) {
 /** @param {{status: string, answer: import("../../api/answerShape").Answer}} props */
 function Findings({ status, answer }) {
   const { points, sources } = numberSources(answer.claims);
+  const choice = useSourceChoice(points);
   const divided = status === STATUS.DIVIDED;
   return (
     <>
@@ -71,6 +73,7 @@ function Findings({ status, answer }) {
           title={divided ? (answer.has_direct_answer ? "What the AI found" : NO_DIRECT_ANSWER) : null}
           points={points}
           sources={sources}
+          choice={choice}
         />
       ) : (
         <div className="card">
@@ -82,7 +85,14 @@ function Findings({ status, answer }) {
           {pointWording(warning)}
         </p>
       ))}
-      {sources.length > 0 && <VerifierDemo quote={sources[0]} />}
+      {sources.length > 0 && (
+        // The key closes the demo of another source
+        <VerifierDemo
+          key={choice.source}
+          quote={sources[choice.source - 1]}
+          number={choice.source}
+        />
+      )}
       <TracePanel answer={answer} sources={sources} />
     </>
   );

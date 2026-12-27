@@ -7,6 +7,7 @@
 - **Page with one answer and numbered sources (`DECISIONS.md`, W22):** built and approved by the user (2026-12-27). **The UI is closed**
 - **Answer fixes (`DECISIONS.md`, W23–W31), built on 2026-12-27, tested with made-up AI replies only:** named cases, sentence IDs, "opposite" check, no party arguments, "one judge", direct answer first, no repair call, removed points only in the panel. **Not yet tried with the real model**
 - **Court's conclusions for a named case (W32), built on 2026-12-27:** the last change before the test run. Tested with made-up AI replies only
+- **One source at a time beside the answer (W33), built on 2026-12-27:** checked in a real browser at three screen sizes, with made-up AI replies
 - **Next step:** after 9 pm on 2026-12-28, and only when the user says so: check the Groq limit, then run `python -m evaluation.evaluate_answers` once (10 new and 5 problem questions). Nothing is changed during or after the run to improve the results
 - **Also open:** the user fills in `docs/answer-review-sheet.md`. The README has not been started
 - **Known limitations of step B** (no more fixes planned):

@@ -43,7 +43,7 @@
   --fade-time: 350ms;
   --rise-delay: 300ms;
   --rise-time: 500ms;
-  /* Then the highlighter and the stamp of each source, the fourth one 180 ms after the first */
+  /* Then the highlighter and the stamp of the source. The step is for the cases of the demo */
   --card-step: 60ms;
   --sweep-delay: 700ms;
   --sweep-time: 900ms;

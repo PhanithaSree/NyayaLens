@@ -73,10 +73,7 @@
   gap: var(--space-5);
 }
 
-/* It stays in view while the reader looks at the sources */
 .answer__card {
-  position: sticky;
-  top: 5rem;
   display: grid;
   gap: var(--space-4);
 }
@@ -88,6 +85,18 @@
   font-size: 1.125rem;
   line-height: 1.6;
   list-style: none;
+}
+
+/* The line is always there, so the text does not move when a point is marked */
+.point {
+  margin-left: calc(-1 * var(--space-3) - 4px);
+  padding-left: var(--space-3);
+  border-left: 4px solid transparent;
+  cursor: pointer;
+}
+
+.point--marked {
+  border-color: var(--brass);
 }
 
 .cite {
@@ -117,28 +126,71 @@
   white-space: nowrap;
 }
 
+/* With a long answer, the source stays in view next to the point that was pressed */
 .sources {
+  position: sticky;
+  top: 5rem;
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  border-top: 4px solid var(--brass);
+}
+
+/* Only the first source is highlighted and stamped slowly. Later, the reader should not wait */
+.sources--still * {
+  animation: none;
+}
+
+.sources__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.sources__numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.number {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border: 1px solid var(--link);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--link);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.number:hover {
+  background: var(--highlight);
+}
+
+.number--active,
+.number--active:hover {
+  background: var(--link);
+  color: var(--card);
+}
+
+.sources__stack {
+  display: grid;
+  align-items: start;
 }
 
 .source {
   display: grid;
+  grid-area: 1 / 1;
+  min-width: 0;
   gap: var(--space-3);
-  scroll-margin-block: 5.5rem var(--space-4);
 }
 
-.source--active,
-.source:focus {
-  outline: 3px solid var(--brass);
-  outline-offset: 0;
-}
-
-.source__number {
-  color: var(--link);
-  font-family: var(--font-text);
-  font-size: var(--size-text);
-  font-weight: 700;
+/* It keeps its place, but it cannot be seen, read or reached by keyboard */
+.source[aria-hidden="true"] {
+  visibility: hidden;
 }
 
 .source details p {
@@ -155,7 +207,7 @@
   background: linear-gradient(var(--highlight), var(--highlight)) no-repeat 0 0 / 100% 100%;
   color: inherit;
   animation: sweep var(--sweep-time) ease-out backwards;
-  animation-delay: calc(var(--i) * var(--card-step) + var(--sweep-delay));
+  animation-delay: calc(var(--i, 0) * var(--card-step) + var(--sweep-delay));
 }
 
 .case-name summary {
@@ -172,7 +224,7 @@
   font-weight: 700;
   transform: rotate(-2deg);
   animation: land var(--stamp-time) ease-in backwards;
-  animation-delay: calc(var(--i) * var(--card-step) + var(--stamp-delay));
+  animation-delay: calc(var(--i, 0) * var(--card-step) + var(--stamp-delay));
 }
 
 .stamp--found {
@@ -256,7 +308,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .answer__card {
+  .answer {
+    overflow-anchor: none; /* useSourceChoice.js keeps the place */
+  }
+
+  .sources {
     position: static;
+    margin-top: var(--space-3);
+    background: var(--page);
+    font-size: var(--size-text);
+    line-height: 1.55;
+  }
+
+  .source[aria-hidden="true"] {
+    display: none;
   }
 }
