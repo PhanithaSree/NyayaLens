@@ -86,6 +86,7 @@ This runs on your computer, without an account or API key. The first run downloa
 | `backend/` | `.venv\Scripts\python -m ruff check .` |
 | `backend/` | `.venv\Scripts\python -m alembic check` (models match the migrations) |
 | `backend/` | `.venv-audit\Scripts\python -m pip_audit --strict --require-hashes --disable-pip -r requirements.lock` (known security problems) |
+| `frontend/` | `npm run lint` |
 | `frontend/` | `npm test` |
 | `frontend/` | `npm run build` |
 
