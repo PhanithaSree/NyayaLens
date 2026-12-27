@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { countsText, demoReason, groupReasons, splitSpeaker, splitViews } from "./answerText";
+import { demoReason, groupReasons, removedText, splitSpeaker, splitViews } from "./answerText";
 import { shortenCaseName } from "./caseName";
 
 // Real names from our judgments
@@ -19,20 +19,27 @@ test.each([
   expect(shortenCaseName(full)).toBe(short);
 });
 
-test("groups equal reasons and counts claims", () => {
-  const changed = "The AI changed the quote.";
-  const removed = [{ reasons: ["Another."] }, { reasons: [changed, changed] }, { reasons: [changed] }];
-  expect(groupReasons(removed)).toEqual(["2 claims: the AI changed the quote.", "1 claim: another."]);
-  expect(countsText({ claims: [{ quotes: [1] }], removed })).toBe("1 quote shown, 3 claims removed");
-  expect(countsText({ claims: [{ quotes: [1, 2] }], removed: [] })).toBe(
-    "2 quotes shown, no claims removed",
+const CHANGED = "The AI changed or shortened the quote, so it does not match.";
+
+test("says how many points were removed, and groups the reasons", () => {
+  const other = "It mixed different speakers or opinions in one claim.";
+  const removed = [{ reasons: [other] }, { reasons: [CHANGED, CHANGED] }, { reasons: [CHANGED] }];
+  expect(removedText([{ reasons: [CHANGED] }])).toBe(
+    "1 point was removed because its quote failed our check",
   );
+  expect(removedText(removed)).toBe("3 points were removed because they failed our checks");
+  expect(groupReasons(removed)).toEqual([
+    "2 points: the AI changed or shortened the quote, so it does not match.",
+    "1 point: it mixed different speakers or opinions in one point.",
+  ]);
 });
 
 test("separates our doubt from the speaker that the AI named", () => {
   const doubt = "May come from an earlier decision (found by code)";
   expect(splitSpeaker(`${doubt}. The AI said: X`)).toEqual({ doubt, speaker: "The AI said: X" });
   expect(splitSpeaker("X")).toEqual({ doubt: null, speaker: "X" });
+  const relying = "Relying on an earlier decision (identified by AI, not verified)";
+  expect(splitSpeaker(relying).doubt).toBe(relying);
 });
 
 test("says in the demo that we made the changes", () => {

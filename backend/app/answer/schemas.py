@@ -71,8 +71,9 @@ class ShownQuote(_Strict):
     citation: str
     decision_date: date
     source_url: str
-    pdf_page: int
+    pdf_page: int  # Of the whole paragraph
     pdf_page_end: int
+    quote_page: int | None = None  # Where the quote starts. None: not found, so never guessed
     paragraph_number: str | None  # None: not verified, so never shown
     support: Support | None = None  # None: not checked by the model
     support_reason: str = ""

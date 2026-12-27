@@ -15,9 +15,11 @@
 
 .ask__intro > div {
   flex: 1 1 20rem;
+  max-width: 42rem;
 }
 
 .ask__intro > svg {
+  width: 15rem;
   margin-inline: auto;
 }
 
@@ -29,11 +31,6 @@
 
 .ask__scope {
   max-width: 34rem;
-  margin-top: var(--space-3);
-}
-
-.ask__status {
-  min-height: 1.6em;
   margin-top: var(--space-3);
 }
 
@@ -102,44 +99,6 @@
 
 .button--example:hover {
   border-color: var(--brass);
-}
-
-.steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  margin-top: var(--space-5);
-  padding: 0;
-  list-style: none;
-}
-
-.step {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--cream-soft);
-  font-size: var(--size-small);
-}
-
-.step--done {
-  color: var(--cream);
-  font-weight: 600;
-}
-
-.step__dot {
-  display: grid;
-  place-items: center;
-  width: 1.4rem;
-  height: 1.4rem;
-  border: 1px solid var(--cream-soft);
-  border-radius: 50%;
-  line-height: 1;
-}
-
-.step--done .step__dot {
-  border-color: var(--brass);
-  background: var(--brass);
-  color: var(--navy);
 }
 
 @media (max-width: 40rem) {

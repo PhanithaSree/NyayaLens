@@ -1,4 +1,3 @@
-import ErrorBoundary from "./components/ErrorBoundary";
 import Footer from "./components/Footer";
 import TopBar from "./components/TopBar";
 import Results from "./features/answer/Results";
@@ -8,18 +7,19 @@ import { useAskQuestion } from "./features/ask/useAskQuestion";
 
 export default function App() {
   const { state, ask } = useAskQuestion();
-  const hasResult = state.status !== STATUS.IDLE && state.status !== STATUS.LOADING;
 
   return (
     <>
       <TopBar />
       <main>
         <AskSection state={state} onAsk={ask} />
-        {hasResult && (
+        {/* Always there, because screen readers only notice changes inside it */}
+        <p role="status" className="visually-hidden">
+          {state.status === STATUS.LOADING && "Searching the judgments"}
+        </p>
+        {state.status !== STATUS.IDLE && (
           // The key gives each question a fresh result: closed panels, no old demo
-          <ErrorBoundary key={state.run} message="This answer could not be shown. Please ask again.">
-            <Results state={state} onRetry={() => ask(state.question)} />
-          </ErrorBoundary>
+          <Results key={state.run} state={state} onRetry={() => ask(state.question)} />
         )}
       </main>
       <Footer />

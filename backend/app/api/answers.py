@@ -5,17 +5,21 @@ import logging
 import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
-from sqlalchemy import Engine
+from sqlalchemy import Engine, select
+from sqlalchemy.orm import Session
 
 from app.answer.demo import DemoCase, DemoError, run_demo
 from app.answer.flow import MAX_QUESTION_LENGTH, AnswerFlow
 from app.answer.loading import load_flow, read_paragraph
+from app.answer.quote_page import ReadLines, add_quote_pages, pdf_lines
 from app.answer.schemas import Answer
 from app.core.config import Settings
+from app.db.models import Judgment
 from app.db.session import create_db_engine, schema_problem
 from app.embedding.__main__ import read_only
 from app.retrieval.__main__ import CHUNK_SET
@@ -57,6 +61,7 @@ class AnswerService:
         self._answering = threading.Lock()  # Also stops a double click from using the limit twice
         self._engine: Engine | None = None
         self._flow: AnswerFlow | None = None
+        self._read_lines: ReadLines = pdf_lines(self._find_pdf)
 
     @asynccontextmanager
     async def lifespan(self, app: FastAPI) -> AsyncIterator[None]:
@@ -86,7 +91,18 @@ class AnswerService:
     def ask(self, question: str) -> Answer:
         flow, _ = self._load()
         with self._answering:
-            return flow.run(question)
+            return add_quote_pages(flow.run(question), self._read_lines)
+
+    def _find_pdf(self, cnr: str) -> tuple[Path, str] | None:
+        _, engine = self._load()
+        with Session(engine) as session:
+            found = session.execute(
+                select(Judgment.dataset_path, Judgment.pdf_sha256).where(Judgment.cnr == cnr)
+            ).first()
+        if found is None or found.pdf_sha256 is None:
+            return None
+        folder = self._settings.data_dir / "raw" / "pdfs"
+        return folder / f"{found.dataset_path}_EN.pdf", found.pdf_sha256
 
     def demo(self, cnr: str, position: int, quote: str) -> list[DemoCase]:
         _, engine = self._load()

@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "react";
+
 import "./scales.css";
 
 const BEAM_Y = 30;
@@ -16,10 +18,25 @@ function Pan({ x, side, label }) {
   );
 }
 
-/** Our two searches as the scales of justice. A decoration: the status text says the same. */
-export default function ScalesLoader({ moving }) {
+/** Our two searches as the scales of justice. A decoration, so screen readers skip it. */
+export default function ScalesLoader({ moving = false }) {
+  const svg = useRef(null);
+
+  // CSS cannot start from the angle that the beam has right now, so we write that angle down.
+  // Then the transition in CSS brings the beam and the pans back to level.
+  useLayoutEffect(() => {
+    if (moving) return;
+    for (const part of svg.current.querySelectorAll(".scales__beam, .scales__pan")) {
+      part.style.transform = getComputedStyle(part).transform;
+      part.style.animation = "none";
+      part.getBoundingClientRect(); // The browser must see this angle before the next one
+      part.style.transform = "none";
+    }
+  }, [moving]);
+
   return (
     <svg
+      ref={svg}
       className={moving ? "scales scales--moving" : "scales"}
       viewBox="0 0 240 160"
       aria-hidden="true"

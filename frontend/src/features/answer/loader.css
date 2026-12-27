@@ -1,0 +1,64 @@
+.loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: var(--loader-height);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: var(--cream);
+  text-align: center;
+}
+
+.loader .scales {
+  width: 250px;
+}
+
+.loader__title {
+  margin-top: var(--space-3);
+  font-family: var(--font-quote);
+  font-size: 1.35rem;
+}
+
+/* It stays above the rising answer until it has faded, and takes no space any more */
+.loader--leaving {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  animation: fade var(--fade-time) ease-out var(--fade-delay) backwards;
+}
+
+@keyframes fade {
+  from {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+.loader__dots span {
+  animation: pulse var(--dot-time) ease-in-out infinite;
+}
+
+.loader__dots span:nth-child(2) {
+  animation-delay: calc(var(--dot-time) / 6);
+}
+
+.loader__dots span:nth-child(3) {
+  animation-delay: calc(var(--dot-time) / 3);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (max-width: 40rem) {
+  .loader .scales {
+    width: 180px;
+  }
+}

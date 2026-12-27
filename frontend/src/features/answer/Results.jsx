@@ -1,72 +1,36 @@
 import { useEffect, useRef } from "react";
 
+import ErrorBoundary from "../../components/ErrorBoundary";
 import { STATUS } from "../ask/status";
 import "./answer.css";
-import EvidenceCard from "./EvidenceCard";
-import Failure from "./Failure";
-import NoResult from "./NoResult";
-import OpinionNote from "./OpinionNote";
-import RemovedClaims from "./RemovedClaims";
-import TracePanel from "./TracePanel";
+import LoaderPanel from "./LoaderPanel";
+import ResultBody from "./ResultBody";
 
-const HEADINGS = {
-  [STATUS.ANSWERED]: "What the judgments say",
-  [STATUS.DIVIDED]: "The judges did not agree",
-  [STATUS.NO_ANSWER]: "We found no answer to this in our 50 judgments. So we will not guess.",
-  [STATUS.CLAIMS_FAILED]: "No claim passed our checks. So we show none.",
-  [STATUS.RATE_LIMITED]: "The free limit is reached",
-  [STATUS.ERROR]: "That did not work",
-};
-
-function headingFor({ status, answer }) {
-  if (answer?.status === "not_a_question_for_us") return "This cannot be answered here";
-  return HEADINGS[status];
-}
-
+/** The place of the answer. It is there from the start of the search, so nothing jumps later. */
 export default function Results({ state, onRetry }) {
-  const { status, question, answer, failure } = state;
-  const heading = useRef(null);
+  const top = useRef(null);
+  const loading = state.status === STATUS.LOADING;
 
-  // A screen reader reads the heading when it gets the focus
+  // With braces: newer browsers return a promise here, and React would take it for a cleanup
   useEffect(() => {
-    heading.current.focus({ preventScroll: true });
-    heading.current.scrollIntoView();
+    top.current.scrollIntoView();
   }, []);
 
   return (
-    <section className="results" aria-labelledby="results-title">
-      <div className="wrap results__stack">
-        <div>
-          <h2 id="results-title" className="results__title" ref={heading} tabIndex={-1}>
-            {headingFor(state)}
-          </h2>
-          <p className="soft results__question">Your question: {question}</p>
+    <section className="results" aria-label="Result" aria-busy={loading}>
+      <div className="wrap">
+        <p className="results__question" ref={top}>
+          <span className="soft">Your question:</span> {state.question}
+        </p>
+        <div className="stage">
+          <LoaderPanel leaving={!loading} />
+          {!loading && (
+            <ErrorBoundary message="This answer could not be shown. Please ask again.">
+              <ResultBody state={state} onRetry={onRetry} />
+            </ErrorBoundary>
+          )}
         </div>
-        {failure && <Failure failure={failure} onRetry={onRetry} />}
-        {answer && <Answer status={status} answer={answer} />}
       </div>
     </section>
-  );
-}
-
-/** @param {{status: string, answer: import("../../api/answerShape").Answer}} props */
-function Answer({ status, answer }) {
-  return (
-    <>
-      {(answer.claims.length > 0 || answer.removed.length > 0) && <RemovedClaims answer={answer} />}
-      {answer.claims.length === 0 && <NoResult status={status} answer={answer} />}
-      {answer.notes.map((note) => (
-        <OpinionNote key={note.citation} note={note} />
-      ))}
-      {answer.claims.map((claim, index) => (
-        <EvidenceCard key={index} claim={claim} index={index} />
-      ))}
-      {answer.warnings.map((warning) => (
-        <p key={warning} className="doubt">
-          {warning}
-        </p>
-      ))}
-      {answer.status !== "not_a_question_for_us" && <TracePanel answer={answer} />}
-    </>
   );
 }

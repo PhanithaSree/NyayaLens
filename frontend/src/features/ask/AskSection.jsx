@@ -1,11 +1,10 @@
 import { useState } from "react";
 
+import ScalesLoader from "../../components/ScalesLoader";
 import "./ask.css";
 import Examples from "./Examples";
 import QuestionForm from "./QuestionForm";
-import ScalesLoader from "./ScalesLoader";
 import { STATUS } from "./status";
-import StepRow from "./StepRow";
 
 export default function AskSection({ state, onAsk }) {
   const [question, setQuestion] = useState("");
@@ -22,22 +21,17 @@ export default function AskSection({ state, onAsk }) {
         <div className="ask__intro">
           <div>
             <h1 id="ask-title" className="ask__title">
-              See the court’s own words first
+              Answers you can check against the court’s own words
             </h1>
             <p className="ask__scope">
               Answers cover <strong>50 sample judgments only</strong> of the Supreme Court of India,
               not Acts or other judgments.
             </p>
           </div>
-          <ScalesLoader moving={loading} />
+          <ScalesLoader />
         </div>
         <QuestionForm question={question} onChange={setQuestion} onAsk={onAsk} busy={loading} />
-        <Examples closed={state.hadResult} busy={loading} onPick={askExample} />
-        <StepRow answer={state.answer} />
-        <p role="status" className="ask__status">
-          {loading &&
-            "Searching the judgments and checking the quotes. The first question can take longer."}
-        </p>
+        <Examples closed={state.run > 0} busy={loading} onPick={askExample} />
       </div>
     </section>
   );

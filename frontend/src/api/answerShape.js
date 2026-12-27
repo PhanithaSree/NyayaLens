@@ -11,11 +11,15 @@
  * @property {string} judgment_title
  * @property {string} citation
  * @property {string} source_url
- * @property {string} place           Paragraph number if verified, and PDF page
+ * @property {string|null} paragraph_number  null: not verified, so never shown
+ * @property {number} pdf_page        First page of the whole paragraph
+ * @property {number} pdf_page_end
+ * @property {number|null} quote_page Where the quote starts. null: not found
  * @property {"full"|"partly"|null} support  The AI's opinion. null: not checked
  * @property {string} support_reason
  *
- * @typedef {{claim: string, quotes: Quote[]}} Claim  The claim is written by the AI
+ * @typedef {{claim: string, support: "full"|"partly"|null, quotes: Quote[]}} Claim
+ *          Written by the AI. The page calls it a "point". Its support is the best of its quotes
  * @typedef {{claim: string, reasons: string[]}} RemovedClaim  The claim is always empty here
  *
  * @typedef {object} Note             Fixed text for judges who did not agree
@@ -71,6 +75,7 @@ const shape = (checks) => (value) =>
   value !== null &&
   Object.entries(checks).every(([name, check]) => check(value[name]));
 
+const SUPPORT = oneOf("full", "partly", null);
 const quote = shape({
   evidence_id: text,
   quote: text,
@@ -81,8 +86,11 @@ const quote = shape({
   judgment_title: text,
   citation: text,
   source_url: text,
-  place: text,
-  support: oneOf("full", "partly", null),
+  paragraph_number: orNull(text),
+  pdf_page: number,
+  pdf_page_end: number,
+  quote_page: orNull(number),
+  support: SUPPORT,
   support_reason: text,
 });
 const note = shape({
@@ -105,7 +113,7 @@ const candidate = shape({
 const answer = shape({
   status: oneOf("answered", "not_enough_evidence", "not_a_question_for_us"),
   message: text,
-  claims: listOf(shape({ claim: text, quotes: listOf(quote) })),
+  claims: listOf(shape({ claim: text, support: SUPPORT, quotes: listOf(quote) })),
   removed: listOf(shape({ reasons: listOf(text) })),
   notes: listOf(note),
   candidates: listOf(candidate),

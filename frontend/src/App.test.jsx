@@ -1,9 +1,12 @@
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 // Only the network is replaced, so the shape check of the API client runs too
 const { post } = vi.hoisted(() => ({ post: vi.fn() }));
 vi.mock("axios", () => ({ default: { create: () => ({ post }) } }));
+// Loader.test.jsx tests the waiting. Here it would only make the tests slow
+vi.mock("./features/ask/timing", async (original) => ({ ...(await original()), MIN_LOADING_MS: 0 }));
 
 import App from "./App";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -12,7 +15,8 @@ import { useAskQuestion } from "./features/ask/useAskQuestion";
 
 beforeEach(() => {
   post.mockReset();
-  Element.prototype.scrollIntoView = vi.fn(); // jsdom does not have it
+  // jsdom does not have it. Newer browsers return a promise
+  Element.prototype.scrollIntoView = vi.fn(() => Promise.resolve());
 });
 afterEach(() => {
   cleanup();
@@ -29,7 +33,10 @@ const QUOTE = {
   judgment_title: "RAM & ORS. versus STATE OF KERALA",
   citation: "2023INSC1",
   source_url: "https://example.org/a.pdf",
-  place: "PDF page 4, paragraph number not verified",
+  paragraph_number: null,
+  pdf_page: 4,
+  pdf_page_end: 9,
+  quote_page: 6,
   support: "full",
   support_reason: "It says so.",
 };
@@ -57,7 +64,7 @@ const CANDIDATE = {
 const ANSWER = {
   status: "answered",
   message: "Checked claims: 1.",
-  claims: [{ claim: "A tenant must pay.", quotes: [QUOTE] }],
+  claims: [{ claim: "A tenant must pay.", support: "full", quotes: [QUOTE] }],
   notes: [],
   removed: [],
   warnings: [],
@@ -70,7 +77,7 @@ const ANSWER = {
 const NOTHING = { status: "not_enough_evidence", claims: [] };
 
 const askExample = () => {
-  render(<App />);
+  render(<App />, { wrapper: StrictMode }); // As in main.jsx
   fireEvent.click(screen.getByText(EXAMPLES[0]));
 };
 const ask = (changes = {}) => {
@@ -103,44 +110,78 @@ test("loading: sends the typed question and lights no step", () => {
   fireEvent.change(box, { target: { value: "  Must I pay?  " } });
   fireEvent.click(screen.getByRole("button", { name: "Ask" }));
   expect(post.mock.calls[0].slice(0, 2)).toEqual(["/answers", { question: "Must I pay?" }]);
-  expect(screen.getByText(/Searching the judgments/)).toBeTruthy();
-  expect(container.querySelector(".scales--moving")).toBeTruthy();
-  expect(container.querySelectorAll(".step--done")).toHaveLength(0);
+  expect(screen.getByRole("button", { name: "Searching…" }).disabled).toBe(true);
+  expect(screen.getByRole("status").textContent).toBe("Searching the judgments");
+  expect(screen.getByText("Reading judgments and checking every quote")).toBeTruthy();
+  expect(container.querySelectorAll(".scales--moving")).toHaveLength(1); // Not the one at the top
+  expect(container.querySelector(".steps")).toBeNull();
 });
 
-test("answered: the quote comes first, then the checks and the AI summary", async () => {
-  ask();
-  const text = (await screen.findByRole("article", { name: "Result 1" })).textContent;
-  const order = [QUOTE.quote, "Ram v. State of Kerala", "Quote found in judgment", "AI summary"];
-  const places = order.map((part) => text.indexOf(part));
-  expect(places).not.toContain(-1);
-  expect(places).toEqual([...places].sort((a, b) => a - b));
-  expect(text).toContain("RAM & ORS. versus STATE OF KERALA");
-  expect(text).toContain(QUOTE.place);
-  expect(text).toContain("identified by AI, not verified");
-  expect(text).toContain("can be wrong");
-  expect(screen.getByText("1 quote shown, no claims removed.")).toBeTruthy();
-  expect(document.activeElement).toBe(await title("What the judgments say"));
-  expect(screen.getByText("Try another example")).toBeTruthy();
-  expect(document.querySelectorAll(".step--done")).toHaveLength(4);
-});
-
-test("the AI check is lit only if it gave a result, and is never green", async () => {
-  ask({ claims: [{ claim: "A.", quotes: [{ ...QUOTE, support: null, support_reason: "" }] }] });
-  expect(await screen.findByText(/did not check if this quote supports/)).toBeTruthy();
-  expect(document.querySelectorAll(".step--done")).toHaveLength(3);
-  expect(document.querySelectorAll(".stamp--found")).toHaveLength(1);
-});
-
-test("answered: marks a doubt and gives grouped reasons for removed claims", async () => {
-  const reasons = ["The AI changed or shortened the quote, so it does not match."];
+test("answered: one answer in the exact words, with numbers that lead to the sources", async () => {
+  const second = { ...QUOTE, position: 8, quote: "The rent is due on the first day." };
   ask({
-    claims: [{ claim: "A.", quotes: [{ ...QUOTE, opinion_label: "One judge" }] }],
+    claims: [
+      { claim: "A tenant must pay.", support: "full", quotes: [QUOTE] },
+      { claim: "It is due on day one.", support: "partly", quotes: [second, QUOTE] },
+    ],
+  });
+  const card = await screen.findByRole("article", { name: "Answer written by AI" });
+  expect(within(card).getAllByRole("listitem").map((line) => line.textContent)).toEqual([
+    "A tenant must pay. [1]",
+    "It is due on day one. [2][1]partly supported",
+  ]);
+  expect(within(card).getByText(/Each number links to the court’s own words/)).toBeTruthy();
+  expect(document.activeElement).toBe(await title("Answer"));
+  expect(screen.getAllByRole("status")[0].textContent).toBe("");
+
+  const source = screen.getByRole("article", { name: "Source 2" });
+  fireEvent.click(within(card).getByRole("button", { name: "Source 2" }));
+  expect(document.activeElement).toBe(source);
+  expect(source.className).toContain("source--active");
+  expect(screen.getAllByRole("article", { name: /^Source/ })).toHaveLength(2); // Not three
+});
+
+test("a source shows the quote, the short and full name, the page and the stamp", async () => {
+  ask();
+  const source = await screen.findByRole("article", { name: "Source 1" });
+  const text = source.textContent;
+  expect(text).toContain(QUOTE.quote);
+  expect(text).toContain("Ram v. State of Kerala");
+  expect(text).toContain("RAM & ORS. versus STATE OF KERALA");
+  expect(text).toContain("Paragraph number not verified, PDF page 6");
+  expect(within(source).getByText("Quote found in judgment").className).toContain("stamp--found");
+  const link = within(source).getByRole("link", { name: /^Open PDF at page 6/ });
+  expect(link.getAttribute("href")).toBe("https://example.org/a.pdf#page=6");
+  expect(link.target).toBe("_blank");
+  const details = within(source).getByText("More details").closest("details");
+  expect(details.open).toBe(false);
+  expect(details.textContent).toContain("identified by AI, not verified");
+  expect(details.textContent).toContain("This opinion can be wrong");
+});
+
+test("an unknown page is not guessed", async () => {
+  ask({ claims: [{ claim: "A.", support: null, quotes: [{ ...QUOTE, support: null, quote_page: null }] }] });
+  const link = await screen.findByRole("link", { name: /^Open PDF, pages 4–9/ });
+  expect(link.getAttribute("href")).toBe("https://example.org/a.pdf#page=4");
+  expect(screen.getByText(/did not check if this quote supports/)).toBeTruthy();
+});
+
+test("warnings are always visible, and removed points are explained", async () => {
+  const reasons = ["The AI changed or shortened the quote, so it does not match."];
+  const earlier = "May come from an earlier decision (found by code)";
+  const quote = { ...QUOTE, opinion_label: "One judge", speaker_note: `${earlier}. The AI said: X` };
+  ask({
+    claims: [{ claim: "A.", support: null, quotes: [quote] }],
     removed: [{ reasons }, { reasons }],
   });
-  expect((await screen.findByText("One judge")).className).toBe("doubt");
-  expect(screen.getByText(/1 quote shown, 2 claims removed/)).toBeTruthy();
-  expect(screen.getByText(/^2 claims: the AI changed/)).toBeTruthy();
+  for (const warning of ["One judge", earlier]) {
+    const shown = await screen.findByText(warning);
+    expect(shown.className).toContain("doubt");
+    expect(shown.closest("details")).toBeNull();
+  }
+  expect(screen.getByText(/2 points were removed because their quotes failed our check/)).toBeTruthy();
+  expect(screen.getByText(/^2 points: the AI changed/)).toBeTruthy();
+  expect(document.body.textContent).not.toMatch(/claim/i);
 });
 
 test("divided: one card for each judge, the rest below", async () => {
@@ -155,9 +196,19 @@ test("divided: one card for each judge, the rest below", async () => {
   expect(within(note).getByText("Both judges accepted X").closest("details")).toBeTruthy();
 });
 
+test("divided: the note comes before what the AI found", async () => {
+  ask({ notes: [NOTE] });
+  await title("The judges did not agree");
+  const found = screen.getByRole("article", { name: "Answer written by AI" });
+  const order = screen.getByRole("complementary").compareDocumentPosition(found);
+  expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
 test("noAnswer: does not guess", async () => {
   ask(NOTHING);
   await title("We found no answer to this in our 50 judgments. So we will not guess.");
+  expect(screen.getByText("How we searched")).toBeTruthy();
+  expect(screen.queryByText("How this answer was found")).toBeNull();
   expect(screen.queryByRole("article")).toBeNull();
 });
 
@@ -168,7 +219,8 @@ test("noAnswer: gives the reason of the backend for other input", async () => {
 
 test("claimsFailed: says that no claim passed", async () => {
   ask({ ...NOTHING, removed: [{ reasons: ["It does not match."] }] });
-  await title(/No claim passed our checks/);
+  await title(/No point passed our checks/);
+  expect(screen.getByText(/1 point was removed because it failed our checks/)).toBeTruthy();
 });
 
 test("rateLimited: counts down and never asks again by itself", async () => {
@@ -191,10 +243,10 @@ test("error: explains it", async () => {
   expect(await screen.findByText("Groq is busy.")).toBeTruthy();
 });
 
-const { place, ...QUOTE_WITHOUT_PLACE } = QUOTE;
+const { pdf_page, ...QUOTE_WITHOUT_PAGE } = QUOTE;
 test.each([
   ["no claims", { claims: undefined }],
-  ["a quote without a place", { claims: [{ claim: "A.", quotes: [QUOTE_WITHOUT_PLACE] }] }],
+  ["a quote without a page", { claims: [{ claim: "A.", support: null, quotes: [QUOTE_WITHOUT_PAGE] }] }],
   ["an unknown status", { status: "new" }],
 ])("error: a broken response with %s is not shown", async (_, changes) => {
   ask(changes);
@@ -206,7 +258,7 @@ test.each([
 test("a late reply to an old question is ignored", async () => {
   let answerOld;
   post.mockReturnValueOnce(new Promise((resolve) => (answerOld = resolve)));
-  post.mockResolvedValueOnce({ data: { ...ANSWER, claims: [{ claim: "New.", quotes: [QUOTE] }] } });
+  post.mockResolvedValueOnce({ data: { ...ANSWER, claims: [{ claim: "New.", support: null, quotes: [QUOTE] }] } });
   const { result } = renderHook(() => useAskQuestion());
   act(() => void result.current.ask("old"));
   await act(() => result.current.ask("new"));
@@ -216,12 +268,18 @@ test("a late reply to an old question is ignored", async () => {
   expect(post.mock.calls[0][2].signal.aborted).toBe(true);
 });
 
-test("the panel is closed at first and shows only the steps that ran", async () => {
+test("the panel is closed at first and shows the four steps with their times", async () => {
   ask();
   const panel = (await screen.findByText("How this answer was found")).closest("details");
   expect(panel.open).toBe(false);
-  expect(within(panel).getByText("Search the judgments")).toBeTruthy();
-  expect(within(panel).queryByText(/correct failed claims/)).toBeNull();
+  const steps = [...panel.querySelectorAll(".step")].map((step) => step.textContent);
+  expect(steps).toEqual([
+    "✓Search: 0.05 s",
+    "✓Answer: 1.20 s",
+    "✓Quote check: 0.01 s",
+    "✓AI check: 0.50 s",
+  ]);
+  expect(within(panel).queryByText(/second try/)).toBeNull();
   expect(within(panel).getByText("not in top 50")).toBeTruthy();
 });
 
@@ -239,7 +297,7 @@ test("the verifier demo stamps what it caught and asks no question", async () =>
   const change = { kind: "removed", before: "It is", word: "not", after: "due." };
   const cases = [real, caught("Changed", change), caught("No paragraph"), caught("No source")];
   post.mockResolvedValueOnce({ data: { cases } });
-  fireEvent.click(await screen.findByRole("button", { name: /demo/i }));
+  fireEvent.click(await screen.findByRole("button", { name: /demo/i })); // Only one, for source 1
   await waitFor(() => expect(screen.getAllByText("Caught")).toHaveLength(3));
   expect(screen.getAllByText(/^We changed the quote/)).toHaveLength(3);
   expect(screen.queryByText(/^The AI changed/)).toBeNull();

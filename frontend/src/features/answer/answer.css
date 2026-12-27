@@ -1,28 +1,44 @@
 .results {
+  /* As high as the window, so the question can always scroll to the top and nothing jumps */
+  min-height: calc(100vh - 4rem);
   padding-block: var(--space-5) var(--space-6);
   background: var(--page);
 }
 
-.results__stack {
-  display: grid;
-  gap: var(--space-4);
+.results__question {
+  /* Keeps it below the top bar after scrolling, also when that has two lines */
+  scroll-margin-top: 5.5rem;
+  margin-bottom: var(--space-4);
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.results__stack > * {
+/* The loader and the answer have the same place */
+.stage {
+  position: relative;
+  min-height: var(--loader-height);
+}
+
+.results__body {
+  display: grid;
+  gap: var(--space-4);
+  animation: rise var(--rise-time) ease-out backwards;
+  animation-delay: var(--rise-delay);
+}
+
+.results__body > * {
   min-width: 0;
 }
 
 .results__title {
-  /* Keeps the heading below the top bar after scrolling, also when that has two lines */
-  scroll-margin-top: 5rem;
   font-family: var(--font-quote);
   font-size: 1.6rem;
   line-height: 1.25;
 }
 
-.results__question {
-  margin-top: var(--space-2);
-  overflow-wrap: anywhere;
+/* It only gets the focus so that screen readers read it. It cannot be pressed */
+.results__title:focus {
+  outline: none;
 }
 
 .results h3 {
@@ -45,42 +61,101 @@
   gap: var(--space-3);
 }
 
-.counts {
-  font-weight: 600;
-}
-
-.counts ul {
-  margin-top: var(--space-2);
-  padding-left: 1.4rem;
-  font-weight: 400;
-}
-
-.counts__why {
-  color: var(--link);
-  text-decoration: underline;
-}
-
 .doubt {
   color: var(--doubt);
   font-weight: 600;
 }
 
-/* One quote: the text on the left, our checks in the margin */
-.evidence {
+.answer {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 16rem;
-  grid-template-rows: auto 1fr;
-  gap: var(--space-4) var(--space-5);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: var(--space-5);
 }
 
-.evidence + .evidence {
-  margin-top: var(--space-5);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--line);
+/* It stays in view while the reader looks at the sources */
+.answer__card {
+  position: sticky;
+  top: 5rem;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.answer__points {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  list-style: none;
+}
+
+.cite {
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cite:hover,
+.cite--active {
+  background: var(--highlight);
+}
+
+.partly {
+  margin-left: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius);
+  color: var(--doubt);
+  font-size: var(--size-small);
+  white-space: nowrap;
+}
+
+.removed ul {
+  margin-top: var(--space-2);
+  padding-left: 1.4rem;
+}
+
+.removed__why {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.sources {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.source {
+  display: grid;
+  gap: var(--space-3);
+  scroll-margin-block: 5.5rem var(--space-4);
+}
+
+.source--active,
+.source:focus {
+  outline: 3px solid var(--brass);
+  outline-offset: 0;
+}
+
+.source__number {
+  color: var(--link);
+  font-family: var(--font-text);
+  font-size: var(--size-text);
+  font-weight: 700;
+}
+
+.source details p {
+  margin-top: var(--space-2);
 }
 
 .quote {
-  margin-bottom: var(--space-3);
   font-family: var(--font-quote);
   font-size: var(--size-quote);
   line-height: 1.6;
@@ -97,30 +172,10 @@
   font-weight: 600;
 }
 
-.margin {
-  grid-row: span 2;
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--line);
-}
-
-.summary {
-  align-self: start;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
-  font-size: 0.95rem;
-}
-
-.results .summary__title {
-  color: var(--ink-soft);
-  font-size: var(--size-small);
-}
-
 .stamp {
   justify-self: start;
   align-self: start;
+  width: fit-content;
   padding: var(--space-1) var(--space-3);
   border: 2px solid currentcolor;
   border-radius: var(--radius);
@@ -181,11 +236,6 @@
   text-align: center;
 }
 
-.card--rise {
-  animation: rise var(--rise-time) ease-out backwards;
-  animation-delay: calc(var(--i) * var(--card-step));
-}
-
 @keyframes rise {
   from {
     opacity: 0;
@@ -211,18 +261,12 @@
     padding: var(--space-4);
   }
 
-  .evidence,
+  .answer,
   .note__judges {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .evidence {
-    grid-template-rows: none;
-  }
-
-  .margin {
-    grid-row: auto;
-    padding-left: 0;
-    border-left: 0;
+  .answer__card {
+    position: static;
   }
 }

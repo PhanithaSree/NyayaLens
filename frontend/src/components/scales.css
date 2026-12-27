@@ -1,50 +1,21 @@
-/* The browser can animate these two values because it knows that they are angles. */
-@property --phase {
-  syntax: "<angle>";
-  inherits: true;
-  initial-value: 0deg;
-}
-
-@property --amp {
-  syntax: "<angle>";
-  inherits: true;
-  initial-value: 0deg;
-}
-
 .scales {
-  --tilt: calc(sin(var(--phase)) * var(--amp));
-  --amp: 0deg;
-  width: 15rem;
   max-width: 100%;
-  animation: sway var(--sway-time) linear infinite paused;
-  /* The swing gets smaller until the beam is level */
-  transition: --amp var(--level-time) ease-out;
 }
 
-.scales--moving {
-  --amp: var(--sway-angle);
-  animation-play-state: running;
-}
-
-@keyframes sway {
-  to {
-    --phase: 360deg;
-  }
-}
-
+/* Only transform and opacity move. --way is 1 for the beam and -1 for the pans: they turn back by
+   the same angle at the same time, so they stay upright. */
 .scales__beam,
 .scales__pan {
+  --way: 1;
   transform-box: view-box;
-}
-
-.scales__beam {
-  transform: rotate(var(--tilt));
   transform-origin: 120px 30px;
+  animation: sway var(--sway-time) infinite paused;
+  /* When the swaying stops, ScalesLoader.jsx lets the scales go level from where they are */
+  transition: transform var(--level-time) ease-out;
 }
 
-/* Turned back by the same angle, so the pans stay upright */
 .scales__pan {
-  transform: rotate(calc(var(--tilt) * -1));
+  --way: -1;
 }
 
 .scales__pan--left {
@@ -53,6 +24,32 @@
 
 .scales__pan--right {
   transform-origin: 198px 30px;
+}
+
+.scales--moving .scales__beam,
+.scales--moving .scales__pan {
+  animation-play-state: running;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  0% {
+    animation-timing-function: ease-out;
+  }
+
+  25% {
+    transform: rotate(calc(var(--sway-angle) * var(--way)));
+    animation-timing-function: ease-in-out;
+  }
+
+  75% {
+    transform: rotate(calc(var(--sway-angle) * var(--way) * -1));
+    animation-timing-function: ease-in;
+  }
 }
 
 .scales__solid {
@@ -113,10 +110,6 @@
 
 /* The still version: level beam, papers already in the pans */
 @media (prefers-reduced-motion: reduce) {
-  .scales--moving {
-    --amp: 0deg;
-  }
-
   .scales--moving .scales__paper {
     opacity: 1;
   }

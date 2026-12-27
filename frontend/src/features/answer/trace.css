@@ -11,18 +11,41 @@
   padding-left: 1.4rem;
 }
 
-.trace__steps {
-  max-width: 30rem;
-}
-
-.trace__steps > div {
+.steps {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-3);
+  padding: 0;
+  list-style: none;
 }
 
-.trace__steps dd {
-  flex-shrink: 0;
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--size-small);
+}
+
+.step--done {
+  color: var(--ink);
+}
+
+.step__dot {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid var(--ink-soft);
+  border-radius: 50%;
+  line-height: 1;
+}
+
+.step--done .step__dot {
+  border-color: var(--brass);
+  background: var(--brass);
+  color: var(--navy);
 }
 
 .ranks {

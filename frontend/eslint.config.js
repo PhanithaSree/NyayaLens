@@ -1,7 +1,10 @@
 import reactHooks from "eslint-plugin-react-hooks";
 
-const BROWSER = ["AbortController", "clearInterval", "console", "document", "setInterval"];
-const TESTS = ["Element"];
+const BROWSER = [
+  ...["AbortController", "clearInterval", "clearTimeout", "console"],
+  ...["document", "getComputedStyle", "setInterval", "setTimeout"],
+];
+const TESTS = ["Element", "Node"];
 
 const readable = (names) => Object.fromEntries(names.map((name) => [name, "readonly"]));
 

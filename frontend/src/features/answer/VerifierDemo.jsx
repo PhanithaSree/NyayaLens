@@ -39,7 +39,7 @@ export default function VerifierDemo({ quote }) {
   const { demo, run, close } = useVerifierDemo(quote);
   const open = demo.phase === "done" || demo.phase === "failed";
   return (
-    <div className="demo small">
+    <div className="card demo small">
       <Button
         onClick={open ? close : run}
         disabled={demo.phase === "running"}
@@ -53,7 +53,7 @@ export default function VerifierDemo({ quote }) {
           <div className="demo__box">
             <h3>Demo: can the check be fooled?</h3>
             <p className="soft">
-              We changed copies of this quote on purpose and ran the same check as for real answers.
+              We changed copies of source 1 on purpose and ran the same check as for real answers.
               This does not use the AI service, and nothing is saved.
             </p>
             <ol className="demo__cases">
