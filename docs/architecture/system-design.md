@@ -40,7 +40,7 @@ flowchart LR
 | RAM free with VS Code and Claude open | 0.8–1.2 GB |
 | MiniLM: peak RAM while embedding all chunks | 259 MB |
 | bge-small: peak RAM while embedding all chunks | 313 MB |
-| Embedding one question, either model | Under 20 ms |
+| Embedding one question, either model (Task 1.5a; newer values below) | Under 20 ms |
 
 The embedding figures are from Task 1.5a, with ONNX Runtime and at most 2,048 tokens per batch. Reserved memory, which can include swap, was 484 and 576 MB (`../task-1.5a-plan.md`). A short early test had shown 267 and 639 MB.
 
@@ -60,7 +60,9 @@ This is more than is currently free, so some programs must be closed. The design
 - **No local LLM** in the plan.
 - One API worker process.
 
-The embedder uses ONNX Runtime, not PyTorch (decision V2). Task 1.5b will measure the memory of the API with search.
+The embedder uses ONNX Runtime, not PyTorch (decision V2).
+
+**Search without the API, measured in Task 1.5b:** peak RAM was 237 MB (MiniLM) and 277 MB (bge-small), including the model, the vectors and Python. The vectors and their keys add only 11–13 MB. Embedding a question took a median of 4–5 ms (MiniLM) and 12–17 ms (bge-small), with single values up to 224 ms on a busy computer. These times are initial measurements, not a reliable benchmark (`../PROGRESS.md`). The memory of the API with search is still unmeasured; it can be measured when the API exists (Task 1.10).
 
 ## 3. Technology choices
 
@@ -68,7 +70,7 @@ The embedder uses ONNX Runtime, not PyTorch (decision V2). Task 1.5b will measur
 
 | Status | Technologies |
 |---|---|
-| **Implemented and tested** | SQLite with SQLAlchemy and Alembic; PDF ingestion; chunking; ONNX Runtime embeddings in `.npz` files; NumPy exact search (`NumpyVectorSearcher`), not yet connected to the API; basic FastAPI app (health check, request IDs); React skeleton |
+| **Implemented and tested** | SQLite with SQLAlchemy and Alembic; PDF ingestion; chunking; ONNX Runtime embeddings in `.npz` files; NumPy exact search (`NumpyVectorSearcher`) and source tracing (`trace_hits`), both internal and not yet connected to the API; basic FastAPI app (health check, request IDs); React skeleton |
 | **Approved, not implemented** | Groq connection; selected LangChain parts; answer workflow in plain Python; citation checks; research API and chat page |
 | **Deferred** | LangGraph; Qdrant; PostgreSQL and pgvector; BM25, RRF, MMR, query rewriting and reranking (Phase 2) |
 | **Rejected** | ChromaDB; Sentence Transformers with PyTorch for embedding; LangSmith as a service; a local LLM in the MVP |
@@ -79,7 +81,7 @@ The embedder uses ONNX Runtime, not PyTorch (decision V2). Task 1.5b will measur
 | API | FastAPI + Pydantic | Typed validation, automatic API docs | None significant here | Flask: more manual validation |
 | Database | **SQLite for Phase 1** | One file, no server, least memory | One writer at a time; looser type checks; fewer features | **PostgreSQL**: stronger constraints and concurrency, and still an option. Deferred to the review before public deployment (R3) |
 | Database access | SQLAlchemy + Alembic | Schema changes are recorded; keeps a move to PostgreSQL possible | Some learning effort | Raw SQL: less code at first, harder to evolve |
-| Vectors | NumPy exact cosine search over the `.npz` files (built in Task 1.5b; not yet connected to the API) | Exact, under 1 ms per search in our test, no new package | Filters and loading are our own code | **Qdrant**: deferred; its local mode does the same exact search. ChromaDB: rejected for open security advisories. pgvector: reviewed with PostgreSQL. sqlite-vec: still early. FAISS: no metadata handling. Details: `../DECISIONS.md` |
+| Vectors | NumPy exact cosine search over the `.npz` files (built in Task 1.5b; not yet connected to the API) | Exact; median under 1 ms per search in our tests, p95 1.0–1.6 ms; no new package | Filters and loading are our own code | **Qdrant**: deferred; its local mode does the same exact search. ChromaDB: rejected for open security advisories. pgvector: reviewed with PostgreSQL. sqlite-vec: still early. FAISS: no metadata handling. Details: `../DECISIONS.md` |
 | Embeddings | MiniLM or bge-small with ONNX Runtime, chosen by Task 1.7 | Local and free | bge-small is about 2.6 times slower to index [Fact, Task 1.5a] | Sentence Transformers: more RAM and about 48 packages. Paid APIs: ruled out |
 | LLM | Groq `gpt-oss-120b` | Strict output schema, no input retention by default, tool calling [Fact] | Small daily limit; needs internet | Gemini: may use inputs for training. OpenRouter: 50 requests/day. Ollama: too heavy |
 | Orchestration | Plain Python functions | The MVP steps are almost a straight line | May be wrapped as graph nodes later | **LangGraph**: deferred until a workflow has meaningful branching (R4). Planned for routing, shared state, branching, comparison and verification. Search, database reads and citation checks stay ordinary Python |
@@ -115,11 +117,11 @@ backend/app/
   ingestion/   download, parse
   chunking/    split paragraphs to fit each model
   embedding/   models, embedder, vector files
-  retrieval/   vector search
+  retrieval/   vector search, tracing results to their source
   workflow/    answer steps and routing in plain Python (LangGraph deferred)
   llm/         client, cache, budget, prompts
 backend/migrations/   Alembic database migrations
-backend/evaluation/   questions, metrics, runner
+backend/evaluation/   search time and memory; later: questions, metrics, runner
 backend/tests/
 frontend/src/
 ```

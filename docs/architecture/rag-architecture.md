@@ -4,7 +4,7 @@ Status: **approved** by the user on 2026-12-26, with changes to the database (A1
 
 ## 1. From question to answer (MVP)
 
-**Partly built.** Built so far: ingestion, chunking, the stored vectors, question embedding and the NumPy exact search (`NumpyVectorSearcher`), up to chunk keys and scores. The search is not yet connected to the API, and the steps after it are planned. The steps run in plain Python; LangGraph is deferred (R4).
+**Partly built.** Built so far: ingestion, chunking, the stored vectors, question embedding and the NumPy exact search (`NumpyVectorSearcher`), and tracing chunks back to their original paragraphs (`trace_hits`). These are internal code, not yet connected to the API. Removing repeats and all later steps are planned. The quality of the results has not been measured (Tasks 1.6 and 1.7). The steps run in plain Python; LangGraph is deferred (R4).
 
 ```text
 question
@@ -107,11 +107,11 @@ missing: what the evidence does not cover
 
 | Level | Question it answers | Status |
 |---|---|---|
-| 1. Source traceability | Which judgment and PDF is this from? | Data stored |
-| 2. Paragraph traceability | Which exact text, page and paragraph? | Data stored, but the paragraph number can be wrong |
+| 1. Source traceability | Which judgment and PDF is this from? | Built for internal use (Task 1.5b); all 6,739 chunks checked |
+| 2. Paragraph traceability | Which exact text, page and paragraph? | Built for internal use (Task 1.5b), but the paragraph number can be wrong |
 | 3. Claim support | Does the paragraph support the statement? | Not built. Reviewed by hand in Task 1.12; automatic check in Phase 3 |
 
-Passing one level says nothing about the next one.
+Passing one level says nothing about the next one. **Source traceability does not establish claim support,** and no level is approved for display to users yet.
 
 ### What a citation can use
 
@@ -120,8 +120,8 @@ Passing one level says nothing about the next one.
 | Judgment identity (CNR) | Yes, unique |
 | Page of the original PDF | Yes, first and last page |
 | Original paragraph number | Yes, or empty when not detected: 242 of 2,704 judgment paragraphs. A number can also repeat within a judgment |
-| Internal paragraph position | Yes, unique within a judgment |
-| Exact source text | Yes, with the character range each chunk covers |
+| Internal paragraph position | Yes, unique within a judgment. With the CNR, it names a paragraph without database row numbers |
+| Exact source text | Yes, as stored, with the character range each chunk covers. It can differ slightly from the PDF: "cut off has" became "cut offhas" (`../DECISIONS.md`, T1–T6) |
 | Provenance | Yes: source link, license, PDF checksum |
 | **Whether the number is reliable** | **No. This is the gap** |
 
@@ -134,7 +134,7 @@ Passing one level says nothing about the next one.
 | `2019_12_768_795` | **Names the wrong paragraph** | No |
 | `2022_4_556_588` | **Names the wrong paragraph** | Yes |
 
-- **The existence check passes for all four**, so it must not be read as proof that the number is right.
+- **The existence check and source tracing pass for all four**, so it must not be read as proof that the number is right.
 - The stored page range still covers the text in all four (`../ingestion-recheck-plan.md`, section 7).
 - These are the *known* cases, not proof that the other 46 have none.
 

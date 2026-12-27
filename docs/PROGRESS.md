@@ -1,14 +1,15 @@
 # Progress
 
 - **Current phase:** 1 – Working MVP
-- **Current task:** 1.5b – semantic retrieval with NumPy exact search. Steps 1–3 of 4 are done: the search works for both models, but is not connected to the API (`DECISIONS.md`, R1–R7 and N1–N7)
-- **Next step:** the user reviews and approves the commit of step 3. Then the rest of step 4 (trace results to paragraphs and judgments; measure time and memory), with its own approval
+- **Current task:** none. Task 1.5b is complete: exact search and source tracing work for both models as internal backend code, not connected to the API (`DECISIONS.md`, R1–R7, N1–N7 and T1–T6)
+- **Next step:** the user approves the commit of 1.5b step 4. Then the citation-safety design, with its own approval
 - **Gate before Task 1.6:** the citation-safety design. Its seven questions are open (`DECISIONS.md`)
-- **Known limitation:** paragraph numbers are unreliable in parts of four judgments. In `2019_14_781_817` and `2023_15_821_840` a citation names the parent paragraph; in `2019_12_768_795` and `2022_4_556_588` it names the wrong paragraph. Only the last one has a stored warning, and the other 46 are not proven free of the problem (`ingestion-recheck-plan.md` section 7, `DECISIONS.md` I6)
+- **Known limitation:** paragraph numbers are unreliable in parts of four judgments. In `2019_14_781_817` and `2023_15_821_840` a citation names the parent paragraph; in `2019_12_768_795` and `2022_4_556_588` it names the wrong paragraph. Only the last one has a stored warning, and the other 46 are not proven free of the problem (`ingestion-recheck-plan.md` section 7, `DECISIONS.md` I6). Source tracing finds the right text and page, but passes the wrong number on
+- **Known limitation:** the stored text is not always letter-perfect. The PDF says "cut off has"; we stored "cut offhas". A search for common cases found 7 in 4 paragraphs of 2 judgments (`2023_15_513_524`, `2025_5_1854_1890`); there may be more. The ingestion rules are frozen (I5), so nothing was changed. It matters if exact quotes are ever shown
 - **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`
-- **Blockers:** none for Task 1.5b. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
-- **Search limitations:** a high score does not prove relevance or legal support, and search returns something even when no judgment has the answer. No metadata filters, paragraph tracing or citation verification yet
-- **Test status:** backend 288 of 288 pass; frontend 2 of 2 pass (backend run on 2026-12-27 after 1.5b step 3; frontend last run before Task 1.5b)
+- **Blockers:** Task 1.6 waits for the citation-safety design. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
+- **Search limitations:** a high score does not prove relevance or legal support, and search returns something even when no judgment has the answer. Tracing shows where a text comes from, not that it supports a statement. Whether the results are relevant has not been measured (Tasks 1.6 and 1.7). No metadata filters or citation verification yet, and no citation may be shown to users
+- **Test status:** backend 323 of 323 pass; frontend 2 of 2 pass (backend run on 2026-12-27 after 1.5b step 4; frontend last run before Task 1.5b)
 
 ## Completed
 
@@ -32,8 +33,42 @@
 | 2026-12-27 | Phase 1 Task 1.5b Step 2: backend environment rebuilt without ChromaDB; tests, ruff and Alembic check pass; E1–E10 passed for both models in a trial environment with the same 44 packages; data and code unchanged | `backend/requirements.lock`, `backend/requirements-audit.lock`, `.gitignore`, `README.md` |
 | 2026-12-27 | Architecture review: NumPy search for the MVP; Qdrant, LangGraph and PostgreSQL deferred; LangChain selective; citation-safety gate added (decided by the user). Documents only | `DECISIONS.md` R1–R7 and the architecture documents |
 | 2026-12-27 | Phase 1 Task 1.5b Step 3: `VectorStore` renamed to `EmbeddingFileStore`; question embedding (`QuestionVector`); exact search (`NumpyVectorSearcher`, `ChunkHit`) for MiniLM and bge-small separately; 48 new tests (written by Claude at the user's request, reviewed by the user). Vector files and database unchanged | `backend/app/embedding/`, `backend/app/retrieval/search.py`, `backend/tests/{test_embedding,test_search}.py`, `DECISIONS.md` N1–N7 |
+| 2026-12-27 | Phase 1 Task 1.5b Step 4: source tracing (`trace_hits`) and a text checksum in `ChunkHit`; 35 new tests. All 6,739 chunks (3,996 MiniLM, 2,743 bge-small) gave the same result as separately written SQL; all 50 PDFs match their stored checksums. Time and memory measured in two series. Data unchanged | `backend/app/retrieval/{sources,search}.py`, `backend/tests/{test_sources,test_search}.py`, `backend/evaluation/measure_search.py`, `DECISIONS.md` T1–T6 |
 
-### First search measurements (2026-12-27)
+### Search measurements of step 4 (2026-12-27)
+
+**Initial measurements, not a reliable benchmark.** The computer was not quiet: other programs used 13–92% of the processor before the runs, and most times were unstable. Each series used 5 new processes per model, one at a time, alternating between the models. The second series was added because of the busy first one, and both are kept. Values are *first series / second series*, in milliseconds.
+
+| | Values per series | Median | p95 | Slowest | Medians of single processes, both series |
+|---|---|---|---|---|---|
+| **MiniLM:** search, top 10 | 5,000 | 0.70 / 0.82 | 1.2 / 1.6 | 3.0 / 4.7 | 0.48–1.12 |
+| Embed a question | 500 | 4.2 / 4.7 | 6.5 / 10.1 | 22.8 / 16.7 | 3.3–7.9 |
+| Trace 10 hits | 100 | 11.4 / 20.2 | 23.7 / 36.8 | 28.1 / 76.4 | 7.7–28.9 |
+| Load the searcher | 5 | 115 / 235 | – | 432 / 968 | 95–968 |
+| Load the model | 5 | 419 / 501 | – | 669 / 1,126 | 392–1,126 |
+| **bge-small:** search, top 10 | 5,000 | 0.60 / 0.75 | 1.0 / 1.5 | 25.2 / 24.5 | 0.46–0.91 |
+| Embed a question | 500 | 11.6 / 17.3 | 17.1 / 48.5 | 28.1 / 223.9 | 7.9–32.8 |
+| Trace 10 hits | 100 | 11.9 / 24.5 | 21.3 / 74.6 | 24.1 / 193.7 | 9.7–45.9 |
+| Load the searcher | 5 | 123 / 260 | – | 305 / 1,609 | 83–1,609 |
+| Load the model | 5 | 578 / 897 | – | 818 / 2,525 | 439–2,525 |
+
+A result is *unstable* when one process's median is more than twice another's. First series: loading the searcher and tracing, for both models. Second series: everything except bge-small's search.
+
+| RAM in MB (median; the two series differ by less than 1 MB) | MiniLM | bge-small |
+|---|---|---|
+| After imports | 61 | 61 |
+| Searcher loaded | 74 | 72 |
+| Model loaded | 194 | 236 |
+| After embedding, searching and tracing | 196 | 238 |
+| **Peak** | **237** | **277** |
+| Peak reserved memory, which can partly be on disk | 440 | 480 |
+
+- **Conditions:** Intel i5-1135G7, 8 GB RAM, Windows 11, plugged in, "Balanced" plan; Python 3.11.1, NumPy 2.4.6, ONNX Runtime 1.32.0. Free RAM was 543–1,305 MB before a run and at least 356 MB during one.
+- **Limits:** the files were probably still in Windows' memory, so loading is not a cold start. FastAPI, the LLM call and several users are not included. The memory of the whole app is still unknown.
+- **Raw values:** `data/reports/search-performance-20261227T073914Z.json` and `…T074025Z.json` (not in Git). Repeat with `python -m evaluation.measure_search` from `backend/`.
+- **These numbers say nothing about the quality of the results.** Task 1.7 compares the models.
+
+### First search measurements of step 3 (2026-12-27; history, replaced by the step 4 measurements above)
 
 **Initial measurements, not a benchmark:** few runs on this laptop, while the test suite was also running. Memory was not measured. Proper measurements belong to 1.5b step 4.
 
@@ -49,8 +84,8 @@ For the same 4 questions, the top 10 equalled the full cosine formula for both m
 ## Awaiting the user
 
 - Compare a few stored judgments with their PDFs yourself.
-- Approve the commit of Task 1.5b step 3.
-- Approve the rest of Task 1.5b step 4 separately.
+- Approve the commit of Task 1.5b step 4.
+- Compare the five sample traces from step 4 with their PDFs.
 - Decide the seven open citation-safety questions before Task 1.6 (`DECISIONS.md`).
 - Check the 10 randomly drawn validation judgments listed in `ingestion-fix-plan.md` section 7.
 - Task 1.2 is committed; its detailed review was postponed by you.

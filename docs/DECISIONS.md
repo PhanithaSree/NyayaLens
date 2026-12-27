@@ -185,7 +185,7 @@ These win over any earlier entry, architecture document or part of `master-promp
 
 | ID | Decision | Reason | Trade-off |
 |---|---|---|---|
-| R1 | **NumPy exact cosine search** for the MVP, over the `.npz` files | Exact; 0.41 and 0.34 ms per search in our test; no new package; easy to explain | Filters and loading are our own code |
+| R1 | **NumPy exact cosine search** for the MVP, over the `.npz` files | Exact; 0.41 and 0.34 ms per search in our first test (later measurements: `PROGRESS.md`); no new package; easy to explain | Filters and loading are our own code |
 | R2 | **Qdrant is deferred.** Reconsider only if measured requirements justify it | Its local mode does the same exact search, with 8 more packages and a second copy of the vectors | No vector database experience in the MVP |
 | R3 | SQLite stays the source of truth for legal text and citations. **PostgreSQL and pgvector are deferred** to a review before public deployment | One user, 50 judgments, about 1 GB of free RAM | A later move means copying data and testing again. **No migration to PostgreSQL has been tested** |
 | R4 | **LangGraph is deferred** until a workflow has meaningful branching. Replaces D3 for the MVP | The MVP steps are almost a straight line, so plain Python is enough | The steps may have to be wrapped as graph nodes later |
@@ -193,7 +193,7 @@ These win over any earlier entry, architecture document or part of `master-promp
 | R6 | **Citation safety is designed before Task 1.6**, and built before any user-facing answer shows a citation | Task 1.6 labels expected paragraphs, and existence checks pass even for a wrong number (I6) | One more step before evaluation |
 | R7 | Names: `EmbeddingFileStore` saves and loads `.npz` files; `VectorSearcher` is the search abstraction, added when appropriate; `NumpyVectorSearcher` is the exact search; `ChunkHit` is one result, with the chunk identifier and score | `VectorStore` means file storage in our code but search in LangChain | Built in Task 1.5b step 3, except `VectorSearcher`, which waits for a second implementation |
 
-**Search path (built up to the chunk keys and scores; the SQLite steps are planned):** question → embedding, with the same model as the chunks → NumPy exact cosine search → candidate chunk IDs and scores → SQLite → original paragraphs → page, number and judgment.
+**Search path (built as internal code; not connected to the API):** question → embedding, with the same model as the chunks → NumPy exact cosine search → candidate chunk IDs and scores → SQLite → original paragraphs → page, number and judgment.
 
 ### Search design (approved by the user on 2026-12-27, Task 1.5b step 3)
 
@@ -213,7 +213,25 @@ Code: `app/embedding/embedder.py` (question) and `app/retrieval/search.py` (sear
 - Similarity does not prove relevance or legal support. Two chunks can score high and argue opposite sides.
 - Search always returns the closest chunks, even when no judgment answers the question. The answer workflow (Task 1.9) needs a way to say "not found".
 - Identical or nearly identical chunks can fill several of the top places.
-- Not built: metadata filters (Phase 2), tracing results to paragraphs (1.5b step 4), and citation verification (R6; Task 1.9).
+- Not built: metadata filters (Phase 2) and citation verification (R6; Task 1.9). Tracing results to paragraphs was added in step 4, below.
+
+### Source tracing (approved by the user on 2026-12-27, Task 1.5b step 4)
+
+Code: `trace_hits()` in `app/retrieval/sources.py`. Internal only: **no citation is approved for display to users** (I6, R6).
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| T1 | **`ChunkHit` also carries the SHA-256 of the searched text**, and tracing refuses a chunk whose text is different now. Extends R7 | After a rebuild, the same chunk key can belong to another text, and the wrong source would look normal | The searcher must be loaded again after a rebuild |
+| T2 | **Chunk identity and paragraph identity stay separate.** A chunk is what we search; a paragraph is what could be cited. A result lists every covered paragraph with its full text and the exact character range | A chunk can cover up to 4 paragraphs, and one paragraph can be split over up to 37 chunks, so a chunk ID cannot name a paragraph | More data per result |
+| T3 | **A paragraph is named permanently by CNR and position.** Its database ID is also returned, but changes when a judgment is parsed again | Evaluation labels (Task 1.6) must survive a rebuild | A changed parsing rule can still move positions |
+| T4 | **The number is called `detected_number`** and has no reliability mark | It is what was found in the PDF, and some are wrong. How to mark them is one of the open questions below | Every user of the field must know this |
+| T5 | **Refuse instead of guess:** a malformed or unknown key, no linked paragraph, another judgment's paragraph, text that is not the court's own, a wrong character range, text that cannot be rebuilt exactly, or no PDF link or checksum | The database does not enforce most of these rules | One untraceable result stops the whole call |
+| T6 | **Tracing does not establish claim support** | It shows where a text comes from, not that it answers a question or supports a statement | A separate check is needed (Phase 3) |
+
+**Limitations:**
+- **Wrong paragraph numbers pass through.** In `2019_12_768_795`, text printed as 3.5.3–3.5.5 is stored under 3.5.2; in `2022_4_556_588`, 7 is stored under 6. In `2019_14_781_817` and `2023_15_821_840` the number names the parent paragraph. The other 46 judgments are not proven free of this.
+- **Pages belong to the whole paragraph,** not to the part a chunk covers.
+- **"Exact text" means exactly what we stored.** The PDF can differ: "cut off has" was stored as "cut offhas" (7 known cases in 4 paragraphs of 2 judgments). This comes from the frozen ingestion rules (I5).
 
 ### Open: citation-safety design
 

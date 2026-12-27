@@ -13,7 +13,7 @@ from app.db.models import Base, Chunk
 from app.db.session import create_db_engine
 from app.embedding.embedder import QuestionVector
 from app.embedding.models import SPECS, Pooling
-from app.embedding.store import EmbeddingFileStore
+from app.embedding.store import EmbeddingFileStore, text_checksum
 from app.retrieval.search import ChunkHit, NumpyVectorSearcher, SearchError, load_searcher
 
 SPEC = make_spec()  # Vectors of 4 numbers
@@ -30,10 +30,18 @@ def ask(*numbers, spec=SPEC) -> QuestionVector:
 QUESTION = ask(1, 0, 0, 0)
 
 
+def make_searcher(keys, vectors, spec=SPEC) -> NumpyVectorSearcher:
+    return NumpyVectorSearcher(spec, keys, [f"checksum of {key}" for key in keys], vectors)
+
+
+def hit(key: str, score: float) -> ChunkHit:
+    return ChunkHit(key, score, f"checksum of {key}")
+
+
 @pytest.fixture
 def searcher() -> NumpyVectorSearcher:
     vectors = rows([0.6, 0.8, 0, 0], [0.8, 0.6, 0, 0], [0, 1, 0, 0], [-1, 0, 0, 0])
-    return NumpyVectorSearcher(SPEC, ["A", "B", "C", "D"], vectors)
+    return make_searcher(["A", "B", "C", "D"], vectors)
 
 
 # --- Search ---
@@ -41,10 +49,10 @@ def searcher() -> NumpyVectorSearcher:
 
 def test_scores_and_order_match_the_calculation_by_hand(searcher):
     assert searcher.search(QUESTION, 4) == [
-        ChunkHit("B", 0.8),
-        ChunkHit("A", 0.6),
-        ChunkHit("C", 0.0),
-        ChunkHit("D", -1.0),
+        hit("B", 0.8),
+        hit("A", 0.6),
+        hit("C", 0.0),
+        hit("D", -1.0),
     ]
 
 
@@ -69,7 +77,7 @@ def test_scores_equal_cosine_similarity_of_vectors_of_any_length():
         for n, row in enumerate(raw)
     }
     vectors = (raw / np.linalg.norm(raw, axis=1, keepdims=True)).astype(np.float32)
-    searcher = NumpyVectorSearcher(SPEC, list(expected), vectors)
+    searcher = make_searcher(list(expected), vectors)
     hits = searcher.search(ask(*(question / np.linalg.norm(question))), 500)
     assert {hit.chunk_key: hit.score for hit in hits} == pytest.approx(expected, abs=2e-6)
     assert [hit.score for hit in hits] == sorted((hit.score for hit in hits), reverse=True)
@@ -77,19 +85,17 @@ def test_scores_equal_cosine_similarity_of_vectors_of_any_length():
 
 def test_equal_scores_keep_row_order():
     keys = [str(n) for n in range(50)]
-    searcher = NumpyVectorSearcher(SPEC, keys, rows(*[[0.6, 0.8, 0, 0]] * 50))
+    searcher = make_searcher(keys, rows(*[[0.6, 0.8, 0, 0]] * 50))
     assert [hit.chunk_key for hit in searcher.search(QUESTION, 5)] == keys[:5]
 
 
 def test_a_difference_after_the_sixth_decimal_does_not_decide_the_order():
-    searcher = NumpyVectorSearcher(
-        SPEC, ["first", "second"], rows([0.6, 0.8, 0, 0], [0.6000001, 0.8, 0, 0])
-    )
+    searcher = make_searcher(["first", "second"], rows([0.6, 0.8, 0, 0], [0.6000001, 0.8, 0, 0]))
     assert [hit.chunk_key for hit in searcher.search(QUESTION, 2)] == ["first", "second"]
 
 
 def test_an_empty_searcher_finds_nothing_but_still_checks_the_question():
-    searcher = NumpyVectorSearcher(SPEC, [], rows())
+    searcher = make_searcher([], rows())
     assert searcher.search(QUESTION, 5) == []
     with pytest.raises(SearchError):
         searcher.search(ask(1, 0, 0), 5)
@@ -103,10 +109,10 @@ def test_a_question_of_another_model_is_refused(searcher):
 
 def test_minilm_and_bge_refuse_each_others_questions():
     vector = np.eye(1, 384, dtype=np.float32)
-    searchers = [NumpyVectorSearcher(spec, ["A"], vector) for spec in SPECS.values()]
+    searchers = [make_searcher(["A"], vector, spec) for spec in SPECS.values()]
     questions = [QuestionVector(vector[0], spec.fingerprint()) for spec in SPECS.values()]
     for i, searcher in enumerate(searchers):
-        assert searcher.search(questions[i], 1) == [ChunkHit("A", 1.0)]
+        assert searcher.search(questions[i], 1) == [hit("A", 1.0)]
         with pytest.raises(SearchError, match="another model"):
             searcher.search(questions[1 - i], 1)
 
@@ -133,7 +139,12 @@ def test_an_invalid_question_vector_is_refused(searcher, vector):
 )
 def test_keys_and_vectors_must_fit_together(keys, vectors):
     with pytest.raises(SearchError):
-        NumpyVectorSearcher(SPEC, keys, vectors)
+        make_searcher(keys, vectors)
+
+
+def test_every_key_needs_a_checksum():
+    with pytest.raises(SearchError, match="2 chunk keys, but 1 checksums"):
+        NumpyVectorSearcher(SPEC, ["A", "B"], ["a"], rows([1, 0, 0, 0], [0, 1, 0, 0]))
 
 
 # --- Loading ---
@@ -176,12 +187,12 @@ def test_ties_are_ordered_by_cnr_then_position_as_a_number(engine, store):
     assert [hit.chunk_key for hit in searcher.search(QUESTION, 20)] == expected
 
 
-def test_each_key_gets_its_own_vector(engine, store):
+def test_each_key_gets_its_own_vector_and_checksum(engine, store):
     vectors = rows(*[[1, 0, 0, 0]] * 11)
     vectors[6] = [0, 0, 1, 0]
     store.save(cnr(1), range(1, 12), [f"1-{p}" for p in range(1, 12)], vectors)
     best = load_searcher(engine, store).search(ask(0, 0, 1, 0), 1)
-    assert best == [ChunkHit(f"{cnr(1)}:{SET}:7", 1.0)]
+    assert best == [ChunkHit(f"{cnr(1)}:{SET}:7", 1.0, text_checksum("1-7"))]
 
 
 def test_a_missing_file_stops_loading(engine, store):

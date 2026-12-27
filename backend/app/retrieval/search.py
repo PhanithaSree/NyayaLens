@@ -1,6 +1,7 @@
 """Exact search: compares the question with every chunk vector of one model.
 
-A result holds only the chunk's key and score. The text and its source stay in the database.
+A result holds the chunk's key, score and text checksum. The text and its source stay in the
+database; `sources.py` finds them.
 """
 
 from collections.abc import Sequence
@@ -32,17 +33,28 @@ class SearchError(Exception):
 class ChunkHit:
     chunk_key: str
     score: float  # Cosine similarity, from -1 to 1. It measures closeness, not legal support.
+    text_sha256: str  # Of the text that was searched, so that a later change is noticed
 
 
 class NumpyVectorSearcher:
     """Holds all vectors of one model in memory. Use `load_searcher` to create it."""
 
-    def __init__(self, spec: EmbeddingSpec, chunk_keys: Sequence[str], vectors: np.ndarray) -> None:
-        """Row n of `vectors` belongs to chunk key n. With equal scores, the earlier row wins."""
+    def __init__(
+        self,
+        spec: EmbeddingSpec,
+        chunk_keys: Sequence[str],
+        text_sha256: Sequence[str],
+        vectors: np.ndarray,
+    ) -> None:
+        """Row n of `vectors` belongs to key n and checksum n. If scores are equal, the earlier
+        row wins."""
         if vectors.shape != (len(chunk_keys), spec.dimensions):
             raise SearchError(f"{len(chunk_keys)} chunk keys, but vectors of shape {vectors.shape}")
+        if len(text_sha256) != len(chunk_keys):
+            raise SearchError(f"{len(chunk_keys)} chunk keys, but {len(text_sha256)} checksums")
         self.spec = spec
         self._chunk_keys = list(chunk_keys)
+        self._text_sha256 = list(text_sha256)
         self._vectors = vectors
 
     def __len__(self) -> int:
@@ -58,7 +70,10 @@ class NumpyVectorSearcher:
         # argsort puts the smallest first, so the minus sign puts the best score first.
         # "stable" keeps equal scores in row order.
         best_rows = np.argsort(-scores, kind="stable")[:k]
-        return [ChunkHit(self._chunk_keys[row], float(scores[row])) for row in best_rows]
+        return [
+            ChunkHit(self._chunk_keys[row], float(scores[row]), self._text_sha256[row])
+            for row in best_rows
+        ]
 
     def _check(self, question: QuestionVector) -> None:
         # First, because vectors of another model can have the right shape
@@ -82,6 +97,7 @@ def load_searcher(engine: Engine, store: EmbeddingFileStore) -> NumpyVectorSearc
     """
     chunk_set = store.spec.chunk_set
     chunk_keys: list[str] = []
+    text_sha256: list[str] = []
     # The empty first part lets a database without chunks give an empty searcher
     parts = [np.empty((0, store.spec.dimensions), dtype=np.float32)]
     problems: list[str] = []
@@ -98,10 +114,11 @@ def load_searcher(engine: Engine, store: EmbeddingFileStore) -> NumpyVectorSearc
             problems.append(f"{judgment.cnr}: the vectors are outdated")
             continue
         chunk_keys += [chunk_key(judgment.cnr, chunk_set, p) for p in judgment.positions]
+        text_sha256 += checksums
         parts.append(stored.vectors)
     if problems:
         raise SearchError(
             f"{len(problems)} judgments have no usable vectors for {chunk_set}. "
             f"First: {problems[0]}. See: python -m app.embedding {chunk_set} --check"
         )
-    return NumpyVectorSearcher(store.spec, chunk_keys, np.concatenate(parts))
+    return NumpyVectorSearcher(store.spec, chunk_keys, text_sha256, np.concatenate(parts))
