@@ -1,0 +1,88 @@
+.logo {
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--brass);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logo__bowl {
+  fill: var(--brass);
+  stroke: none;
+}
+
+/* --way is 1 for the beam and -1 for the pans: they turn back by the same angle and stay upright */
+.logo__beam,
+.logo__pan {
+  --way: 1;
+  transform-box: view-box;
+  transform-origin: 21px 15px;
+  animation: logo-load var(--logo-time) ease-in-out;
+}
+
+.logo__pan {
+  --way: -1;
+}
+
+.logo__pan--left {
+  transform-origin: 11px 15px;
+}
+
+.logo__pan--right {
+  transform-origin: 31px 15px;
+}
+
+/* The first animation stays in the list. Without it, it would play again when the mouse leaves. */
+a:hover > .logo :is(.logo__beam, .logo__pan),
+a:focus-visible > .logo :is(.logo__beam, .logo__pan) {
+  animation:
+    logo-load var(--logo-time) ease-in-out,
+    logo-again var(--logo-time) ease-in-out;
+}
+
+/* Two equal animations: a browser starts one again only under another name */
+@keyframes logo-load {
+  20% {
+    transform: rotate(calc(-14deg * var(--way)));
+  }
+
+  45% {
+    transform: rotate(calc(10deg * var(--way)));
+  }
+
+  65% {
+    transform: rotate(calc(-5deg * var(--way)));
+  }
+
+  85% {
+    transform: rotate(calc(2deg * var(--way)));
+  }
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes logo-again {
+  20% {
+    transform: rotate(calc(-14deg * var(--way)));
+  }
+
+  45% {
+    transform: rotate(calc(10deg * var(--way)));
+  }
+
+  65% {
+    transform: rotate(calc(-5deg * var(--way)));
+  }
+
+  85% {
+    transform: rotate(calc(2deg * var(--way)));
+  }
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+}

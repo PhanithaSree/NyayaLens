@@ -1,17 +1,19 @@
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { askQuestion, testVerifier } from "./api";
+// Only the network is replaced, so the shape check of the API client runs too
+const { post } = vi.hoisted(() => ({ post: vi.fn() }));
+vi.mock("axios", () => ({ default: { create: () => ({ post }) } }));
+
 import App from "./App";
-import { EXAMPLES } from "./components/QuestionForm";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { EXAMPLES } from "./features/ask/questions";
+import { useAskQuestion } from "./features/ask/useAskQuestion";
 
-vi.mock("./api", async (original) => ({
-  ...(await original()),
-  askQuestion: vi.fn(),
-  testVerifier: vi.fn(),
-}));
-
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  post.mockReset();
+  Element.prototype.scrollIntoView = vi.fn(); // jsdom does not have it
+});
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -20,149 +22,233 @@ afterEach(() => {
 const QUOTE = {
   evidence_id: "E1",
   quote: "The tenant is bound to pay the rent.",
-  speaker: "court",
   speaker_note: "The judges' own reasoning (identified by AI, not verified)",
   opinion_label: null,
   cnr: "TEST000000000001",
   position: 7,
-  judgment_title: "RAM versus SHYAM",
+  judgment_title: "RAM & ORS. versus STATE OF KERALA",
   citation: "2023INSC1",
   source_url: "https://example.org/a.pdf",
   place: "PDF page 4, paragraph number not verified",
   support: "full",
   support_reason: "It says so.",
 };
+const NOTE = {
+  judgment_title: "A versus B",
+  citation: "2022INSC2",
+  source_url: "https://example.org/b.pdf",
+  summary: "There is no majority on this point.",
+  views: [
+    { heading: "Both judges accepted X", quotes: [{ quote: "We agree.", place: "PDF page 1" }] },
+    { heading: "Justice P: guilty", quotes: [{ quote: "She did.", place: "PDF page 2" }] },
+    { heading: "Justice Q: not guilty", quotes: [{ quote: "She did not.", place: "PDF page 3" }] },
+  ],
+};
+const CANDIDATE = {
+  judgment_title: "RAM & ORS. versus STATE OF KERALA",
+  place: "PDF page 4",
+  more_paragraphs: 0,
+  beginning: "The tenant",
+  semantic_rank: 1,
+  bm25_rank: null,
+  final_rank: 1,
+  evidence_id: "E1",
+};
 const ANSWER = {
   status: "answered",
   message: "Checked claims: 1.",
-  claims: [{ claim: "A tenant must pay.", support: "full", quotes: [QUOTE] }],
+  claims: [{ claim: "A tenant must pay.", quotes: [QUOTE] }],
   notes: [],
   removed: [],
-  notices: ["Not legal advice.", "We checked that each quote is really in the judgment."],
   warnings: [],
-  candidates: [],
-  seconds: { route: 0, retrieve: 0.05, answer: 1.2, verify: 0.01 },
-  usage: { prompt_tokens: 100, completion_tokens: 20, reasoning_tokens: 0 },
-  llm_calls: 1,
+  candidates: [CANDIDATE],
+  seconds: { route: 0, retrieve: 0.05, answer: 1.2, verify: 0.01, support: 0.5 },
+  usage: { prompt_tokens: 100, completion_tokens: 20 },
+  llm_calls: 2,
   from_cache: false,
 };
+const NOTHING = { status: "not_enough_evidence", claims: [] };
 
-const ask = (answer) => {
-  askQuestion.mockResolvedValue({ ...ANSWER, ...answer });
+const askExample = () => {
   render(<App />);
   fireEvent.click(screen.getByText(EXAMPLES[0]));
 };
-const failWith = (error) => {
-  askQuestion.mockRejectedValue(error);
-  render(<App />);
-  fireEvent.click(screen.getByText(EXAMPLES[0]));
+const ask = (changes = {}) => {
+  post.mockResolvedValueOnce({ data: { ...ANSWER, ...changes } });
+  askExample();
 };
+const failWith = (response) => {
+  post.mockRejectedValue({ response });
+  askExample();
+};
+const title = (name) => screen.findByRole("heading", { level: 2, name });
 
-test("shows the notice at once, and four examples", () => {
+test("idle: shows the notices and four examples", () => {
   render(<App />);
-  expect(screen.getByText(/not legal advice/)).toBeTruthy();
+  expect(screen.getByText("Research assistant, not legal advice")).toBeTruthy();
+  const home = screen.getByRole("link", { name: "NyayaLens" });
+  expect(home.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
+  expect(screen.getByText("50 sample judgments only")).toBeTruthy();
+  expect(screen.getByText(/goes to Groq/)).toBeTruthy();
   expect(EXAMPLES).toHaveLength(4);
   expect(screen.getByRole("button", { name: "Ask" }).disabled).toBe(true);
 });
 
-test("asks the typed question, and stops a question that is too long", () => {
-  askQuestion.mockReturnValue(new Promise(() => {}));
-  render(<App />);
+test("loading: sends the typed question and lights no step", () => {
+  post.mockReturnValue(new Promise(() => {}));
+  const { container } = render(<App />);
   const box = screen.getByLabelText("Your legal question");
   fireEvent.change(box, { target: { value: "x".repeat(1001) } });
   expect(screen.getByRole("button", { name: "Ask" }).disabled).toBe(true);
   fireEvent.change(box, { target: { value: "  Must I pay?  " } });
   fireEvent.click(screen.getByRole("button", { name: "Ask" }));
-  expect(askQuestion.mock.calls[0][0]).toBe("Must I pay?");
+  expect(post.mock.calls[0].slice(0, 2)).toEqual(["/answers", { question: "Must I pay?" }]);
   expect(screen.getByText(/Searching the judgments/)).toBeTruthy();
+  expect(container.querySelector(".scales--moving")).toBeTruthy();
+  expect(container.querySelectorAll(".step--done")).toHaveLength(0);
 });
 
-test("shows the quote before the AI summary, with separate badges", async () => {
-  ask({});
-  const card = await screen.findByRole("article", { name: "Result 1" });
-  const text = card.textContent;
-  expect(text.indexOf(QUOTE.quote)).toBeLessThan(text.indexOf("AI summary"));
-  expect(text.indexOf("AI summary")).toBeLessThan(text.indexOf("A tenant must pay."));
-  expect(text).toContain("RAM versus SHYAM");
-  expect(text).toContain("PDF page 4, paragraph number not verified");
+test("answered: the quote comes first, then the checks and the AI summary", async () => {
+  ask();
+  const text = (await screen.findByRole("article", { name: "Result 1" })).textContent;
+  const order = [QUOTE.quote, "Ram v. State of Kerala", "Quote found in judgment", "AI summary"];
+  const places = order.map((part) => text.indexOf(part));
+  expect(places).not.toContain(-1);
+  expect(places).toEqual([...places].sort((a, b) => a - b));
+  expect(text).toContain("RAM & ORS. versus STATE OF KERALA");
+  expect(text).toContain(QUOTE.place);
   expect(text).toContain("identified by AI, not verified");
-  expect(within(card).getByText(/Quote found in judgment/)).toBeTruthy();
-  expect(screen.getByText(/not legal advice/)).toBeTruthy();
+  expect(text).toContain("can be wrong");
+  expect(screen.getByText("1 quote shown, no claims removed.")).toBeTruthy();
+  expect(document.activeElement).toBe(await title("What the judgments say"));
+  expect(screen.getByText("Try another example")).toBeTruthy();
+  expect(document.querySelectorAll(".step--done")).toHaveLength(4);
 });
 
-test.each([
-  ["full", "AI thinks this supports the summary"],
-  ["partly", "AI thinks this only partly supports the summary"],
-  [null, "Support not checked"],
-])("never shows the AI check (%s) in green or as verified", async (support, label) => {
-  ask({ claims: [{ claim: "A.", support, quotes: [{ ...QUOTE, support }] }] });
-  const badge = (await screen.findByText(label)).closest(".MuiChip-root");
-  expect(badge.className).not.toMatch(/success/i);
-  expect(badge.textContent).not.toMatch(/verified/i);
+test("the AI check is lit only if it gave a result, and is never green", async () => {
+  ask({ claims: [{ claim: "A.", quotes: [{ ...QUOTE, support: null, support_reason: "" }] }] });
+  expect(await screen.findByText(/did not check if this quote supports/)).toBeTruthy();
+  expect(document.querySelectorAll(".step--done")).toHaveLength(3);
+  expect(document.querySelectorAll(".stamp--found")).toHaveLength(1);
 });
 
-test("labels a separate opinion and shows the fixed note", async () => {
+test("answered: marks a doubt and gives grouped reasons for removed claims", async () => {
+  const reasons = ["The AI changed or shortened the quote, so it does not match."];
   ask({
-    claims: [{ claim: "A.", support: null, quotes: [{ ...QUOTE, opinion_label: "One judge" }] }],
-    notes: [{ judgment_title: "A", citation: "B", source_url: "C", summary: "No majority", views: [] }],
+    claims: [{ claim: "A.", quotes: [{ ...QUOTE, opinion_label: "One judge" }] }],
+    removed: [{ reasons }, { reasons }],
   });
-  expect(await screen.findByText("One judge")).toBeTruthy();
-  expect(screen.getByText("No majority")).toBeTruthy();
+  expect((await screen.findByText("One judge")).className).toBe("doubt");
+  expect(screen.getByText(/1 quote shown, 2 claims removed/)).toBeTruthy();
+  expect(screen.getByText(/^2 claims: the AI changed/)).toBeTruthy();
 });
 
-test("shows how many claims were removed, and why", async () => {
-  ask({ removed: [{ claim: "", reasons: ["The AI changed or shortened the quote."] }] });
-  expect(await screen.findByText(/1 claim was removed/)).toBeTruthy();
-  expect(screen.getByText("The AI changed or shortened the quote.")).toBeTruthy();
+test("divided: one card for each judge, the rest below", async () => {
+  ask({ ...NOTHING, notes: [NOTE] });
+  await title("The judges did not agree");
+  const note = screen.getByRole("complementary");
+  const cards = note.querySelectorAll(".note__judges .view");
+  expect([...cards].map((card) => card.querySelector("h3").textContent)).toEqual([
+    "Justice P",
+    "Justice Q",
+  ]);
+  expect(within(note).getByText("Both judges accepted X").closest("details")).toBeTruthy();
 });
 
-test("says clearly when there is no answer", async () => {
-  ask({ status: "not_enough_evidence", message: "Not enough evidence.", claims: [] });
-  expect(await screen.findByText("No answer found")).toBeTruthy();
-  expect(screen.getByText("Not enough evidence.")).toBeTruthy();
+test("noAnswer: does not guess", async () => {
+  ask(NOTHING);
+  await title("We found no answer to this in our 50 judgments. So we will not guess.");
+  expect(screen.queryByRole("article")).toBeNull();
 });
 
-test("the panel is closed at first and shows the real steps", async () => {
-  ask({});
-  const button = await screen.findByRole("button", { name: /How this answer was found/ });
-  expect(button.getAttribute("aria-expanded")).toBe("false");
-  expect(screen.queryByText("Search the judgments")).toBeNull();
-  fireEvent.click(button);
-  expect(screen.getByText("Search the judgments")).toBeTruthy();
-  expect(screen.queryByText(/correct failed claims/)).toBeNull(); // This step did not run
+test("noAnswer: gives the reason of the backend for other input", async () => {
+  ask({ status: "not_a_question_for_us", claims: [], message: "Please ask a legal question." });
+  expect(await screen.findByText("Please ask a legal question.")).toBeTruthy();
 });
 
-test("counts down the rate limit and never asks again by itself", async () => {
+test("claimsFailed: says that no claim passed", async () => {
+  ask({ ...NOTHING, removed: [{ reasons: ["It does not match."] }] });
+  await title(/No claim passed our checks/);
+});
+
+test("rateLimited: counts down and never asks again by itself", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
-  failWith({ response: { status: 429, headers: { "retry-after": "2" }, data: { detail: "x" } } });
+  failWith({ status: 429, headers: { "retry-after": "2" }, data: { detail: "x" } });
   expect(await screen.findByText(/try again in 2 s/)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Try again" }).disabled).toBe(true);
   await act(() => vi.advanceTimersByTimeAsync(2600));
   expect(screen.getByText(/try again now/)).toBeTruthy();
-  expect(askQuestion).toHaveBeenCalledTimes(1);
+  expect(post).toHaveBeenCalledTimes(1);
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-  expect(askQuestion).toHaveBeenCalledTimes(2);
+  expect(post).toHaveBeenCalledTimes(2);
 });
 
-test("explains other errors", async () => {
-  failWith({ response: { status: 500, data: "" } });
+test("error: explains it", async () => {
+  failWith({ status: 500, data: "" });
   expect(await screen.findByText(/backend does not answer/)).toBeTruthy();
   cleanup();
-  failWith({ response: { status: 503, data: { detail: "Groq is busy." } } });
+  failWith({ status: 503, data: { detail: "Groq is busy." } });
   expect(await screen.findByText("Groq is busy.")).toBeTruthy();
 });
 
-test("the verifier demo is marked as a demo and asks no question", async () => {
-  testVerifier.mockResolvedValue({
-    cases: [
-      { title: "Real", accepted: true, reasons: [] },
-      { title: "Changed", accepted: false, reasons: ["It does not match."] },
-    ],
-  });
-  ask({});
+const { place, ...QUOTE_WITHOUT_PLACE } = QUOTE;
+test.each([
+  ["no claims", { claims: undefined }],
+  ["a quote without a place", { claims: [{ claim: "A.", quotes: [QUOTE_WITHOUT_PLACE] }] }],
+  ["an unknown status", { status: "new" }],
+])("error: a broken response with %s is not shown", async (_, changes) => {
+  ask(changes);
+  await title("That did not work");
+  expect(screen.getByText(/cannot read/)).toBeTruthy();
+  expect(screen.queryByRole("article")).toBeNull();
+});
+
+test("a late reply to an old question is ignored", async () => {
+  let answerOld;
+  post.mockReturnValueOnce(new Promise((resolve) => (answerOld = resolve)));
+  post.mockResolvedValueOnce({ data: { ...ANSWER, claims: [{ claim: "New.", quotes: [QUOTE] }] } });
+  const { result } = renderHook(() => useAskQuestion());
+  act(() => void result.current.ask("old"));
+  await act(() => result.current.ask("new"));
+  await act(async () => answerOld({ data: { ...ANSWER, claims: [] } }));
+  expect(result.current.state.question).toBe("new");
+  expect(result.current.state.answer.claims[0].claim).toBe("New.");
+  expect(post.mock.calls[0][2].signal.aborted).toBe(true);
+});
+
+test("the panel is closed at first and shows only the steps that ran", async () => {
+  ask();
+  const panel = (await screen.findByText("How this answer was found")).closest("details");
+  expect(panel.open).toBe(false);
+  expect(within(panel).getByText("Search the judgments")).toBeTruthy();
+  expect(within(panel).queryByText(/correct failed claims/)).toBeNull();
+  expect(within(panel).getByText("not in top 50")).toBeTruthy();
+});
+
+test("the verifier demo stamps what it caught and asks no question", async () => {
+  ask();
+  const changed = "The AI changed or shortened the quote, so it does not match.";
+  const caught = (title) => ({ title, quote: "Q", accepted: false, reasons: [changed] });
+  const real = { title: "Real", quote: "Q", accepted: true, reasons: [] };
+  const cases = [real, caught("Changed"), caught("No paragraph"), caught("No source")];
+  post.mockResolvedValueOnce({ data: { cases } });
   fireEvent.click(await screen.findByRole("button", { name: /demo/i }));
-  expect(await screen.findByText("Real: accepted")).toBeTruthy();
-  expect(screen.getByText("Changed: caught and removed")).toBeTruthy();
+  await waitFor(() => expect(screen.getAllByText("Caught")).toHaveLength(3));
+  expect(screen.getAllByText(/^We changed the quote/)).toHaveLength(3);
+  expect(screen.queryByText(/^The AI changed/)).toBeNull();
   expect(screen.getByText(/does not use the AI service/)).toBeTruthy();
-  expect(askQuestion).toHaveBeenCalledTimes(1);
+  expect(post.mock.calls.map(([url]) => url)).toEqual(["/answers", "/verifier-demo"]);
+});
+
+test("the error boundary shows a message instead of an empty page", () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const Broken = () => {
+    throw new Error("x");
+  };
+  render(
+    <ErrorBoundary message="Could not be shown.">
+      <Broken />
+    </ErrorBoundary>,
+  );
+  expect(screen.getByRole("alert").textContent).toBe("Could not be shown.");
 });

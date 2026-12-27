@@ -1,0 +1,58 @@
+.demo {
+  grid-column: 1 / -1;
+}
+
+.demo__box {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border: 1px dashed var(--ink-soft);
+  border-radius: var(--radius);
+}
+
+.demo__cases {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.demo__case {
+  /* The stamps of the demo start at once: there is no highlighter before them */
+  --stamp-delay: var(--demo-stamp-delay);
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.demo__case h4 {
+  margin: 0;
+}
+
+.demo__case .stamp {
+  flex-shrink: 0;
+}
+
+.demo__case--caught {
+  animation: shake var(--shake-time) ease-in-out backwards;
+  animation-delay: calc(var(--i) * var(--card-step));
+}
+
+.demo__quote {
+  font-family: var(--font-quote);
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}

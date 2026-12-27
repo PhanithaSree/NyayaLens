@@ -1,0 +1,77 @@
+.trace__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.trace h3 {
+  margin-block: var(--space-4) var(--space-2);
+}
+
+.trace ul {
+  padding-left: 1.4rem;
+}
+
+.trace__steps {
+  max-width: 30rem;
+}
+
+.trace__steps > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.trace__steps dd {
+  flex-shrink: 0;
+}
+
+.ranks {
+  width: 100%;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+}
+
+.ranks th,
+.ranks td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ranks th {
+  white-space: nowrap;
+}
+
+/* Each row becomes a card, with the column name in front of the value */
+@media (max-width: 48rem) {
+  .ranks,
+  .ranks tbody,
+  .ranks tr {
+    display: block;
+  }
+
+  .ranks thead {
+    display: none;
+  }
+
+  .ranks tr {
+    margin-bottom: var(--space-3);
+    padding: var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .ranks td {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-1);
+    border: 0;
+  }
+
+  .ranks td::before {
+    content: attr(data-label);
+    color: var(--ink-soft);
+  }
+}

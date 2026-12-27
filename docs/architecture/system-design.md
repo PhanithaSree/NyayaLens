@@ -130,6 +130,11 @@ backend/migrations/   Alembic database migrations
 backend/evaluation/   search time and memory; later: questions, metrics, runner
 backend/tests/
 frontend/src/
+  api/         the only place that calls the backend; checks the response
+  features/    ask (question, waiting) and answer (cards, notes, demo, panel)
+  components/  shared parts
+  utils/       pure functions, such as short case names
+  styles/      tokens.css (all colours and timings) and global rules
 ```
 
 This is simpler than the structure in the master prompt. `agents/`, `mcp/` and `integrations/` are added when they have contents.

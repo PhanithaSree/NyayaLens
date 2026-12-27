@@ -350,6 +350,7 @@ Unchanged: `validated` is not a human check, and says nothing about claim suppor
 | W18 | Code shows "may come from an earlier decision" when a quote is inside quotation marks or follows words such as "this Court observed", whatever the model says (user, 2026-12-27) |
 | W19 | When the model uses P. Nallammal, also in removed claims, a fixed note shows both views, "no majority on this point" and the joint order. Text in `app/answer/opinions.json`, drafted by Claude. **The user accepted it as correct; a second AI assistant compared it with the judgment on the Supreme Court website; no human has checked it yet** (user, 2026-12-27) |
 | W20 | For Manoharan, Rajendra N. Shah and ONGC v. Afcons, one fixed line names the judge who dissented and on what. The AI support check is never shown as "verified" or in green (user, 2026-12-27) |
+| W21 | The frontend stays JavaScript (follows A14), organised by feature. The response is described with JSDoc and its shape is checked in `src/api/`. Trade-off: a mismatch with the backend is found when the page runs, not before; then the page shows an error and no answer. Our own CSS does the styling; Material UI is kept for the button and the text box only (user, 2026-12-27) |
 
 **W8, how a separate opinion is found.** A line with only a judge's name starts an opinion. Lines such as "Per X, J." belong to the summary before the judgment and must be left out. This finds 6 of the 50 judgments, and a separate search for words such as "my learned brother" finds the same 6. Positions are counted in the database:
 

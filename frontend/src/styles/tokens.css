@@ -1,0 +1,53 @@
+/* The only place for colours, fonts, spacing and timings. */
+:root {
+  /* Top section */
+  --navy: #101b30;
+  --navy-raised: #1b2944;
+  --navy-line: #4d5d7d;
+  --brass: #d3ad5b;
+  --cream: #f1ebdd;
+  --cream-soft: #c4c7cf;
+
+  /* Results */
+  --page: #e9edf3;
+  --card: #ffffff;
+  --ink: #17213a;
+  --ink-soft: #4c5670;
+  --line: #ccd3df;
+  --link: #1d4379;
+  --highlight: #ffe9a8;
+  --found: #1e6b45; /* Only for the quote check in code */
+  --doubt: #6b4a00;
+  --caught: #a32d2d;
+
+  --font-text: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-quote: Georgia, "Times New Roman", serif;
+  --size-small: 0.875rem;
+  --size-text: 1rem;
+  --size-title: clamp(1.6rem, 4vw, 2.25rem);
+  --size-quote: clamp(1.2rem, 2.4vw, 1.45rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --radius: 6px;
+  --width: 64rem;
+
+  /* The fourth card starts after 180 ms, is fully visible at 480 ms and ends at 1.83 s */
+  --card-step: 60ms;
+  --rise-time: 300ms;
+  --sweep-delay: 350ms;
+  --sweep-time: 900ms;
+  --stamp-delay: 1300ms;
+  --stamp-time: 350ms;
+  --shake-time: 400ms;
+  --demo-stamp-delay: 200ms;
+  --sway-time: 3.2s;
+  --sway-angle: 7deg;
+  --level-time: 700ms;
+  --paper-time: 1.6s;
+  --logo-time: 1.6s;
+}

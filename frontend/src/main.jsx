@@ -1,16 +1,18 @@
-import CssBaseline from "@mui/material/CssBaseline";
-import { ThemeProvider } from "@mui/material/styles";
+import { StyledEngineProvider } from "@mui/material/styles";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import App from "./App";
-import { theme } from "./theme";
+// Before App: the CSS of a feature must come after the global CSS
+import "./styles/tokens.css";
+import "./styles/global.css";
 
+import App from "./App";
+
+// injectFirst: our CSS comes after the CSS of Material UI, so ours wins
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
+    <StyledEngineProvider injectFirst>
       <App />
-    </ThemeProvider>
+    </StyledEngineProvider>
   </StrictMode>,
 );
