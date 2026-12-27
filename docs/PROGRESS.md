@@ -5,10 +5,12 @@
 - **Last finished:** Task 1.5b: exact search and source tracing work for both models as internal backend code, not connected to the API (`DECISIONS.md`, R1–R7, N1–N7 and T1–T6)
 - **Answer evaluation (step D, 2026-12-27), run once, not an accuracy score:** 15 of 16 answerable questions got an answer, 26 of 43 shown quotes came from an expected paragraph (11 questions), 4 of 4 unanswerable ones were refused. 66 claims written, 24 removed by code, 2 by the AI check. Raw results: `data/reports/answer-evaluation-*.json` (not in Git)
 - **Page with one answer and numbered sources (`DECISIONS.md`, W22):** built and approved by the user (2026-12-27). **The UI is closed**
-- **Next step:** the user fills in `docs/answer-review-sheet.md`. The README has not been started
+- **Answer fixes (`DECISIONS.md`, W23–W31), built on 2026-12-27, tested with made-up AI replies only:** named cases, sentence IDs, "opposite" check, no party arguments, "one judge", direct answer first, no repair call, removed points only in the panel. **Not yet tried with the real model**
+- **Next step:** after 9 pm on 2026-12-28, and only when the user says so: check the Groq limit, then run `python -m evaluation.evaluate_answers` once (10 new and 5 problem questions). Nothing is changed during or after the run to improve the results
+- **Also open:** the user fills in `docs/answer-review-sheet.md`. The README has not been started
 - **Known limitations of step B** (no more fixes planned):
   - The AI support check is too lenient. In Claude's opinion (not verified) it called 3 of 8 claims fully supported that were only partly supported
-  - The model often alters or shortens quotes, so good claims are lost. One altered quote removes the whole claim
+  - The model altered or shortened many quotes, so good claims were lost. Fixed by W25, not yet measured
   - Signs of an earlier decision are incomplete and sometimes wrong: indented quotations have no quotation marks in the stored text
   - The note on P. Nallammal was compared with the judgment by a second AI assistant only; no human has checked it. What happened after May 2025 was not checked
   - The model's speaker, and a claim's meaning, cannot be verified by code. An instruction hidden in a judgment could still influence a claim that has a real quote
@@ -17,7 +19,7 @@
 - **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`. Step B added `langgraph`, `httpx` and 23 dependencies: now 69 packages, still no known vulnerabilities
 - **Blockers:** Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
 - **Search limitations:** a high score does not prove relevance or legal support, and search returns something even when no judgment has the answer. Tracing shows where a text comes from, not that it supports a statement. Whether the results are relevant has not been measured (Tasks 1.6 and 1.7). No metadata filters or citation verification yet, and no citation may be shown to users
-- **Test status:** backend 767 of 767 and frontend 33 of 33 pass, lint finds nothing (2026-12-27)
+- **Test status:** backend 815 of 815 and frontend 36 of 36 pass, lint finds nothing (2026-12-27)
 
 ## Completed
 
