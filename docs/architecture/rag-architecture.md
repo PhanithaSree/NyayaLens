@@ -125,7 +125,7 @@ Passing one level says nothing about the next one. **Source traceability does no
 | Internal paragraph position | Yes, unique within a judgment. With the CNR, it names a paragraph without database row numbers |
 | Exact source text | Yes, as stored, with the character range each chunk covers. It can differ slightly from the PDF: "cut off has" became "cut offhas" (`../DECISIONS.md`, T1–T6) |
 | Provenance | Yes: source link, license, PDF checksum |
-| **Whether the number is reliable** | **No.** It will be kept in a reviewed list in Git (CS1; not built yet) |
+| **Whether the number is reliable** | **No.** It is kept in a reviewed list in Git (CS1, built). Nothing is confirmed by a human yet, so no number can be shown |
 
 ### Known unreliable numbers
 
@@ -141,11 +141,11 @@ Passing one level says nothing about the next one. **Source traceability does no
 - **None is confirmed by a human yet,** so the five affected paragraphs count as `flagged`. The exact list is in `data-ingestion.md`, section 8.
 - These are the *known* cases, not proof that the other 46 have none.
 
-### The approved design (CS1–CS18; not built yet)
+### The approved design (CS1–CS24; only the review list is built)
 
 **Main rule:** the LLM never supplies citation details. It returns statements with evidence labels, and code builds each citation from our own data. Anything unknown or uncertain is treated as not reliable.
 
-Planned package: `app/citation/`, with the review list, opinion parts, screening and citation builder. The order of work is in `../ROADMAP.md`.
+Package: `app/citation/`. **Built (step 2):** the review list, its statuses, the invalidation log and the decision whether a number may be shown (`ReviewedNumbers.decide`). **Planned:** opinion parts, screening, the page finder and the citation builder. The order of work is in `../ROADMAP.md`.
 
 #### Status of a paragraph number
 
@@ -163,18 +163,20 @@ Planned package: `app/citation/`, with the review list, opinion parts, screening
 | `not_checked` | `flagged` | Screening, Claude or a human has a doubt |
 | `not_checked` or `flagged` | `checked`, `less_precise` or `wrong` | A human compared it with the PDF |
 | `flagged` | `flagged`, with a note | A human looked and is still unsure |
-| A human result | Another human result | A human corrects it; the earlier review is kept |
-| Any stored status | `not_checked`, and reported | The text or PDF checksum no longer matches |
+| A human result | Another human result, or `flagged` | The project owner corrects it or has a new doubt; the earlier review is kept |
+| Any stored status | `not_checked`, logged and reported | The text, PDF, detected number or opening words no longer match (CS19) |
 
-- **Screening never overwrites a human result.** If they disagree, it reports the conflict.
-- **A judgment has its own review status,** worked out by code: whether it was screened, and whether none, some or all of its paragraphs were checked by a human. No flag does not mean verified.
+- **Screening and Claude never replace a valid human result.** The loader refuses such a file. If screening disagrees, it reports the conflict (step 3).
+- **A judgment has its own review status,** worked out by code (step 3, not built): whether it was screened, and whether none, some or all of its paragraphs were checked by a human. No flag does not mean verified.
 
-#### When a checksum no longer matches (CS10)
+#### When the source no longer matches (CS10, CS19–CS22; built)
 
 1. The review stops being valid at once, and the number is hidden. The citation gives the PDF page only.
-2. The earlier review stays in the list: its status, reason, reviewer role, date and old checksums. It is marked as no longer valid and is never silently erased.
+2. A line is added to `invalidations.jsonl` and saved to disk **before** any decision is returned. The review file itself is not changed, so the earlier review keeps its status, reason, reviewer role, date and checksums.
 3. A report names the paragraph and its **earlier** status, so a former `wrong` or `flagged` is not forgotten.
-4. A fresh human review is added as a **new** record. Only that can bring the number back. An invalidated review never becomes valid again by itself.
+4. A fresh human review is added as a **new** record. Only that can bring the number back. An invalidated review never becomes valid again, even if the old text returns.
+
+A missing or unreadable PDF is different: the number is hidden, but nothing is logged, and it returns with the same file.
 
 The same applies to the review of an opinion part.
 

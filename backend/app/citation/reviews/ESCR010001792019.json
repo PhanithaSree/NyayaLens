@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "cnr": "ESCR010001792019",
+  "paragraphs": [
+    {
+      "position": 40,
+      "reviews": [
+        {
+          "review": 1,
+          "status": "flagged",
+          "detected_number": "3.5.2",
+          "text_sha256": "2e8732c13d64b8c2e5f8a52aa7002dfbfa327c0d36005a4381ec2b80fc8cf265",
+          "pdf_sha256": "c597050a7b5ea514a4eaf531df4aba87b8fad5d2256f71e992d48800322006dd",
+          "opening": "3.5.2. Assailing the decree aforesaid, appeals were preferre",
+          "reason": "Stored text also contains 3.5.3, 3.5.4 and 3.5.5. Not confirmed by a person",
+          "set_by": "claude",
+          "set_on": "2026-12-27"
+        }
+      ]
+    }
+  ],
+  "parts": []
+}

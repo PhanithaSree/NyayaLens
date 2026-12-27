@@ -2,7 +2,7 @@
 
 Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4).
 
-> **Updated on 2026-12-27 (`../DECISIONS.md`, CS1–CS18):** M3 checks that a paragraph exists. That does not prove that its number is right, or that it supports the statement. The citation-safety design for M2, M3, M4 and M7 is approved but **not built**; no answer shows a citation before it is built and tested.
+> **Updated on 2026-12-27 (`../DECISIONS.md`, CS1–CS18):** M3 checks that a paragraph exists. That does not prove that its number is right, or that it supports the statement. The citation-safety design for M2, M3, M4 and M7 is approved. Only its review list is built; no answer shows a citation before all of it is built and tested.
 
 **Labels used in all architecture documents**
 

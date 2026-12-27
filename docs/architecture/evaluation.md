@@ -2,7 +2,7 @@
 
 Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`.
 
-> **Updated on 2026-12-27 (`../DECISIONS.md`, CS1–CS18):** the citation-safety design is approved but not built. Its steps 1–4 (`../ROADMAP.md`) come before the question set (Task 1.6), because labels point to paragraphs and some paragraph numbers are unreliable. "Citation located" means only that the source exists.
+> **Updated on 2026-12-27 (`../DECISIONS.md`, CS1–CS18):** the citation-safety design is approved and its review list is built. Its steps 3 and 4 (`../ROADMAP.md`) also come before the question set (Task 1.6), because labels point to paragraphs and some paragraph numbers are unreliable. "Citation located" means only that the source exists.
 
 ## 1. Question set (Task 1.6)
 
@@ -24,7 +24,10 @@ Each record has the question, type, expected judgment CNRs and **paragraphs**, a
 
 - Questions cover several of the legal domains found in the 50-judgment MVP corpus. That corpus was chosen to cover different PDF layouts (`../task-1.3-plan.md`), not by stratified sampling, and does not represent Indian case law as a whole. Results by domain are shown as counts only, because each group is small.
 - Labels point to paragraphs, not chunks, so different chunkers can be compared fairly.
-- I may draft questions. **You compare every expected paragraph with its PDF** (CS5), and the result goes into the review list. Paragraphs nobody reviewed stay "not checked".
+- I may draft questions. **You compare every expected paragraph with its PDF** (CS5). Two separate questions, two separate records (CS23):
+  - *Is the paragraph relevant, and is its text on that PDF page?* This goes into the **label**, with your role and the date. It works for paragraphs without a number too.
+  - *Is its number right?* This goes into the **review list**, only when a number was detected. Paragraphs nobody reviewed stay "not checked".
+  - Neither says anything about the other: a relevant paragraph can have a wrong number.
 - If a paragraph's text or PDF checksum changes, its label is no longer valid and needs a fresh review. The earlier review is kept (CS10).
 - Drafts are written without copying the paragraph's wording.
 - 25 questions are for development and 15 are held back. The held-back set is used only for final comparisons.

@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "cnr": "ESCR010007912023",
+  "paragraphs": [
+    {
+      "position": 86,
+      "reviews": [
+        {
+          "review": 1,
+          "status": "flagged",
+          "detected_number": "23",
+          "text_sha256": "2251478911913e62707654c54483e995f6710b12c5d5c8cadd1851e7a71b7134",
+          "pdf_sha256": "d2b226fdfa333257929be131f999838862a87c297614d0157dbed092d1b35443",
+          "opening": "23. This dispute concerns the exercise of a statutory right.",
+          "reason": "Stored text also contains 23.1 to 23.3. Not confirmed by a person",
+          "set_by": "claude",
+          "set_on": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "position": 94,
+      "reviews": [
+        {
+          "review": 1,
+          "status": "flagged",
+          "detected_number": "30",
+          "text_sha256": "f23581b4a3a40c18014f605ef6290233c4da703a0309c1de7bfd379f31b2dae4",
+          "pdf_sha256": "d2b226fdfa333257929be131f999838862a87c297614d0157dbed092d1b35443",
+          "opening": "30. The questions raised in this appeal are answered as unde",
+          "reason": "Stored text also contains 30.1 and 30.2. Not confirmed by a person",
+          "set_by": "claude",
+          "set_on": "2026-12-27"
+        }
+      ]
+    }
+  ],
+  "parts": []
+}

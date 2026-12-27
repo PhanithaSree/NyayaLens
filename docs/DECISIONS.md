@@ -121,7 +121,7 @@ The candidates on Acts, LLM, database and Python are covered by A3, A8, A1 and A
 | ID | Decision | Reason | Trade-off |
 |---|---|---|---|
 | I5 | Freeze the ingestion rules as in commit `f5e10b9` | No critical rule was broken on 22 new judgments (M3's unreadable-content warning was not tested) | Some paragraph numbers are missed, in 4 known MVP judgments (`ingestion-recheck-plan.md` section 7) |
-| I6 | Known unreliable paragraph numbers are never shown as verified legal citations. An explicit citation-safety strategy is required before those sources appear in user-facing answers | A paragraph can exist in the database and still carry the wrong number, so the existence check alone (D4) does not catch this | The strategy was designed and approved on 2026-12-27 (CS1–CS18); it is **not built yet** |
+| I6 | Known unreliable paragraph numbers are never shown as verified legal citations. An explicit citation-safety strategy is required before those sources appear in user-facing answers | A paragraph can exist in the database and still carry the wrong number, so the existence check alone (D4) does not catch this | The strategy was designed and approved on 2026-12-27 (CS1–CS24); it is **only partly built** |
 
 ## Accepted for Task 1.5 (approved by the user on 2026-12-26)
 
@@ -235,7 +235,7 @@ Code: `trace_hits()` in `app/retrieval/sources.py`. Internal only: **no citation
 
 ### Citation safety (approved by the user on 2026-12-27)
 
-**Design only. Nothing here is built yet,** and no citation may be shown to users until it is built and tested (R6). How it works: `architecture/rag-architecture.md`, section 6. What has to be reviewed: `architecture/data-ingestion.md`, section 8.
+**Partly built.** Step 2 (review list, statuses, invalidation log, loader) is built as internal code and not connected to the API. Steps 3–7 are not built. No citation may be shown to users until everything is built and tested (R6). How it works: `architecture/rag-architecture.md`, section 6. What has to be reviewed: `architecture/data-ingestion.md`, section 8.
 
 The IDs start with `CS` because S1–S4 and P1–P6 already name other decisions above. The last column gives the label used in the discussion.
 
@@ -277,4 +277,22 @@ The IDs start with `CS` because S1–S4 and P1–P6 already name other decisions
 - **Quotation-mark filter: deferred and NOT approved.** Words in quotation marks in an LLM statement look like a verbatim quotation, but may come from the LLM's copy or be invented. Idea to discuss in step 6: remove the statement unless the quoted words are found in the *original* stored text. It must not be built without the user's approval.
 - **The LLM returns no statements but says the evidence is enough.** No status covers this: `answer_withheld` does not fit, because no answer was generated. To be decided before step 6.
 - **A stable judgment identifier for API links.** The planned API uses `{id}`; a database ID can change after a rebuild, while the CNR is stable. To be decided in Task 1.10.
-- The exact file format of the review list (step 2).
+
+### Review list as built (approved by the user on 2026-12-27, citation-safety step 2)
+
+Code: `app/citation/`. How it works: `architecture/data-ingestion.md`, section 8.
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| CS19 | **Every review records four things:** text checksum, PDF checksum, detected number and opening words (the first 60 characters). If **any** of them differs from the source, that review is invalid | The number is stored apart from the text, so a text checksum alone would miss a changed number | A typing mistake also costs a new review |
+| CS20 | **Invalidations go to a log that only grows,** `reviews/invalidations.jsonl`, in Git. A logged review is never valid again, even if the old text returns. There is no undo. The code never changes a review file | Hiding the number only while the source differs would bring an old review back by itself | A false alarm costs a new review. The running app can change a file in Git; it never commits |
+| CS21 | **The line is on disk before a decision is returned.** If it cannot be saved, an error is raised instead, and all numbers stay hidden until the next start. A missing, damaged or read-only log also hides all numbers | A change that was seen but not saved could be forgotten | One damaged file hides every number |
+| CS22 | **A missing or unreadable PDF hides the number but does not cancel the review.** The number returns with the same file. A *different* PDF cancels the review | A file that is away has not changed | Without the PDFs, no number is ever shown. Hosting must include them |
+| CS23 | **`checked` always needs a detected number.** A paragraph without one has no entry in the review list and stays `not_detected`. Relevance for Task 1.6 is recorded in the evaluation label, not here | Whether a number is right and whether a paragraph is relevant are different questions | A numbered paragraph chosen for Task 1.6 needs two records |
+| CS24 | **A number used twice in a judgment stays hidden** until step 3 adds confirmed opinion parts. The project owner may also change their own result back to `flagged` | Two opinions can use the same number (CS6) | Nothing can be shown for those paragraphs yet |
+
+**Limits**
+- The code checks the *role* written in a review. It cannot prove who wrote it. The Git diff is the real protection.
+- A change that nobody saw cannot be logged: if the text changes and returns before any start, request or `check`, the old review still counts. Run `check` after every ingestion.
+- Discarding uncommitted changes in Git, or an older commit, can remove a line from the log.
+- A PDF that changes without a new size or modification time is noticed at the next start or `check`.

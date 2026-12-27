@@ -2,7 +2,7 @@
 
 Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`.
 
-> **Updated on 2026-12-27 (`../DECISIONS.md`, R4 and CS1–CS18):** LangGraph is deferred. For the MVP, read "graph" and "node" below as ordinary Python steps, with the same order and routing. LangGraph features, such as checkpoints, wait until a workflow has meaningful branching. `check_citations` follows the citation-safety design in `rag-architecture.md`, section 6. That design is **approved but not built**.
+> **Updated on 2026-12-27 (`../DECISIONS.md`, R4 and CS1–CS18):** LangGraph is deferred. For the MVP, read "graph" and "node" below as ordinary Python steps, with the same order and routing. LangGraph features, such as checkpoints, wait until a workflow has meaningful branching. `check_citations` follows the citation-safety design in `rag-architecture.md`, section 6. That design is approved; so far only its review list is built, and nothing is connected to this workflow.
 
 ## 1. MVP graph
 

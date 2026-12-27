@@ -23,6 +23,7 @@ dist/
 *.sqlite3
 
 # Logs and system files
+/backend/app/citation/reviews/invalidations.lock
 *.log
 Thumbs.db
 .DS_Store

@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "cnr": "ESCR010003202019",
+  "paragraphs": [
+    {
+      "position": 52,
+      "reviews": [
+        {
+          "review": 1,
+          "status": "flagged",
+          "detected_number": "8",
+          "text_sha256": "30449b095d1b083de3e5ab36ced9585de16e5c45588cc4d53bc2a63df2b31509",
+          "pdf_sha256": "f7b488d1095dde8e1fe73f531d48bae7b6f929c5015b594bfcd217424b66cdac",
+          "opening": "8. For the academic year 2018-19, the Government Medical Col",
+          "reason": "Stored text also contains 8.1 to 8.5. Not confirmed by a person",
+          "set_by": "claude",
+          "set_on": "2026-12-27"
+        }
+      ]
+    }
+  ],
+  "parts": []
+}

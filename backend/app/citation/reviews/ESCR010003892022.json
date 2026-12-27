@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "cnr": "ESCR010003892022",
+  "paragraphs": [
+    {
+      "position": 34,
+      "reviews": [
+        {
+          "review": 1,
+          "status": "flagged",
+          "detected_number": "6",
+          "text_sha256": "e8828d7f3dceb0885d41c6f595a2e8b8f7a2dea482cf0dd4f57c90fde935cda5",
+          "pdf_sha256": "bcfdb87d5819199a5e5d5d27695e2b6d0b386259c1ce8ecff4f42347701a086b",
+          "opening": "6. The post-mortem on the body was conducted by Dr. S.B. Pat",
+          "reason": "Stored text also contains paragraph 7. Not confirmed by a person",
+          "set_by": "claude",
+          "set_on": "2026-12-27"
+        }
+      ]
+    }
+  ],
+  "parts": []
+}

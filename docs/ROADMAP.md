@@ -52,10 +52,10 @@ The Qdrant steps planned earlier are deferred (R2).
 
 | Step | When | Work |
 |---|---|---|
-| 1 | Before 1.6 | Record the decisions and the design. Documents only |
-| 2 | Before 1.6 | Review list, statuses and transition rules, loader with checksum checks that keeps earlier reviews, tests |
+| 1 ✅ | Before 1.6 | Record the decisions and the design. Documents only |
+| 2 ✅ | Before 1.6 | Review list, statuses and transition rules, loader with checksum checks, invalidation log, `check` command, tests (CS19–CS24) |
 | 3 | Before 1.6 | Opinion parts, automatic screening, and the law-report page check for each judgment |
-| 4 | Before 1.6 | **Your PDF review:** 5 paragraph records and 15 parts (`architecture/data-ingestion.md`, section 8) |
+| 4 | Before 1.6 | **Your PDF review:** 5 paragraph records and 15 parts (`architecture/data-ingestion.md`, section 8). Starts with a small command that fills in the checksums for you |
 | 5 | Task 1.9 | Page finder and citation builder. Law-report page only where step 3 validated it |
 | 6 | Task 1.9 | Citation check on the LLM's output. **You write the first version.** Measured on at least 60 labelled statements |
 | 7 | Tasks 1.10 and 1.11 | API and UI: the `answer_withheld` status, the notice about removed statements, and the wording of CS7 |

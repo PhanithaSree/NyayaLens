@@ -1,6 +1,6 @@
 # Data ingestion
 
-Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`. Section 8 was added on 2026-12-27 (`../DECISIONS.md`, CS1–CS18).
+Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`. Section 8 was added on 2026-12-27 (`../DECISIONS.md`, CS1–CS24).
 
 ## 1. Pipeline
 
@@ -139,26 +139,47 @@ The dataset's maintainers state updates twice a month [Fact]. We compare CNR and
 
 ## 8. Paragraph and opinion review
 
-**Approved, not built yet** (`../DECISIONS.md`, CS1–CS11). The ingestion rules stay frozen (I5): a review never changes stored text or numbers. It only decides whether a number may be shown. The statuses are explained in `rag-architecture.md`, section 6.
+**The review list is built** (citation-safety step 2; `../DECISIONS.md`, CS1–CS11 and CS19–CS24). Opinion parts and screening are not. The ingestion rules stay frozen (I5): a review never changes stored text or numbers. It only decides whether a number may be shown. The statuses are explained in `rag-architecture.md`, section 6.
 
 ### The review list
 
-One JSON file per judgment, in Git, planned as `backend/app/citation/reviews/<CNR>.json`. The exact format is settled in citation-safety step 2.
+`backend/app/citation/reviews/<CNR>.json`, one file per reviewed judgment, in Git. A judgment without a file is normal: its paragraphs are `not_checked`.
 
-| Part | Holds |
+| Level | Fields |
 |---|---|
-| Judgment | CNR, PDF checksum |
-| Paragraph review | Position, SHA-256 of the text, opening words, status, reason, reviewer role, date |
-| Opinion or part review | First position with its text checksum, type, author, majority status (`majority`, `separate`, `dissenting` or `unclear`), reviewer role, date |
+| File | `format_version`, `cnr`, `paragraphs`, `parts` (must stay empty until step 3) |
+| Paragraph | `position`, `reviews` (the history, oldest first; only the newest counts) |
+| Review | `review` (1, 2, 3…), `status`, `detected_number`, `text_sha256`, `pdf_sha256`, `opening` (first 60 characters), `reason`, `set_by`, `set_on` |
 
-- **An entry counts only if everything matches:** CNR, position, text checksum, PDF checksum and opening words. Otherwise the number is hidden and the entry is reported.
-- **Earlier reviews are kept.** On a mismatch, the old review is marked as no longer valid, not deleted or overwritten. A fresh human review is added beside it (CS10).
-- The reviewer is recorded as a role, such as "project owner", never as a name or email address.
-- Claude and the screening may only set `flagged`.
+- **`set_by`** is `project owner`, `claude` or `screening`, never a name or email address. Only the project owner may set `checked`, `less_precise` or `wrong`.
+- **To correct a review, add a new one.** Never edit or delete an old one.
+- **A file with a mistake is refused as a whole:** invalid JSON, a repeated key, two entries for one paragraph, an unknown status or field, a forbidden change of status, or a logged review that was edited or deleted. Other judgments keep working.
+- **Planned for step 3:** each opinion part gets a first position and the same kind of history, with type, author and majority status (`majority`, `separate`, `dissenting` or `unclear`).
+
+### The invalidation log
+
+`reviews/invalidations.jsonl`, in Git. When the text, PDF, detected number or opening words of a review no longer match the source, the code adds one line and that review is never valid again. The code only adds lines. Several requests and programs can write at the same time: they take turns through a lock file, `invalidations.lock`, which is not in Git.
+
+| Situation | Number hidden | Logged |
+|---|---|---|
+| Text, PDF, number or opening differs; or the paragraph is gone | Yes | Yes |
+| PDF missing or unreadable | Yes, until the same file is back | No |
+| The whole judgment is missing from the database | Yes | No, nothing was compared |
+| The log is missing, damaged or cannot be written | **All** numbers, until the next start | – |
+
+### The command
+
+Run this from `backend/` **after every ingestion**, and before committing a review:
+
+```powershell
+.venv\Scripts\python -m app.citation check
+```
+
+It compares every review with the database and the PDFs, and adds a line to the log for each one that no longer matches. It ends with 0 (no problems), 1 (problems found) or 2 (it could not run). Stop the app before replacing PDFs, because a half-copied file looks like a different one.
 
 ### To review in step 4: 5 paragraph records in 4 judgments
 
-*Position* is our stored order in the judgment, not the printed number. The last column is a **suspicion**; all five count as `flagged` until a human compared them with the PDF.
+*Position* is our stored order in the judgment, not the printed number. The last column is a **suspicion**; all five are recorded as `flagged` in the review list, set by Claude, until a human compared them with the PDF.
 
 | # | Judgment | CNR | Position | Stored number | PDF pages | Also contains | Suspected |
 |---|---|---|---|---|---|---|---|
