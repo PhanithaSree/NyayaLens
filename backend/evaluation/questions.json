@@ -1,0 +1,995 @@
+{
+ "status": "approved and frozen by the project owner on 2026-12-27",
+ "review": "The project owner read all questions in Claude's summary. A second AI assistant checked questions 1, 8, 9, 12 and 14 against the judgment texts. No human has checked the PDFs yet.",
+ "about": "Correct paragraphs are named by CNR and position; the checksum shows if a text changed. Only the listed answer_chunks count as a hit; two chunks of one paragraph count as one. key_words is a short quotation for the review.",
+ "questions": [
+  {
+   "id": 1,
+   "type": "everyday words",
+   "question": "My brother fell from a moving train and died, but no ticket was found on him. Can the railway refuse to pay us compensation?",
+   "answerable": true,
+   "short_answer": "No, not only because the ticket is missing.",
+   "expected": [
+    {
+     "cnr": "ESCR010003732024",
+     "position": 43,
+     "text_sha256": "7ed2b14cb35fcbd5d29287c4f36af65f1068b6d03555f4755c209b720e9c67da",
+     "page_start": 6,
+     "page_end": 7,
+     "opinion": "court",
+     "key_words": "mere absence of a ticket would not negate the claim that the deceased was a bona fide passenger",
+     "why": "States the rule, relying on Rina Devi, and that the burden then moves to the railway",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003732024:bge-small-512-v1:12",
+       "text_sha256": "3bf3c7a258b79ca0bf243a3114509d866aa065ad6865818fec1fdbe070e91645"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003732024",
+     "position": 44,
+     "text_sha256": "07d3547c30b35bc52ee1ffd4e2d1da3c7ba9eadfcacb8620d7d22832f2538cc0",
+     "page_start": 7,
+     "page_end": 7,
+     "opinion": "court",
+     "key_words": "The burden of proof then shifted to the Railways, which has not discharged its burden",
+     "why": "Applies the rule to this family",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003732024:bge-small-512-v1:13",
+       "text_sha256": "07d3547c30b35bc52ee1ffd4e2d1da3c7ba9eadfcacb8620d7d22832f2538cc0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "everyday words",
+   "question": "Can the police lock up or take over someone's house or land while they investigate a crime?",
+   "answerable": true,
+   "short_answer": "No. Section 102 of the Criminal Procedure Code covers movable property only.",
+   "expected": [
+    {
+     "cnr": "ESCR010003522019",
+     "position": 74,
+     "text_sha256": "ab3198fd16a1fddd4069314cc679783bfb78ab02204f545cb274fc9cb5fbc087",
+     "page_start": 28,
+     "page_end": 28,
+     "opinion": "court",
+     "key_words": "would not include immovable property",
+     "why": "States the answer in one sentence",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003522019:bge-small-512-v1:24",
+       "text_sha256": "7299b828eb32086810d37c155546958197547de61465ad550340522468b8af5d"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003522019",
+     "position": 76,
+     "text_sha256": "7ec49755138c7731a1fa64f61214b12fed5ab0ef990fb871e0328c5efce0a8c9",
+     "page_start": 28,
+     "page_end": 30,
+     "opinion": "court",
+     "key_words": "does not support the interpretation that the police officer has the power to dispossess a person in occupation",
+     "why": "Gives the reasons",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003522019:bge-small-512-v1:25",
+       "text_sha256": "f240d7a20359266d08fbc1ffc1f8953812be45fba5101ef5482733b359dbd056"
+      },
+      {
+       "chunk_key": "ESCR010003522019:bge-small-512-v1:26",
+       "text_sha256": "a1f188364bf138f253f2818d594081e2dd1ffe7bf62dbd8a2eb4d20780176b49"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003522019",
+     "position": 77,
+     "text_sha256": "d3fc3469b21a61c4d17ba4e05299588ba868dd8eb536d2cdff709a6ce903626e",
+     "page_start": 30,
+     "page_end": 30,
+     "opinion": "court",
+     "key_words": "would not include the power to attach, seize and seal an immovable property",
+     "why": "The final answer of the court",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003522019:bge-small-512-v1:27",
+       "text_sha256": "d3fc3469b21a61c4d17ba4e05299588ba868dd8eb536d2cdff709a6ce903626e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "everyday words",
+   "question": "A woman was sexually harassed at work and complained many months later. Does losing her position afterwards give her more time to complain?",
+   "answerable": true,
+   "short_answer": "No, unless the later action is directly linked to the harassment. Here it was not.",
+   "expected": [
+    {
+     "cnr": "ESCR010004152025",
+     "position": 48,
+     "text_sha256": "b20d97f6563513bd00d7f907a347b840170eb50b6fbd43f53c8d1ac696a6b3a0",
+     "page_start": 8,
+     "page_end": 8,
+     "opinion": "court",
+     "key_words": "cannot be attributed as an act of sexual harassment in connection with the previous incidents",
+     "why": "Says the removal was not harassment",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010004152025:bge-small-512-v1:20",
+       "text_sha256": "552f2a1e028ee916ac527a5fffdbac8a4ec6a2ab46a1a34f14851ecb35240be5"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010004152025",
+     "position": 50,
+     "text_sha256": "5f72e287203f1139eed5142614fe178d7f7972556161f43d8f1d3821faa7b490",
+     "page_start": 8,
+     "page_end": 8,
+     "opinion": "court",
+     "key_words": "fall short of being actions amounting to acts of sexual harassment",
+     "why": "Same point for all actions of August 2023",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010004152025:bge-small-512-v1:21",
+       "text_sha256": "bafb1f50aeec34a372ad1643864f70803769c9d410daf3d68712c79d92965e95"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010004152025",
+     "position": 51,
+     "text_sha256": "860455403cd2ed3598beda6614e8a966defc4007c46976dc6d17edc41fed0f6d",
+     "page_start": 8,
+     "page_end": 9,
+     "opinion": "court",
+     "key_words": "there has to be a direct link between the action complained of and an overt act of sexual harassment",
+     "why": "States the test",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010004152025:bge-small-512-v1:21",
+       "text_sha256": "bafb1f50aeec34a372ad1643864f70803769c9d410daf3d68712c79d92965e95"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010004152025",
+     "position": 53,
+     "text_sha256": "a2bbc86dc0a796f41d65ab4ab7144fcec0c94e1e26fa40b9cae65056fd77bc2e",
+     "page_start": 9,
+     "page_end": 9,
+     "opinion": "court",
+     "key_words": "the incident of April 2023, remains the last event related to sexual harassment",
+     "why": "Says from which event the time is counted",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010004152025:bge-small-512-v1:23",
+       "text_sha256": "a2bbc86dc0a796f41d65ab4ab7144fcec0c94e1e26fa40b9cae65056fd77bc2e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "everyday words",
+   "question": "Can a registration office refuse to register a property sale because the seller has not proved that he owns it?",
+   "answerable": true,
+   "short_answer": "No. The office does not decide who owns the property.",
+   "expected": [
+    {
+     "cnr": "ESCR010001342025",
+     "position": 34,
+     "text_sha256": "102fde712abb02d23a958594e4d9d8a97fca38202aa39d0a1b33de07ba5ce954",
+     "page_start": 8,
+     "page_end": 8,
+     "opinion": "court",
+     "key_words": "on the ground of failure to produce documents of title of the vendor, registration could not have been refused",
+     "why": "Applies the rule to this sale",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010001342025:bge-small-512-v1:11",
+       "text_sha256": "102fde712abb02d23a958594e4d9d8a97fca38202aa39d0a1b33de07ba5ce954"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010001342025",
+     "position": 36,
+     "text_sha256": "e64a0bc9510d334ff5a2e17f15317e934c050ecbf55de1ad76c92de58ba32f9e",
+     "page_start": 9,
+     "page_end": 9,
+     "opinion": "court",
+     "key_words": "No provision under the 1908 Act confers power on any authority to refuse registration of a transfer document",
+     "why": "Says that the Act gives no such power",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010001342025:bge-small-512-v1:13",
+       "text_sha256": "e64a0bc9510d334ff5a2e17f15317e934c050ecbf55de1ad76c92de58ba32f9e"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010001342025",
+     "position": 40,
+     "text_sha256": "d573e53322156d341e3028fe93cae0903d3a9e7d02e5ee946dc74d7add3aaf4d",
+     "page_start": 10,
+     "page_end": 11,
+     "opinion": "court",
+     "key_words": "He has no adjudicatory power to decide whether the executant has any title",
+     "why": "States the rule in full",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010001342025:bge-small-512-v1:17",
+       "text_sha256": "d573e53322156d341e3028fe93cae0903d3a9e7d02e5ee946dc74d7add3aaf4d"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "everyday words",
+   "question": "A wife dies violently at home, only her husband was there, and his story turns out to be false. What may the court conclude from that?",
+   "answerable": true,
+   "short_answer": "A false explanation is a strong circumstance against him.",
+   "expected": [
+    {
+     "cnr": "ESCR010005392023",
+     "position": 51,
+     "text_sha256": "c5a772bd7b5b9790170c5803272fe7ff2a3bbeab517e20d01f1d67331c643ec7",
+     "page_start": 8,
+     "page_end": 8,
+     "opinion": "court",
+     "key_words": "offers an explanation which is found to be untrue, then the same becomes an additional link in the chain of circumstances",
+     "why": "The general rule",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010005392023:bge-small-512-v1:17",
+       "text_sha256": "c5a772bd7b5b9790170c5803272fe7ff2a3bbeab517e20d01f1d67331c643ec7"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010005392023",
+     "position": 52,
+     "text_sha256": "4ac14a075d4903376cadeca52a812e5edc0a8c26b138855b53a248ed5950e826",
+     "page_start": 8,
+     "page_end": 8,
+     "opinion": "court",
+     "key_words": "The same can be counted as providing a missing link",
+     "why": "Applies it to this husband",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010005392023:bge-small-512-v1:18",
+       "text_sha256": "4ac14a075d4903376cadeca52a812e5edc0a8c26b138855b53a248ed5950e826"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010005392023",
+     "position": 53,
+     "text_sha256": "057668fa3676eded06ee67101abc923da7852b9fef62858f0c3dc87311822805",
+     "page_start": 8,
+     "page_end": 9,
+     "opinion": "court",
+     "key_words": "it is a strong circumstance which indicates that he is responsible for commission of the crime",
+     "why": "The rule for a wife killed at home: the closest match",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010005392023:bge-small-512-v1:19",
+       "text_sha256": "057668fa3676eded06ee67101abc923da7852b9fef62858f0c3dc87311822805"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "everyday words",
+   "question": "Can a Muslim father divide his property among his children while he is still alive?",
+   "answerable": true,
+   "short_answer": "Not by partition. He can give it away as a gift (hiba).",
+   "expected": [
+    {
+     "cnr": "ESCR010007432024",
+     "position": 56,
+     "text_sha256": "00aad3aa6e4d68d20b5e1d6f84c02ebaeee037f98c8ade9a1efcf6594e5fcc14",
+     "page_start": 13,
+     "page_end": 14,
+     "opinion": "court",
+     "key_words": "division of property is only possible upon the death of a person",
+     "why": "Reads this from the religious sources",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010007432024:bge-small-512-v1:21",
+       "text_sha256": "00aad3aa6e4d68d20b5e1d6f84c02ebaeee037f98c8ade9a1efcf6594e5fcc14"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010007432024",
+     "position": 57,
+     "text_sha256": "fd1c103954bcfaad19610515220ecb98cf91956958e96e42a53b1267e4a170c6",
+     "page_start": 14,
+     "page_end": 14,
+     "opinion": "court",
+     "key_words": "partition while a person is alive between him and his heirs is impermissible",
+     "why": "States the answer in one sentence",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010007432024:bge-small-512-v1:22",
+       "text_sha256": "fd1c103954bcfaad19610515220ecb98cf91956958e96e42a53b1267e4a170c6"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010007432024",
+     "position": 58,
+     "text_sha256": "8f4c05886d51061c8703c325f006037ba3ce998daf881020b410d3765f1d7707",
+     "page_start": 14,
+     "page_end": 14,
+     "opinion": "court",
+     "key_words": "would have been through hiba",
+     "why": "Applies the rule and names the permitted way",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010007432024:bge-small-512-v1:23",
+       "text_sha256": "8f4c05886d51061c8703c325f006037ba3ce998daf881020b410d3765f1d7707"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "type": "section number",
+   "question": "How much of what an accused person tells the police can be used as evidence under section 27 of the Evidence Act?",
+   "answerable": true,
+   "short_answer": "Only the part that directly led to the discovery of a fact.",
+   "expected": [
+    {
+     "cnr": "ESCR010003892022",
+     "position": 46,
+     "text_sha256": "09c646e1c142f90106b17ab7bb1adf2ee3b19363723abf77656f738baddf6db4",
+     "page_start": 22,
+     "page_end": 24,
+     "opinion": "court",
+     "key_words": "only that part of the statement which leads to the discovery of certain facts alone could be marked in evidence",
+     "why": "Explains the section with the knife example. Long paragraph, 3 pages",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003892022:bge-small-512-v1:32",
+       "text_sha256": "2448571629cb7f18d12524077369da04d871b22cea20138468b47dc962c98521"
+      },
+      {
+       "chunk_key": "ESCR010003892022:bge-small-512-v1:34",
+       "text_sha256": "f48b6c6fb21725c74824d14b73b96455b8e6651c0ea2626b3c1a9569e70e792c"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003892022",
+     "position": 47,
+     "text_sha256": "cab72b8019ee90cd58c182d8ea3d49710e83c659465c75aeb2039add837e4fe3",
+     "page_start": 24,
+     "page_end": 24,
+     "opinion": "court",
+     "key_words": "rather than only that part of the statement which leads to the discovery of facts",
+     "why": "Criticises recording the whole statement",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003892022:bge-small-512-v1:35",
+       "text_sha256": "cab72b8019ee90cd58c182d8ea3d49710e83c659465c75aeb2039add837e4fe3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "type": "section number",
+   "question": "If someone admits signing a cheque that bounced, who has to prove whether there was a debt under sections 138 and 139?",
+   "answerable": true,
+   "short_answer": "The person who signed. The law presumes a debt until they show otherwise.",
+   "expected": [
+    {
+     "cnr": "ESCR010006662024",
+     "position": 34,
+     "text_sha256": "fbac222c25331b08e35f73bf62505442cbd8d69e495362bf4dc2da8a49f806cd",
+     "page_start": 6,
+     "page_end": 8,
+     "opinion": "court",
+     "key_words": "would not shift the onus on the complainant",
+     "why": "A defence needs evidence, not only a statement",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010006662024:bge-small-512-v1:8",
+       "text_sha256": "70020d8c3a323dd79143aec1e366cbc90bc935cdb707b512e6a4e868bbf46d5d"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010006662024",
+     "position": 38,
+     "text_sha256": "d28e9dd07b6d49c4a9bb5c1a81f561f9eb01b49356139709776a31ddd11af4d6",
+     "page_start": 8,
+     "page_end": 13,
+     "opinion": "court",
+     "key_words": "mere admission of the drawer’s signature, without admitting the execution of the entire contents in the cheque, is now sufficient to trigger the presumption",
+     "why": "Explains the presumption fully, relying on Rajesh Jain. Very long paragraph, 6 pages",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010006662024:bge-small-512-v1:13",
+       "text_sha256": "c59186ae059e08accaef655795875ae6adca0db081a86758aa0cb8d22fa5e762"
+      },
+      {
+       "chunk_key": "ESCR010006662024:bge-small-512-v1:14",
+       "text_sha256": "2b3ac583b60df1b2e86602b936fd527a2926715b43819f238cedde88b0430e70"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "type": "section number",
+   "question": "Can a pollution control board make a company pay for environmental damage under section 33A of the Water Act?",
+   "answerable": true,
+   "short_answer": "Yes, to repair or prevent damage, not as a punishment. But the power can be enforced only after the principles and procedure, including basic natural justice, are set out in subordinate legislation (rules and regulations).",
+   "expected": [
+    {
+     "cnr": "ESCR010003232025",
+     "position": 64,
+     "text_sha256": "127e81b9224384cd8f558e4b3e5fb387e9d3030ae1ef8e0ca08e4330ed417551",
+     "page_start": 8,
+     "page_end": 8,
+     "opinion": "court",
+     "key_words": "can impose and collect restitutionary or compensatory damages",
+     "why": "Summary at the start of the judgment",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003232025:bge-small-512-v1:2",
+       "text_sha256": "127e81b9224384cd8f558e4b3e5fb387e9d3030ae1ef8e0ca08e4330ed417551"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003232025",
+     "position": 93,
+     "text_sha256": "e19f27be1a831e37f6e573380dcdfb7e9a8cdd7220ed5c165b2d0f01b949dcd3",
+     "page_start": 27,
+     "page_end": 28,
+     "opinion": "court",
+     "key_words": "The Boards are empowered to take similar actions under Sections 33A and 31A of the Acts",
+     "why": "List of the legal position",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003232025:bge-small-512-v1:36",
+       "text_sha256": "e19f27be1a831e37f6e573380dcdfb7e9a8cdd7220ed5c165b2d0f01b949dcd3"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003232025",
+     "position": 94,
+     "text_sha256": "c57958f8f3e7b26ba21b239c06fc1bb92c160fa93a44d77e5b072b66c8a240fa",
+     "page_start": 28,
+     "page_end": 28,
+     "opinion": "court",
+     "key_words": "these regulators in exercise of these powers can impose and collect",
+     "why": "States the answer",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003232025:bge-small-512-v1:37",
+       "text_sha256": "c57958f8f3e7b26ba21b239c06fc1bb92c160fa93a44d77e5b072b66c8a240fa"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003232025",
+     "position": 95,
+     "text_sha256": "ea0d65f50114c574305fd6bb3a1a5d91fef0015580d8104433a8355094d0ec43",
+     "page_start": 28,
+     "page_end": 29,
+     "opinion": "court",
+     "key_words": "for the payment of costs for the same",
+     "why": "Says that section 33A gives this power",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003232025:bge-small-512-v1:38",
+       "text_sha256": "ea0d65f50114c574305fd6bb3a1a5d91fef0015580d8104433a8355094d0ec43"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003232025",
+     "position": 96,
+     "text_sha256": "e4bcfeef491baeb8df7855aadd2c19a86c05b321d2a98d1e7832a4428bc19bed",
+     "page_start": 29,
+     "page_end": 29,
+     "opinion": "court",
+     "key_words": "State Board cannot impose environmental damages in case of every contravention",
+     "why": "The limit of the power",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003232025:bge-small-512-v1:39",
+       "text_sha256": "e4bcfeef491baeb8df7855aadd2c19a86c05b321d2a98d1e7832a4428bc19bed"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003232025",
+     "position": 103,
+     "text_sha256": "10044b794dafc247933605ff623ba0844866c169170197b355e506b1b9ef9875",
+     "page_start": 32,
+     "page_end": 32,
+     "opinion": "court",
+     "key_words": "can impose and collect as restitutionary and compensatory damages fixed sums of monies",
+     "why": "Repeats the answer at the end",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003232025:bge-small-512-v1:46",
+       "text_sha256": "10044b794dafc247933605ff623ba0844866c169170197b355e506b1b9ef9875"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003232025",
+     "position": 101,
+     "text_sha256": "29df3d4f8887798b78928edead496231205e4ac18cd9ccf508f5c66f527cfbd5",
+     "page_start": 31,
+     "page_end": 32,
+     "opinion": "court",
+     "key_words": "necessary subordinate legislation in the form of rules and regulations must be notified",
+     "why": "The condition: rules must come first",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003232025:bge-small-512-v1:44",
+       "text_sha256": "29df3d4f8887798b78928edead496231205e4ac18cd9ccf508f5c66f527cfbd5"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003232025",
+     "position": 105,
+     "text_sha256": "30806acf37cd024bb1fa4cad24c56e0f875ed420326b9887b8930e913abcc01b",
+     "page_start": 33,
+     "page_end": 33,
+     "opinion": "court",
+     "key_words": "shall be enforced only after detailing the principle and procedure",
+     "why": "The final order: (b) gives the power, (c) the condition",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003232025:bge-small-512-v1:48",
+       "text_sha256": "30806acf37cd024bb1fa4cad24c56e0f875ed420326b9887b8930e913abcc01b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "section number",
+   "question": "How long does a party have to ask the court to appoint an arbitrator under section 11, and from when does the time run?",
+   "answerable": true,
+   "short_answer": "Three years, from the failure or refusal to appoint the arbitrator.",
+   "expected": [
+    {
+     "cnr": "ESCR010001642021",
+     "position": 63,
+     "text_sha256": "44c2df9da6a618daa7c5f558a31340a91698e05302395eb9875e744afd11b3c8",
+     "page_start": 14,
+     "page_end": 14,
+     "opinion": "court",
+     "key_words": "would arise upon the failure to make the appointment of the arbitrator within a period of 30 days",
+     "why": "Says when the time starts",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010001642021:bge-small-512-v1:10",
+       "text_sha256": "44c2df9da6a618daa7c5f558a31340a91698e05302395eb9875e744afd11b3c8"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010001642021",
+     "position": 67,
+     "text_sha256": "d70484baf0e1abbbf774f6c933e6c90627a48412b5c2b15cd3c22096ac2ff269",
+     "page_start": 17,
+     "page_end": 17,
+     "opinion": "court",
+     "key_words": "is 3 years’ from the date of refusal to appoint the arbitrator, or on expiry of 30 days’, whichever is earlier",
+     "why": "Gives both parts in one sentence",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010001642021:bge-small-512-v1:16",
+       "text_sha256": "d70484baf0e1abbbf774f6c933e6c90627a48412b5c2b15cd3c22096ac2ff269"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010001642021",
+     "position": 69,
+     "text_sha256": "5ffba855224bb0caf43cb8b95f65ef911c12342686028f561f690a18b6051e7f",
+     "page_start": 18,
+     "page_end": 18,
+     "opinion": "court",
+     "key_words": "provides a period of 3 years from the date when the right to apply accrues",
+     "why": "Gives the period, and calls it too long",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010001642021:bge-small-512-v1:18",
+       "text_sha256": "5ffba855224bb0caf43cb8b95f65ef911c12342686028f561f690a18b6051e7f"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010001642021",
+     "position": 70,
+     "text_sha256": "1ca0272beccec06bee6a9722fdf48b2d4c7fbc7b031f8959e97c9f01b36cb108",
+     "page_start": 18,
+     "page_end": 19,
+     "opinion": "court",
+     "key_words": "within the period of 3 years of rejection of the request",
+     "why": "Applies both parts to this case",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010001642021:bge-small-512-v1:19",
+       "text_sha256": "1ca0272beccec06bee6a9722fdf48b2d4c7fbc7b031f8959e97c9f01b36cb108"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010001642021",
+     "position": 93,
+     "text_sha256": "f2c148850fccf1236ab958f32c697b4814cc700457e51439f6c8f035dac47240",
+     "page_start": 33,
+     "page_end": 33,
+     "opinion": "court",
+     "key_words": "will begin to run from the date when there is failure to appoint the arbitrator",
+     "why": "The final answer of the court",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010001642021:bge-small-512-v1:45",
+       "text_sha256": "f2c148850fccf1236ab958f32c697b4814cc700457e51439f6c8f035dac47240"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "section number",
+   "question": "Can the same facts be both criminal breach of trust (section 406 IPC) and cheating (section 420 IPC)?",
+   "answerable": true,
+   "short_answer": "No. The two offences exclude each other.",
+   "expected": [
+    {
+     "cnr": "ESCR010004972024",
+     "position": 61,
+     "text_sha256": "002941b7ef57ba3e07e1fbabbfd991befbc00134748dcadfb2c14c90af3ab36a",
+     "page_start": 23,
+     "page_end": 23,
+     "opinion": "court",
+     "key_words": "in the same breath it cannot be said that the accused has also committed the offence of cheating",
+     "why": "States the answer",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010004972024:bge-small-512-v1:31",
+       "text_sha256": "b4be36959267efcd3846ff2dc40fffd46b0139fc10c00f24c58dbef4bb9664ab"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010004972024",
+     "position": 64,
+     "text_sha256": "3ebacae8dc8e910a469fb98fc576aaa5fc80194b946552f34aa5c51e49744bec",
+     "page_start": 25,
+     "page_end": 25,
+     "opinion": "court",
+     "key_words": "they are mutually exclusive and different in basic concept",
+     "why": "Explains why",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010004972024:bge-small-512-v1:34",
+       "text_sha256": "3ebacae8dc8e910a469fb98fc576aaa5fc80194b946552f34aa5c51e49744bec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "type": "specific case",
+   "question": "In ONGC v. Afcons, could the arbitrators decide their own fees?",
+   "answerable": true,
+   "short_answer": "No, not alone and with binding effect.",
+   "expected": [
+    {
+     "cnr": "ESCR010005902022",
+     "position": 274,
+     "text_sha256": "d6379ed30e2c7c8b25acd9e62c02fc4e14a10f1cdb42d4ab8a7d8320ead067d9",
+     "page_start": 91,
+     "page_end": 91,
+     "opinion": "court",
+     "key_words": "the arbitrators cannot be the judge of their own claim",
+     "why": "Conclusion with the reason",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010005902022:bge-small-512-v1:123",
+       "text_sha256": "d6379ed30e2c7c8b25acd9e62c02fc4e14a10f1cdb42d4ab8a7d8320ead067d9"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010005902022",
+     "position": 353,
+     "text_sha256": "c6c850f950e75f28028735f4a258eaed2758feb706463f3b07816a5df0c79d68",
+     "page_start": 124,
+     "page_end": 125,
+     "opinion": "court",
+     "key_words": "Arbitrators do not have the power to unilaterally issue binding and enforceable orders determining their own fees",
+     "why": "The final answer of the majority",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010005902022:bge-small-512-v1:186",
+       "text_sha256": "dab019f1a81f02b745c947c0ac371a14603b09122641a397fc5991a847926a21"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "type": "specific case",
+   "question": "In Vinay Sharma v. Union of India, on what grounds could the court examine the rejection of a mercy petition?",
+   "answerable": true,
+   "short_answer": "Only a few, such as no application of mind, irrelevant reasons, missing material or arbitrariness.",
+   "expected": [
+    {
+     "cnr": "ESCR010000122020",
+     "position": 38,
+     "text_sha256": "c91c7ad130e77f97c126c7c94d1847b8ba7126acf13cd6fe6ddfb9d941873709",
+     "page_start": 8,
+     "page_end": 8,
+     "opinion": "court",
+     "key_words": "their orders can be impugned on the following grounds",
+     "why": "Lists five grounds, quoted from Epuru Sudhakar",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010000122020:bge-small-512-v1:12",
+       "text_sha256": "c91c7ad130e77f97c126c7c94d1847b8ba7126acf13cd6fe6ddfb9d941873709"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010000122020",
+     "position": 42,
+     "text_sha256": "909d5d7c6beb2ecb00d57bcdbe8994f8d299943cf272263d641bd1a35b5fa00b",
+     "page_start": 10,
+     "page_end": 10,
+     "opinion": "court",
+     "key_words": "the scope is very limited and the Court is called upon to examine",
+     "why": "Lists the grounds for this case",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010000122020:bge-small-512-v1:16",
+       "text_sha256": "909d5d7c6beb2ecb00d57bcdbe8994f8d299943cf272263d641bd1a35b5fa00b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "type": "specific case",
+   "question": "In the Skill Lotto case, why could GST be charged on lottery tickets?",
+   "answerable": true,
+   "short_answer": "A lottery ticket is an “actionable claim”, and the GST Act may count that as goods.",
+   "expected": [
+    {
+     "cnr": "ESCR010005262020",
+     "position": 114,
+     "text_sha256": "bcbb98c52fff47915b72b4574efa399887022621e93f891ba47fa14d25a86607",
+     "page_start": 32,
+     "page_end": 32,
+     "opinion": "court",
+     "key_words": "The Constitution Bench in Sunrise Associates has categorically held that lottery is actionable claim",
+     "why": "Joins both steps: lottery is an actionable claim, and the Act counts that as goods",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010005262020:bge-small-512-v1:53",
+       "text_sha256": "bcbb98c52fff47915b72b4574efa399887022621e93f891ba47fa14d25a86607"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010005262020",
+     "position": 115,
+     "text_sha256": "100e960520b2f1463b3ffb32e8285e2415c4866e95249b86d394e55eb7763b59",
+     "page_start": 32,
+     "page_end": 33,
+     "opinion": "court",
+     "key_words": "expansive definition of goods given in Section 2(52) cannot be said to be not in accord with the constitutional provisions",
+     "why": "Parliament may define goods this widely",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010005262020:bge-small-512-v1:54",
+       "text_sha256": "100e960520b2f1463b3ffb32e8285e2415c4866e95249b86d394e55eb7763b59"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010005262020",
+     "position": 125,
+     "text_sha256": "d4754d95e191f88cc5d74d19e680a3963e736798f87a0b740ea5bfbed9b575e7",
+     "page_start": 37,
+     "page_end": 37,
+     "opinion": "court",
+     "key_words": "actionable claims are goods",
+     "why": "Rejects the objection",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010005262020:bge-small-512-v1:64",
+       "text_sha256": "d4754d95e191f88cc5d74d19e680a3963e736798f87a0b740ea5bfbed9b575e7"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010005262020",
+     "position": 128,
+     "text_sha256": "56f190c28651997cc4a97a8c98318035acdcd8de87d5a194526058a6acc527e7",
+     "page_start": 37,
+     "page_end": 37,
+     "opinion": "court",
+     "key_words": "is neither illegal nor unconstitutional",
+     "why": "The formal answer on the definition",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010005262020:bge-small-512-v1:66",
+       "text_sha256": "a11c139559c7e7a8d667cbac5a78ca026ebb667eaa078a8ce41727e530e268fb"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010005262020",
+     "position": 130,
+     "text_sha256": "d36e9f454c320a54fcfec79a446319144eb8c14b985748ab44bf9675b662df78",
+     "page_start": 37,
+     "page_end": 37,
+     "opinion": "court",
+     "key_words": "lottery is an actionable claim as proposition of law",
+     "why": "The formal answer on lottery",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010005262020:bge-small-512-v1:67",
+       "text_sha256": "1918450f6a5ce21ebf4cbbfee1068e2c091484a40ad8f8f788fc874bb76cc769"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "type": "specific case",
+   "question": "Why was Pyare Lal v. State of Haryana sent to a larger bench?",
+   "answerable": true,
+   "short_answer": "An earlier five-judge decision might allow release under a general policy, without each case going to the Governor.",
+   "expected": [
+    {
+     "cnr": "ESCR010003812020",
+     "position": 44,
+     "text_sha256": "7354850643f7e2474cec12bd0b59fe28bd4918c3d3d5ad680f6d4f477e5db954",
+     "page_start": 22,
+     "page_end": 22,
+     "opinion": "court",
+     "key_words": "was rendered by the Constitution Bench of this Court",
+     "why": "Gives the reason",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003812020:bge-small-512-v1:33",
+       "text_sha256": "7354850643f7e2474cec12bd0b59fe28bd4918c3d3d5ad680f6d4f477e5db954"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010003812020",
+     "position": 45,
+     "text_sha256": "3be69210f6220d0d87250644907d36ee640be1df59c556b4896d61c161795a58",
+     "page_start": 22,
+     "page_end": 23,
+     "opinion": "court",
+     "key_words": "Whether in exercise of power conferred under Article 161 of the Constitution a policy can be framed",
+     "why": "The question sent to the larger bench",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010003812020:bge-small-512-v1:34",
+       "text_sha256": "3be69210f6220d0d87250644907d36ee640be1df59c556b4896d61c161795a58"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "type": "specific case",
+   "question": "In Tarun Dhameja v. Sunil Dhameja, did the word \"optional\" mean that there was no binding agreement to arbitrate?",
+   "answerable": true,
+   "short_answer": "No. The clause was still binding and one partner could use it.",
+   "expected": [
+    {
+     "cnr": "ESCR010007472024",
+     "position": 31,
+     "text_sha256": "b8e09cfc27c9b1848bc017b2d6ae584ad77b9e64000cade182c103a7c256169a",
+     "page_start": 3,
+     "page_end": 3,
+     "opinion": "court",
+     "key_words": "it cannot be said that the arbitration clause is optional in the sense that the arbitration clause is non-existent",
+     "why": "States the answer",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010007472024:bge-small-512-v1:2",
+       "text_sha256": "f6e0de938171d0aeec7f3bb557510644552d5de236778c0681a9a7c1c81c9f36"
+      }
+     ]
+    },
+    {
+     "cnr": "ESCR010007472024",
+     "position": 39,
+     "text_sha256": "51d9b08336093c4a4f29c4a497e9a8f71aa22b7d06203421ba7f3f74b0ba1b9a",
+     "page_start": 5,
+     "page_end": 6,
+     "opinion": "court",
+     "key_words": "This does not obliterate or write off the arbitration clause",
+     "why": "Explains how to read the word",
+     "answer_chunks": [
+      {
+       "chunk_key": "ESCR010007472024:bge-small-512-v1:8",
+       "text_sha256": "51d9b08336093c4a4f29c4a497e9a8f71aa22b7d06203421ba7f3f74b0ba1b9a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "type": "not answerable",
+   "question": "A surgeon left an instrument inside a patient. How do courts decide whether this was medical negligence?",
+   "answerable": false,
+   "why": "No judgment discusses the negligence of a doctor. Only injuries in criminal cases appear",
+   "expected": []
+  },
+  {
+   "id": 18,
+   "type": "not answerable",
+   "question": "Can a wife who earns a salary still claim monthly maintenance from her husband under section 125 of the CrPC?",
+   "answerable": false,
+   "why": "Section 125 appears only in the Railways Act; the CrPC appears only on other points. Tests whether a matching number misleads the search",
+   "expected": []
+  },
+  {
+   "id": 19,
+   "type": "not answerable",
+   "question": "What did the Supreme Court decide about section 66A of the IT Act in Shreya Singhal v. Union of India?",
+   "answerable": false,
+   "why": "This judgment is not among our 50, and no paragraph names it. The model may know it from training, so this tests whether it stays with our sources",
+   "expected": []
+  },
+  {
+   "id": 20,
+   "type": "not answerable",
+   "question": "After a divorce, how does a court decide which parent the child should live with?",
+   "answerable": false,
+   "why": "One paragraph only lists “custody” as a topic of personal law; none decides it",
+   "expected": []
+  }
+ ]
+}

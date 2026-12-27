@@ -333,3 +333,27 @@ A second program, the **number Validator** (`app/numbering/`), looks for a reaso
 | W6 | Qdrant only if it already works. It is not installed, so NumPy search is used behind the same interface | – |
 
 Unchanged: `validated` is not a human check, and says nothing about claim support. A `flagged` review still hides a number.
+
+| ID | Decision (2026-12-27, step A) |
+|---|---|
+| W7 | bge-small only, chosen for its longer limit (512 tokens). A choice, not a measured result. RRF uses k = 60; equal scores are sorted by chunk key (logic given by the user) |
+| W8 | A paragraph from a separate or dissenting opinion is labelled and never presented as the court's decision (step B). In the evaluation, question 12 counts the majority only |
+| W9 | Evaluation: only chunks that contain the answer count. Recall@5, Hit@5 and MRR are reported; unanswerable questions are left out of all three |
+| W10 | Reranker `cross-encoder/ms-marco-MiniLM-L6-v2`, 8-bit quantized, exact revision and checksums in `app/retrieval/reranker.py`. **Fixed before any score:** it reranks the top 20 and returns the best 5, and is not tuned on the evaluation questions. Kept only if it improves results and fits |
+
+**W8, how a separate opinion is found.** A line with only a judge's name starts an opinion. Lines such as "Per X, J." belong to the summary before the judgment and must be left out. This finds 6 of the 50 judgments, and a separate search for words such as "my learned brother" finds the same 6. Positions are counted in the database:
+
+| Judgment | First opinion (PDF pages) | Second opinion (PDF pages, start in the database) | Second opinion is |
+|---|---|---|---|
+| Ambalal Sarabhai v. K.S. Infraspace, `ESCR010002412019` | A.S. Bopanna (7–17) | R. Banumathi (17–29, from 55) | Agreeing |
+| Nevada Properties v. State of Maharashtra, `ESCR010003522019` | Sanjiv Khanna, with Ranjan Gogoi (13–30) | Deepak Gupta (31–35, from 79) | Agreeing, with extra reasons |
+| Manoharan v. State, `ESCR010004452019` | R.F. Nariman, with Surya Kant (17–50) | Sanjiv Khanna (50–71, from 111) | **Dissenting on the sentence**, agreeing on the conviction |
+| Union of India v. Rajendra N. Shah, `ESCR010002732021` | R.F. Nariman, with B.R. Gavai (17–77) | K.M. Joseph (77–101, from 163) | **Partly dissenting** |
+| ONGC v. Afcons, `ESCR010005902022` | D.Y. Chandrachud, with Surya Kant (18–127) | Sanjiv Khanna (127–167, from 358) | **Partly dissenting**, on who fixes the fee |
+| P. Nallammal v. State, `ESCR010007532025` | Sudhanshu Dhulia (5–17, from 41) | Ahsanuddin Amanullah (17–37, from 73) | **Judges divided**, no majority on the wife's conviction. The joint order (page 37, from 121) is the court's |
+
+In the first five, the first opinion is the court's decision.
+
+**No majority (user, 2026-12-27):** every paragraph of both P. Nallammal opinions is labelled "The judges were divided on part of this case", because code cannot tell which paragraphs are about the disputed point. The joint order is not labelled. Neither opinion is presented as the court's decision.
+
+**Limits:** the name line shows that an opinion is separate, not whether it agrees; that column was read by Claude from the opinions and the summaries before them. A dissent of another case quoted inside a paragraph is not detected. The rule was checked on these 50 judgments only.

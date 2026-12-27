@@ -11,7 +11,18 @@ Existing 50 judgments only. The user approves after each of A, B, C and D, not a
 | A | Hybrid search: semantic + BM25 + RRF, then a small local reranker if memory allows. About 20 evaluation questions with expected paragraphs, reviewed by the user |
 | B | Grounded answers from the free Groq API; citation check in code; small LangGraph flow: route → retrieve → answer → verify → fallback. Rule-based routing, at most 2 LLM calls per question |
 | C | One FastAPI endpoint and one React page: question, answer, evidence paragraphs, verification badges, "not legal advice" notice |
-| D | Recall@5 and MRR for semantic, hybrid, and hybrid + reranker; citation validity. Real numbers only. Then the README |
+| D | Recall@5, Hit@5 and MRR for semantic, hybrid, and hybrid + reranker; citation validity. Real numbers only. Then the README |
+
+**Step A, embedding model:** bge-small only. It was chosen because it accepts longer text (512 tokens), so more of a paragraph stays together. This is a choice, not a measured result.
+
+**Step B, separate opinions (user, 2026-12-27; not built):** a paragraph from a separate or dissenting opinion is labelled as such and never presented as the court's decision. In P. Nallammal, where there is no majority, every paragraph of both opinions is labelled "The judges were divided on part of this case", the joint order is not, and neither opinion is presented as the court's decision. How we know: `DECISIONS.md`, W8.
+
+**Step B, earlier decisions (user, 2026-12-27; not built):** if a paragraph relies on an earlier case, the answer says "relying on" that case, not that this court said it first. Known examples: question 1, paragraph 13 (Rina Devi) and question 8, paragraph 12 (Rajesh Jain).
+
+**Checkpoint C, also planned (user, 2026-12-27; not built):**
+
+- **"How this answer was found" panel**, collapsed by default: the route, the top semantic and BM25 results, the order after RRF and after reranking, the paragraphs sent to the LLM, the verification result of each citation, and the time taken. Real data only.
+- **"Test the verifier" button**, labelled as a demo: it changes one citation of the current answer to a paragraph that does not exist and runs the same verification code, to show that it is caught. The changed answer is never saved as a real answer.
 
 **Everything else below that is not finished is future work.**
 

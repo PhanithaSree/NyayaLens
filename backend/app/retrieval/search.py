@@ -6,6 +6,7 @@ database; `sources.py` finds them.
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Protocol
 
 import numpy as np
 from sqlalchemy import Engine
@@ -32,8 +33,16 @@ class SearchError(Exception):
 @dataclass(frozen=True)
 class ChunkHit:
     chunk_key: str
-    score: float  # Cosine similarity, from -1 to 1. It measures closeness, not legal support.
+    # Cosine similarity (-1 to 1), BM25 or RRF score. Only comparable within one method, and
+    # it measures closeness, not legal support.
+    score: float
     text_sha256: str  # Of the text that was searched, so that a later change is noticed
+
+
+class VectorSearcher(Protocol):
+    """What hybrid search needs. NumPy provides it now; Qdrant could later."""
+
+    def search(self, question: QuestionVector, k: int) -> list[ChunkHit]: ...
 
 
 class NumpyVectorSearcher:
