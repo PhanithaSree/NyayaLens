@@ -1,15 +1,21 @@
 # Progress
 
 - **Current phase:** 1 – Working MVP
-- **Current task:** none. Step A is built and committed (`7861435`), and the evaluation was run once (results below)
+- **Current task:** step C, the API endpoint and the page. **Step B is closed** (no more improvements). Its six live questions were run once: both unanswerable ones were refused correctly, and P. Nallammal shows both judges' views. **The question on Rajendra N. Shah failed:** the court's answer was removed because of a second, altered quote. Raw results: `data/reports/live-answers-20261227T141448Z.json` (not in Git). Small changes after that run were tested only with a fake model
 - **Last finished:** Task 1.5b: exact search and source tracing work for both models as internal backend code, not connected to the API (`DECISIONS.md`, R1–R7, N1–N7 and T1–T6)
-- **Next step:** the plan for step B, then the user's approval. Step A is accepted
+- **Next step:** the user tries step C in the browser
+- **Known limitations of step B** (no more fixes planned):
+  - The AI support check is too lenient. In Claude's opinion (not verified) it called 3 of 8 claims fully supported that were only partly supported
+  - The model often alters or shortens quotes, so good claims are lost. One altered quote removes the whole claim
+  - Signs of an earlier decision are incomplete and sometimes wrong: indented quotations have no quotation marks in the stored text
+  - The note on P. Nallammal was compared with the judgment by a second AI assistant only; no human has checked it. What happened after May 2025 was not checked
+  - The model's speaker, and a claim's meaning, cannot be verified by code. An instruction hidden in a judgment could still influence a claim that has a real quote
 - **Known limitation:** paragraph numbers are unreliable in parts of four judgments. In `2019_14_781_817` and `2023_15_821_840` a citation names the parent paragraph; in `2019_12_768_795` and `2022_4_556_588` it names the wrong paragraph. Only the last one has a stored warning, and the other 46 are not proven free of the problem (`ingestion-recheck-plan.md` section 7, `DECISIONS.md` I6). Source tracing finds the right text and page, but passes the wrong number on
 - **Known limitation:** the stored text is not always letter-perfect. The PDF says "cut off has"; we stored "cut offhas". A search for common cases found 7 in 4 paragraphs of 2 judgments (`2023_15_513_524`, `2025_5_1854_1890`); there may be more. The ingestion rules are frozen (I5), so nothing was changed. It matters if exact quotes are ever shown
-- **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`
-- **Blockers:** Task 1.6 waits for citation-safety steps 3 and 4. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
+- **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`. Step B added `langgraph`, `httpx` and 23 dependencies: now 69 packages, still no known vulnerabilities
+- **Blockers:** Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
 - **Search limitations:** a high score does not prove relevance or legal support, and search returns something even when no judgment has the answer. Tracing shows where a text comes from, not that it supports a statement. Whether the results are relevant has not been measured (Tasks 1.6 and 1.7). No metadata filters or citation verification yet, and no citation may be shown to users
-- **Test status:** backend 589 of 589 pass (2026-12-27); frontend 2 of 2 pass (last run before Task 1.5b)
+- **Test status:** backend 734 of 734 pass (2026-12-27); frontend 2 of 2 pass (last run before Task 1.5b)
 
 ## Completed
 

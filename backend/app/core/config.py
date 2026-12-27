@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -17,6 +18,7 @@ class Settings(BaseSettings):
         env_prefix="NYAYALENS_",
         env_file=BACKEND_DIR / ".env",
         env_file_encoding="utf-8",
+        hide_input_in_errors=True,  # A wrong line in .env must never print the key
     )
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -25,6 +27,8 @@ class Settings(BaseSettings):
     data_dir: Path = PROJECT_DIR / "data"
     # SQLite in Phase 1. A custom address should use an absolute path.
     database_url: str = f"sqlite:///{(PROJECT_DIR / 'data' / 'nyayalens.db').as_posix()}"
+    # Only for answers. Printing it shows asterisks.
+    groq_api_key: SecretStr | None = None
 
 
 @lru_cache

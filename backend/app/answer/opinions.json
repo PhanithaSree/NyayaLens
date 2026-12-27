@@ -1,0 +1,70 @@
+{
+  "note": "Judgments with more than one opinion, from docs/DECISIONS.md, W8. Positions are counted in the database. Whether an opinion agrees was read by Claude, not by a lawyer.",
+  "judgments": {
+    "ESCR010002412019": [
+      {"from_position": 39, "judges": "A.S. Bopanna", "kind": "court"},
+      {"from_position": 55, "judges": "R. Banumathi", "kind": "agreeing"}
+    ],
+    "ESCR010003522019": [
+      {"from_position": 56, "judges": "Sanjiv Khanna and Ranjan Gogoi", "kind": "court"},
+      {"from_position": 79, "judges": "Deepak Gupta", "kind": "agreeing", "detail": "with extra reasons"}
+    ],
+    "ESCR010004452019": [
+      {"from_position": 85, "judges": "R.F. Nariman and Surya Kant", "kind": "court"},
+      {"from_position": 111, "judges": "Sanjiv Khanna", "kind": "dissenting", "detail": "on the sentence, agreeing on the conviction"}
+    ],
+    "ESCR010002732021": [
+      {"from_position": 82, "judges": "R.F. Nariman and B.R. Gavai", "kind": "court"},
+      {"from_position": 163, "judges": "K.M. Joseph", "kind": "partly dissenting", "detail": "on severability"}
+    ],
+    "ESCR010005902022": [
+      {"from_position": 87, "judges": "D.Y. Chandrachud and Surya Kant", "kind": "court"},
+      {"from_position": 358, "judges": "Sanjiv Khanna", "kind": "partly dissenting", "detail": "on who fixes the arbitrators' fee"}
+    ],
+    "ESCR010007532025": [
+      {"from_position": 41, "judges": "Sudhanshu Dhulia", "kind": "divided"},
+      {"from_position": 73, "judges": "Ahsanuddin Amanullah", "kind": "divided"},
+      {"from_position": 121, "judges": "joint order", "kind": "court"}
+    ]
+  },
+  "dissents": {
+    "ESCR010004452019": "Justice Sanjiv Khanna dissented on the sentence, but agreed on the conviction.",
+    "ESCR010002732021": "Justice K.M. Joseph dissented in part, on whether the rules for multi-state cooperative societies could stand without the rest (severability).",
+    "ESCR010005902022": "Justice Sanjiv Khanna dissented in part, on who fixes the arbitrators' fee."
+  },
+  "divided": {
+    "ESCR010007532025": {
+      "summary": "The two judges disagreed on whether the wife was guilty of helping her husband, a public servant. There is no majority on this point. Decided in May 2025. We have not checked what happened after it was sent to the Chief Justice.",
+      "parts": [
+        {
+          "heading": "Both judges accepted that a person who is not a public servant can abet this offence",
+          "quotes": [
+            {"position": 59, "quote": "it is also a settled position of law that a person who is not a public servant still can commit an offence under Section 13(1)(e) and Section 13(2) of the PC Act read with Section 109 of the IPC."},
+            {"position": 107, "quote": "Ultimately, this Court held that the offence under Section 13(1)(e) of the Act can be abetted by a non-public servant."}
+          ]
+        },
+        {
+          "heading": "Justice Sudhanshu Dhulia: the wife is guilty",
+          "quotes": [
+            {"position": 59, "quote": "I am of the opinion that the appellant was an accomplice in the commission of the crime when she allowed Accused No.1 to register the properties in her name."},
+            {"position": 67, "quote": "The Trial Court and the High Court had rightly accepted the prosecution’s case that the appellant knowingly allowed her husband to accumulate illegal wealth in her name and thus, committed an offence under Section 109 of the IPC read with Section 13(1)(e) and Section 13(2) of the PC Act."}
+          ]
+        },
+        {
+          "heading": "Justice Ahsanuddin Amanullah: the wife is not guilty",
+          "quotes": [
+            {"position": 114, "quote": "during the entire trial, the prosecution never took the line of proving that the 2nd Accused was all along aware that the money from which the assets were being bought in her name was obtained through ill-gotten or unlawful sources."},
+            {"position": 116, "quote": "Therefore, we hold that the acts of the 2nd Accused do not fall within the ambit of Section 107 of the IPC and in such circumstances, it would be unsafe to sustain her conviction with the aid of Section 109 of IPC."}
+          ]
+        },
+        {
+          "heading": "Joint order: this appeal goes to the Chief Justice of India for directions",
+          "quotes": [
+            {"position": 122, "quote": "We have authored separate judgments, though we differ only with respect to the appeal arising from SLP (Criminal) No.2127/2024."},
+            {"position": 124, "quote": "Registry to place the relevant papers of the appeal arsing from SLP(Criminal) No.2127/2024, before Hon’ble the Chief Justice of India for appropriate directions."}
+          ]
+        }
+      ]
+    }
+  }
+}

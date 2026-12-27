@@ -524,7 +524,9 @@ def test_the_validator_and_the_citation_code_do_not_know_each_other():
         return names
 
     assert not [name for name in imports("numbering") if name.startswith("app.citation")]
-    others = [p.name for p in APP.iterdir() if p.is_dir() and p.name != "numbering"]
+    # Only the answer step reads the Validator's report (docs/DECISIONS.md, W2 and W3)
+    allowed = {"numbering", "answer"}
+    others = [p.name for p in APP.iterdir() if p.is_dir() and p.name not in allowed]
     for folder in others:
         assert not [name for name in imports(folder) if name.startswith("app.numbering")], folder
 

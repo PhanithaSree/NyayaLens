@@ -340,6 +340,16 @@ Unchanged: `validated` is not a human check, and says nothing about claim suppor
 | W8 | A paragraph from a separate or dissenting opinion is labelled and never presented as the court's decision (step B). In the evaluation, question 12 counts the majority only |
 | W9 | Evaluation: only chunks that contain the answer count. Recall@5, Hit@5 and MRR are reported; unanswerable questions are left out of all three |
 | W10 | Reranker `cross-encoder/ms-marco-MiniLM-L6-v2`, 8-bit quantized, exact revision and checksums in `app/retrieval/reranker.py`. **Fixed before any score:** it reranks the top 20 and returns the best 5, and is not tuned on the evaluation questions. **Result:** mixed, and about 1.2 seconds slower, so it is not part of the default search (user, 2026-12-27). The code stays |
+| W11 | Step B sends at most 10 chunks and about 4,000 tokens. At most two LLM calls: the second is the support check when claims passed, or the repair when none did. It must fit this minute's limit and 7,500 tokens for both calls (reasoning included); otherwise "support not checked" or "not enough evidence" (user, 2026-12-27) |
+| W12 | Personal questions are answered from the judgments, without predicting the user's case. Only empty, too long or clearly non-legal input is stopped (user, 2026-12-27) |
+| W13 | The citation check removes a claim if one of its quotes fails. A claim from a party's argument or a separate opinion must be worded as one and may not be mixed with other evidence; code cannot tell whether the model named the right speaker, so the reader sees "identified by AI, not verified" |
+| W14 | Groq is called directly with `httpx`, one fixed model. Other limits than expected give a warning only. Replies are saved in `data/answer_cache/`, and every check runs again when one is reused |
+| W15 | Only `app/answer/` may read the Validator's report (follows W2 and W3; replaces the report-only rule V4 for this folder) |
+| W16 | Quotes may differ from the stored text in letter case, spaces, the shape of quotation marks and dashes, and "…" at the ends. The stored text is always shown (user, 2026-12-27) |
+| W17 | The AI support check sees only the claims that passed and their quotes. A quote that does not support its claim is removed, and the claim too if no quote is left; "partly" is labelled. It is shown apart from the code check as "AI check, can be wrong" (user, 2026-12-27) |
+| W18 | Code shows "may come from an earlier decision" when a quote is inside quotation marks or follows words such as "this Court observed", whatever the model says (user, 2026-12-27) |
+| W19 | When the model uses P. Nallammal, also in removed claims, a fixed note shows both views, "no majority on this point" and the joint order. Text in `app/answer/opinions.json`, drafted by Claude. **The user accepted it as correct; a second AI assistant compared it with the judgment on the Supreme Court website; no human has checked it yet** (user, 2026-12-27) |
+| W20 | For Manoharan, Rajendra N. Shah and ONGC v. Afcons, one fixed line names the judge who dissented and on what. The AI support check is never shown as "verified" or in green (user, 2026-12-27) |
 
 **W8, how a separate opinion is found.** A line with only a judge's name starts an opinion. Lines such as "Per X, J." belong to the summary before the judgment and must be left out. This finds 6 of the 50 judgments, and a separate search for words such as "my learned brother" finds the same 6. Positions are counted in the database:
 
@@ -348,7 +358,7 @@ Unchanged: `validated` is not a human check, and says nothing about claim suppor
 | Ambalal Sarabhai v. K.S. Infraspace, `ESCR010002412019` | A.S. Bopanna (7–17) | R. Banumathi (17–29, from 55) | Agreeing |
 | Nevada Properties v. State of Maharashtra, `ESCR010003522019` | Sanjiv Khanna, with Ranjan Gogoi (13–30) | Deepak Gupta (31–35, from 79) | Agreeing, with extra reasons |
 | Manoharan v. State, `ESCR010004452019` | R.F. Nariman, with Surya Kant (17–50) | Sanjiv Khanna (50–71, from 111) | **Dissenting on the sentence**, agreeing on the conviction |
-| Union of India v. Rajendra N. Shah, `ESCR010002732021` | R.F. Nariman, with B.R. Gavai (17–77) | K.M. Joseph (77–101, from 163) | **Partly dissenting** |
+| Union of India v. Rajendra N. Shah, `ESCR010002732021` | R.F. Nariman, with B.R. Gavai (17–77) | K.M. Joseph (77–101, from 163) | **Partly dissenting**, on severability |
 | ONGC v. Afcons, `ESCR010005902022` | D.Y. Chandrachud, with Surya Kant (18–127) | Sanjiv Khanna (127–167, from 358) | **Partly dissenting**, on who fixes the fee |
 | P. Nallammal v. State, `ESCR010007532025` | Sudhanshu Dhulia (5–17, from 41) | Ahsanuddin Amanullah (17–37, from 73) | **Judges divided**, no majority on the wife's conviction. The joint order (page 37, from 121) is the court's |
 
