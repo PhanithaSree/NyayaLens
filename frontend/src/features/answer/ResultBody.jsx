@@ -5,15 +5,18 @@ import { STATUS } from "../ask/status";
 import AnswerWithSources from "./AnswerWithSources";
 import Failure from "./Failure";
 import OpinionNote from "./OpinionNote";
-import RemovedPoints from "./RemovedPoints";
 import TracePanel from "./TracePanel";
 import VerifierDemo from "./VerifierDemo";
 
+const NO_DIRECT_ANSWER = "We found no direct answer. These related points may help.";
+const NONE_PASSED = "We found related passages, but no answer passed our checks.";
 const HEADINGS = {
   [STATUS.ANSWERED]: "Answer",
+  [STATUS.RELATED]: NO_DIRECT_ANSWER,
   [STATUS.DIVIDED]: "The judges did not agree",
+  [STATUS.NOT_OUR_CASE]: "We do not have this case",
   [STATUS.NO_ANSWER]: "We found no answer to this in our 50 judgments. So we will not guess.",
-  [STATUS.CLAIMS_FAILED]: "No point passed our checks. So we show none.",
+  [STATUS.CLAIMS_FAILED]: NONE_PASSED,
   [STATUS.RATE_LIMITED]: "The free limit is reached",
   [STATUS.ERROR]: "That did not work",
 };
@@ -21,8 +24,7 @@ const TEXTS = {
   [STATUS.NO_ANSWER]:
     "Only 50 sample judgments are in our database. This does not mean that the law has no answer.",
   [STATUS.CLAIMS_FAILED]:
-    "The AI wrote an answer, but its quotes did not pass our check in code. You can ask in other words.",
-  [STATUS.DIVIDED]: "The AI gave no answer that passed our checks.",
+    "So we show none of it. You can ask in other words, or see below what we found.",
 };
 const OTHER_INPUT = "not_a_question_for_us";
 
@@ -48,10 +50,16 @@ export default function ResultBody({ state, onRetry }) {
   );
 }
 
+function textWithoutPoints(status, answer) {
+  if (status === STATUS.NOT_OUR_CASE) return answer.message;
+  if (status !== STATUS.DIVIDED) return TEXTS[status];
+  return answer.removed.length > 0 ? NONE_PASSED : "The AI gave no answer to this.";
+}
+
 /** @param {{status: string, answer: import("../../api/answerShape").Answer}} props */
 function Findings({ status, answer }) {
   const { points, sources } = numberSources(answer.claims);
-  const removed = answer.removed.length > 0 && <RemovedPoints removed={answer.removed} />;
+  const divided = status === STATUS.DIVIDED;
   return (
     <>
       {/* Our fixed note comes first: with divided judges, one answer alone would mislead */}
@@ -60,16 +68,13 @@ function Findings({ status, answer }) {
       ))}
       {points.length > 0 ? (
         <AnswerWithSources
-          title={status === STATUS.DIVIDED ? "What the AI found" : null}
+          title={divided ? (answer.has_direct_answer ? "What the AI found" : NO_DIRECT_ANSWER) : null}
           points={points}
           sources={sources}
-        >
-          {removed}
-        </AnswerWithSources>
+        />
       ) : (
         <div className="card">
-          <p>{TEXTS[status]}</p>
-          {removed}
+          <p>{textWithoutPoints(status, answer)}</p>
         </div>
       )}
       {answer.warnings.map((warning) => (

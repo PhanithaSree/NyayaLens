@@ -1,5 +1,5 @@
 /** The points in their order and exact wording. Nothing is rewritten here. */
-export default function AnswerCard({ title, points, active, onSource, children }) {
+export default function AnswerCard({ title, points, active, onSource }) {
   return (
     <article className="card answer__card" aria-label="Answer written by AI">
       {title && <h3>{title}</h3>}
@@ -23,7 +23,6 @@ export default function AnswerCard({ title, points, active, onSource, children }
         ))}
       </ul>
       <p className="small soft">Written by AI. Each number links to the court’s own words.</p>
-      {children}
     </article>
   );
 }

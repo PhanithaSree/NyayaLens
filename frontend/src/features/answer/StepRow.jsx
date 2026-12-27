@@ -5,8 +5,7 @@ function stepsOf({ seconds, claims }) {
   const checked = claims.some((claim) => claim.quotes.some((quote) => quote.support !== null));
   return [
     { label: "Search", took: seconds.retrieve },
-    // With a second try, both together
-    { label: "Answer", took: "answer" in seconds ? seconds.answer + (seconds.repair ?? 0) : undefined },
+    { label: "Answer", took: seconds.answer },
     { label: "Quote check", took: seconds.verify },
     // This check can run and still give no result
     { label: "AI check", took: checked ? seconds.support : undefined },

@@ -41,9 +41,10 @@
  * @property {string|null} evidence_id    null: not sent to the AI
  *
  * @typedef {object} Answer
- * @property {"answered"|"not_enough_evidence"|"not_a_question_for_us"} status
+ * @property {"answered"|"not_enough_evidence"|"case_not_indexed"|"not_a_question_for_us"} status
  * @property {string} message
- * @property {Claim[]} claims
+ * @property {Claim[]} claims       The direct answer first
+ * @property {boolean} has_direct_answer  Does a claim answer the question itself? The AI's opinion
  * @property {RemovedClaim[]} removed
  * @property {Note[]} notes
  * @property {Candidate[]} candidates
@@ -111,8 +112,9 @@ const candidate = shape({
   evidence_id: orNull(text),
 });
 const answer = shape({
-  status: oneOf("answered", "not_enough_evidence", "not_a_question_for_us"),
+  status: oneOf("answered", "not_enough_evidence", "case_not_indexed", "not_a_question_for_us"),
   message: text,
+  has_direct_answer: flag,
   claims: listOf(shape({ claim: text, support: SUPPORT, quotes: listOf(quote) })),
   removed: listOf(shape({ reasons: listOf(text) })),
   notes: listOf(note),

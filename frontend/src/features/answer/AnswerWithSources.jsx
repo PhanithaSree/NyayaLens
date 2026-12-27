@@ -4,7 +4,7 @@ import AnswerCard from "./AnswerCard";
 import SourceCard from "./SourceCard";
 
 /** The answer on the left, the court's words on the right. A number leads to its source. */
-export default function AnswerWithSources({ title, points, sources, children }) {
+export default function AnswerWithSources({ title, points, sources }) {
   const [active, setActive] = useState(null);
   const cards = useRef(new Map());
 
@@ -17,9 +17,7 @@ export default function AnswerWithSources({ title, points, sources, children }) 
 
   return (
     <div className="answer">
-      <AnswerCard title={title} points={points} active={active} onSource={showSource}>
-        {children}
-      </AnswerCard>
+      <AnswerCard title={title} points={points} active={active} onSource={showSource} />
       <section className="sources" aria-labelledby="sources-title">
         <h3 id="sources-title">Sources</h3>
         {sources.map((quote, index) => (

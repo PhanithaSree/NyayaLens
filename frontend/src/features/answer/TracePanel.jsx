@@ -1,4 +1,4 @@
-import { placeText, pointWording } from "../../utils/answerText";
+import { groupReasons, placeText, removedText } from "../../utils/answerText";
 import SearchResults from "./SearchResults";
 import StepRow from "./StepRow";
 import "./trace.css";
@@ -19,14 +19,13 @@ export default function TracePanel({ answer, sources }) {
       <p className="small soft">
         Total {total.toFixed(2)} s. AI calls for this answer: {answer.llm_calls}, tokens: {tokens}.
         {answer.from_cache && " A saved AI reply was used, and the quotes were checked again."}
-        {"repair" in answer.seconds && " No point passed at first, so the AI got a second try."}
       </p>
 
       {answer.candidates.length > 0 && <SearchResults candidates={answer.candidates} />}
 
       {sources.length + answer.removed.length > 0 && (
         <>
-          <h3>Result of the quote check</h3>
+          <h3>Result of our checks</h3>
           <ul className="small">
             {sources.map((quote, index) => (
               <li key={index}>
@@ -34,10 +33,18 @@ export default function TracePanel({ answer, sources }) {
                 {placeText(quote)})
               </li>
             ))}
-            {answer.removed.map((point, index) => (
-              <li key={`removed-${index}`}>Removed: {pointWording(point.reasons.join(" "))}</li>
-            ))}
           </ul>
+          {/* Only reasons: a removed point can hold an invented name or number */}
+          {answer.removed.length > 0 && (
+            <>
+              <p className="small">{removedText(answer.removed)}.</p>
+              <ul className="small">
+                {groupReasons(answer.removed).map((reason) => (
+                  <li key={reason}>{reason}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       )}
     </details>

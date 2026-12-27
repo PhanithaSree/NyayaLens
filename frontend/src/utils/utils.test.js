@@ -24,10 +24,8 @@ const CHANGED = "The AI changed or shortened the quote, so it does not match.";
 test("says how many points were removed, and groups the reasons", () => {
   const other = "It mixed different speakers or opinions in one claim.";
   const removed = [{ reasons: [other] }, { reasons: [CHANGED, CHANGED] }, { reasons: [CHANGED] }];
-  expect(removedText([{ reasons: [CHANGED] }])).toBe(
-    "1 point was removed because its quote failed our check",
-  );
-  expect(removedText(removed)).toBe("3 points were removed because they failed our checks");
+  expect(removedText([{ reasons: [CHANGED] }])).toBe("1 point was removed");
+  expect(removedText(removed)).toBe("3 points were removed");
   expect(groupReasons(removed)).toEqual([
     "2 points: the AI changed or shortened the quote, so it does not match.",
     "1 point: it mixed different speakers or opinions in one point.",

@@ -8,7 +8,7 @@ import App from "./App";
 import { EXAMPLES } from "./features/ask/questions";
 
 const NO_ANSWER = {
-  ...{ status: "not_enough_evidence", message: "", claims: [], removed: [], notes: [] },
+  ...{ status: "not_enough_evidence", message: "", claims: [], has_direct_answer: false, removed: [], notes: [] },
   ...{ candidates: [], warnings: [], seconds: {}, llm_calls: 0, from_cache: true },
   usage: { prompt_tokens: 0, completion_tokens: 0 },
 };

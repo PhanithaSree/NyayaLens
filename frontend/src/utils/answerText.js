@@ -27,16 +27,9 @@ export function numberSources(claims) {
   return { points, sources };
 }
 
-const FAILED_QUOTE = /^The AI changed or shortened the quote/;
-
-/** "1 point was removed because its quote failed our check" */
-export function removedText(removed) {
-  const one = removed.length === 1;
-  const byQuote = removed.every(({ reasons }) => reasons.every((text) => FAILED_QUOTE.test(text)));
-  const [whose, they] = one ? ["its quote", "it"] : ["their quotes", "they"];
-  const why = byQuote ? `${whose} failed our check` : `${they} failed our checks`;
-  return `${plural(removed.length, "point")} ${one ? "was" : "were"} removed because ${why}`;
-}
+/** "2 points were removed". The reasons follow in a list. */
+export const removedText = ({ length }) =>
+  `${plural(length, "point")} ${length === 1 ? "was" : "were"} removed`;
 
 /** Equal reasons together, the most frequent first: "4 points: the AI changed ..." */
 export function groupReasons(removed) {

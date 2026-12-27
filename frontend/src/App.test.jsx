@@ -64,6 +64,7 @@ const CANDIDATE = {
 const ANSWER = {
   status: "answered",
   message: "Checked claims: 1.",
+  has_direct_answer: true,
   claims: [{ claim: "A tenant must pay.", support: "full", quotes: [QUOTE] }],
   notes: [],
   removed: [],
@@ -74,7 +75,9 @@ const ANSWER = {
   llm_calls: 2,
   from_cache: false,
 };
-const NOTHING = { status: "not_enough_evidence", claims: [] };
+const NOTHING = { status: "not_enough_evidence", claims: [], has_direct_answer: false };
+
+const NONE_PASSED = "We found related passages, but no answer passed our checks.";
 
 const askExample = () => {
   render(<App />, { wrapper: StrictMode }); // As in main.jsx
@@ -166,7 +169,7 @@ test("an unknown page is not guessed", async () => {
   expect(screen.getByText(/did not check if this quote supports/)).toBeTruthy();
 });
 
-test("warnings are always visible, and removed points are explained", async () => {
+test("warnings are always visible, and removed points only in the panel below", async () => {
   const reasons = ["The AI changed or shortened the quote, so it does not match."];
   const earlier = "May come from an earlier decision (found by code)";
   const quote = { ...QUOTE, opinion_label: "One judge", speaker_note: `${earlier}. The AI said: X` };
@@ -179,8 +182,11 @@ test("warnings are always visible, and removed points are explained", async () =
     expect(shown.className).toContain("doubt");
     expect(shown.closest("details")).toBeNull();
   }
-  expect(screen.getByText(/2 points were removed because their quotes failed our check/)).toBeTruthy();
-  expect(screen.getByText(/^2 points: the AI changed/)).toBeTruthy();
+  const panel = screen.getByText("How this answer was found").closest("details");
+  expect(panel.open).toBe(false);
+  for (const text of ["2 points were removed.", /^2 points: the AI changed/]) {
+    expect(screen.getByText(text).closest("details")).toBe(panel); // The only place
+  }
   expect(document.body.textContent).not.toMatch(/claim/i);
 });
 
@@ -194,6 +200,27 @@ test("divided: one card for each judge, the rest below", async () => {
     "Justice Q",
   ]);
   expect(within(note).getByText("Both judges accepted X").closest("details")).toBeTruthy();
+});
+
+test("divided: says when no point passed, and counts them only in the panel", async () => {
+  ask({ ...NOTHING, notes: [NOTE], removed: [{ reasons: ["It does not match."] }] });
+  await title("The judges did not agree");
+  expect(screen.getByText(NONE_PASSED).closest("details")).toBeNull();
+  const count = screen.getByText("1 point was removed.");
+  expect(count.closest("details").textContent).toContain("How we searched");
+});
+
+test("related: keeps the points when none is a direct answer", async () => {
+  ask({ has_direct_answer: false });
+  await title("We found no direct answer. These related points may help.");
+  expect(screen.getByRole("article", { name: "Answer written by AI" })).toBeTruthy();
+});
+
+test("notOurCase: names the case that we do not have", async () => {
+  const message = "We do not have “A v. B” in our database.";
+  ask({ ...NOTHING, status: "case_not_indexed", message });
+  await title("We do not have this case");
+  expect(screen.getByText(message)).toBeTruthy();
 });
 
 test("divided: the note comes before what the AI found", async () => {
@@ -219,8 +246,8 @@ test("noAnswer: gives the reason of the backend for other input", async () => {
 
 test("claimsFailed: says that no claim passed", async () => {
   ask({ ...NOTHING, removed: [{ reasons: ["It does not match."] }] });
-  await title(/No point passed our checks/);
-  expect(screen.getByText(/1 point was removed because it failed our checks/)).toBeTruthy();
+  await title(NONE_PASSED);
+  expect(screen.getByText("1 point was removed.").closest("details")).toBeTruthy();
 });
 
 test("rateLimited: counts down and never asks again by itself", async () => {
@@ -279,7 +306,6 @@ test("the panel is closed at first and shows the four steps with their times", a
     "✓Quote check: 0.01 s",
     "✓AI check: 0.50 s",
   ]);
-  expect(within(panel).queryByText(/second try/)).toBeNull();
   expect(within(panel).getByText("not in top 50")).toBeTruthy();
 });
 
