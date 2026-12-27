@@ -18,9 +18,17 @@ from langsmith import tracing_context
 
 from app.answer.cache import ReplyCache
 from app.answer.evidence import Evidence, ParagraphNumbers
-from app.answer.groq import TOKENS_PER_MINUTE, ModelError, ModelReply, NoKey, ReplyForm
+from app.answer.groq import TOKENS_PER_MINUTE, ModelError, ModelReply, NoKey, RateLimited, ReplyForm
 from app.answer.prompt import Messages, first_messages, repair_messages, support_messages
-from app.answer.schemas import Answer, DividedNote, ModelAnswer, ModelClaim, SupportReply, Usage
+from app.answer.schemas import (
+    Answer,
+    Candidate,
+    DividedNote,
+    ModelAnswer,
+    ModelClaim,
+    SupportReply,
+    Usage,
+)
 from app.answer.support import apply_support
 from app.answer.verify import ReadParagraph, Verified, verify
 
@@ -46,6 +54,7 @@ class State(TypedDict, total=False):
     question: str
     refusal: str | None
     evidence: list[Evidence]
+    candidates: list[Candidate]
     replies: list[tuple[Messages, int, ModelAnswer]]
     verified: Verified
     error: str | None
@@ -54,6 +63,7 @@ class State(TypedDict, total=False):
     usage: Usage
     remaining_tokens: int
     warnings: list[str]
+    retry_after: int | None
     seconds: dict[str, float]
     result: Answer
 
@@ -62,7 +72,7 @@ class State(TypedDict, total=False):
 class Parts:
     """Everything the flow needs from outside, so tests can use small replacements."""
 
-    find_evidence: Callable[[str], list[Evidence]]
+    find_evidence: Callable[[str], tuple[list[Evidence], list[Candidate]]]
     ask_model: Callable[[Messages, int, ReplyForm], ModelReply]
     count_tokens: Callable[[str], int]
     read_paragraph: ReadParagraph
@@ -151,7 +161,8 @@ class AnswerFlow:
         return {"refusal": refuse(state["question"])}
 
     def _retrieve(self, state: State) -> State:
-        return {"evidence": self._parts.find_evidence(state["question"])}
+        evidence, candidates = self._parts.find_evidence(state["question"])
+        return {"evidence": evidence, "candidates": candidates}
 
     def _answer(self, state: State) -> State:
         if not state["evidence"]:
@@ -192,7 +203,8 @@ class AnswerFlow:
         except NoKey as error:
             return None, {"error": str(error)}
         except ModelError as error:
-            return None, {"llm_calls": calls, "error": str(error)}
+            seconds = error.seconds if isinstance(error, RateLimited) else None
+            return None, {"llm_calls": calls, "error": str(error), "retry_after": seconds}
         remaining = reply.remaining_tokens
         if remaining is None:
             remaining = state["remaining_tokens"] - reply.usage.total
@@ -282,6 +294,8 @@ class AnswerFlow:
             removed=state["verified"].removed,
             notices=NOTICES,
             warnings=state["warnings"],
+            candidates=state.get("candidates", []),
+            retry_after=state.get("retry_after"),
             llm_calls=state["llm_calls"],
             from_cache=state["from_cache"],
             usage=state["usage"],

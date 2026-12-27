@@ -73,7 +73,7 @@ The embedder uses ONNX Runtime, not PyTorch (decision V2).
 |---|---|
 | **Implemented and tested** | SQLite with SQLAlchemy and Alembic; PDF ingestion; chunking; ONNX Runtime embeddings in `.npz` files; NumPy exact search (`NumpyVectorSearcher`) and source tracing (`trace_hits`), both internal and not yet connected to the API; paragraph review list with invalidation log (`app/citation/`), also internal; number Validator (`app/numbering/`), report only; basic FastAPI app (health check, request IDs); React skeleton |
 | **Approved, not implemented** | Groq connection; selected LangChain parts; answer workflow in plain Python; the rest of citation safety (opinion parts, screening, citation builder and check); research API and chat page |
-| **Built for version 1** (`DECISIONS.md`, W4–W15) | BM25, RRF, a reranker (not in the default); LangGraph flow, citation check and Groq client in `app/answer/` (not connected to the API) |
+| **Built for version 1** (`DECISIONS.md`, W4–W15) | BM25, RRF, a reranker (not in the default); LangGraph flow, citation check and Groq client in `app/answer/` (`POST /api/answers` and `POST /api/verifier-demo`, this computer only) |
 | **Deferred** | Qdrant; PostgreSQL and pgvector; MMR and query rewriting |
 | **Rejected** | ChromaDB; Sentence Transformers with PyTorch for embedding; LangSmith as a service; a local LLM in the MVP |
 

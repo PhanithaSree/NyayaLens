@@ -74,7 +74,9 @@ class ModelError(Exception):
 
 
 class RateLimited(ModelError):
-    pass
+    def __init__(self, message: str, seconds: int | None = None) -> None:
+        super().__init__(message)
+        self.seconds = seconds
 
 
 class NoKey(ModelError):
@@ -142,7 +144,7 @@ def _error(response: httpx.Response) -> ModelError:
     if status == 429:
         wait = _whole_number(response.headers.get("retry-after"))
         when = f"Please try again in {wait_text(wait)}." if wait else "Please try again later."
-        return RateLimited(f"The free limit of the AI service is used up for now. {when}")
+        return RateLimited(f"The free limit of the AI service is used up for now. {when}", wait)
     if status in (401, 403):
         return ModelError("Groq refused the key. Check NYAYALENS_GROQ_API_KEY in backend/.env.")
     if status == 413:

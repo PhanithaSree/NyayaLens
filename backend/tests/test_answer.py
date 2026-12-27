@@ -75,7 +75,7 @@ def make_flow(
     }
     return AnswerFlow(
         Parts(
-            find_evidence=lambda question: evidence,
+            find_evidence=lambda question: (evidence, []),
             ask_model=model,
             count_tokens=count_tokens,
             read_paragraph=lambda cnr, position: stored.get((cnr, position)),
@@ -186,10 +186,11 @@ def test_no_evidence_gives_no_claims(tmp_path):
 
 
 def test_the_rate_limit_is_shown_and_not_saved(tmp_path):
-    model = FakeModel(RateLimited("Please try again in 12 seconds."), GOOD_REPLY, FULL)
+    model = FakeModel(RateLimited("Please try again in 12 seconds.", 12), GOOD_REPLY, FULL)
     flow = make_flow(tmp_path, model)
     answer = flow.run(QUESTION)
     assert (answer.status, answer.message) == ("unavailable", "Please try again in 12 seconds.")
+    assert answer.retry_after == 12
     assert flow.run(QUESTION).status == "answered"
 
 
@@ -396,7 +397,7 @@ def test_the_paragraph_is_read_from_the_database(tmp_path):
     from test_db import make_judgment as db_judgment
     from test_db import make_paragraph as db_paragraph
 
-    from app.answer.__main__ import read_paragraph
+    from app.answer.loading import read_paragraph
     from app.db.models import Base
     from app.db.session import create_db_engine
 

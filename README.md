@@ -2,7 +2,7 @@
 
 An evidence-grounded research assistant for Indian Supreme Court judgments.
 
-> **Status: early development.** Three commands load 50 sample judgments into a local database, split them into chunks, and create their embeddings. Exact vector search works in the backend code, and its results can be traced to the original paragraphs. Neither is connected to the API or the UI, and the quality of the results has not been measured. There is no LLM and no legal content in the UI yet.
+> **Status: early development.** Ask a legal question on the page, and get quotes from 50 sample Supreme Court judgments. Code checks that every quote is really in the judgment. An AI writes the summaries, and nobody has verified them. It runs on your own computer only.
 
 NyayaLens is a research tool, not a substitute for qualified legal advice.
 
@@ -33,7 +33,7 @@ The `alembic` command creates the SQLite database, `data/nyayalens.db`. Run it a
 
 Open <http://localhost:5173>. API documentation is at <http://127.0.0.1:8000/docs>.
 
-Settings are optional. To change them, copy `backend/.env.example` to `backend/.env`.
+Settings are optional, except for answers: they need a key of the free plan of [Groq](https://console.groq.com). Copy `backend/.env.example` to `backend/.env` and add the line `NYAYALENS_GROQ_API_KEY=your-key`. Your question and the matching passages are sent to Groq. Answers also need the judgments, chunks and `bge-small-512-v1` embeddings from the steps below.
 
 ## Load the sample judgments
 

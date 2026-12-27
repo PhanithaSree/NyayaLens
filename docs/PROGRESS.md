@@ -1,7 +1,7 @@
 # Progress
 
 - **Current phase:** 1 – Working MVP
-- **Current task:** step C, the API endpoint and the page. **Step B is closed** (no more improvements). Its six live questions were run once: both unanswerable ones were refused correctly, and P. Nallammal shows both judges' views. **The question on Rajendra N. Shah failed:** the court's answer was removed because of a second, altered quote. Raw results: `data/reports/live-answers-20261227T141448Z.json` (not in Git). Small changes after that run were tested only with a fake model
+- **Current task:** step C, the API endpoint and the page, is built, and the user tried it in the browser and accepted it as a safe point. A new design is next. Tested in a real browser with saved AI replies, without calls to Groq. **Step B is closed** (no more improvements). Its six live questions were run once: both unanswerable ones were refused correctly, and P. Nallammal shows both judges' views. **The question on Rajendra N. Shah failed:** the court's answer was removed because of a second, altered quote. Raw results: `data/reports/live-answers-20261227T141448Z.json` (not in Git). Small changes after that run were tested only with a fake model
 - **Last finished:** Task 1.5b: exact search and source tracing work for both models as internal backend code, not connected to the API (`DECISIONS.md`, R1–R7, N1–N7 and T1–T6)
 - **Next step:** the user tries step C in the browser
 - **Known limitations of step B** (no more fixes planned):
@@ -15,7 +15,7 @@
 - **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`. Step B added `langgraph`, `httpx` and 23 dependencies: now 69 packages, still no known vulnerabilities
 - **Blockers:** Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
 - **Search limitations:** a high score does not prove relevance or legal support, and search returns something even when no judgment has the answer. Tracing shows where a text comes from, not that it supports a statement. Whether the results are relevant has not been measured (Tasks 1.6 and 1.7). No metadata filters or citation verification yet, and no citation may be shown to users
-- **Test status:** backend 734 of 734 pass (2026-12-27); frontend 2 of 2 pass (last run before Task 1.5b)
+- **Test status:** backend 752 of 752 and frontend 13 of 13 pass (2026-12-27)
 
 ## Completed
 

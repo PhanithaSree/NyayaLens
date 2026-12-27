@@ -4,7 +4,7 @@ from datetime import date
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, computed_field
 
 
 class _Strict(BaseModel):
@@ -77,6 +77,7 @@ class ShownQuote(_Strict):
     support: Support | None = None  # None: not checked by the model
     support_reason: str = ""
 
+    @computed_field
     @property
     def place(self) -> str:
         return place_text(self.paragraph_number, self.pdf_page, self.pdf_page_end)
@@ -86,6 +87,7 @@ class ShownClaim(_Strict):
     claim: str  # Written by the model, so it is shown below the quotes as "AI summary"
     quotes: list[ShownQuote]
 
+    @computed_field
     @property
     def support(self) -> Support | None:
         """The best result of its quotes. Quotes without support were removed before."""
@@ -127,6 +129,19 @@ class RemovedClaim(_Strict):
     reasons: list[str]
 
 
+class Candidate(_Strict):
+    """One search result, for the panel "How this answer was found"."""
+
+    judgment_title: str
+    place: str
+    more_paragraphs: int  # A chunk can hold several paragraphs. The place is of the first
+    beginning: str
+    semantic_rank: int | None  # None: not among the 50 best of this search
+    bm25_rank: int | None
+    final_rank: int  # After joining both searches (RRF)
+    evidence_id: str | None  # None: not sent to the model
+
+
 class Usage(_Strict):
     prompt_tokens: int = 0
     completion_tokens: int = 0  # Includes the reasoning tokens
@@ -152,6 +167,8 @@ class Answer(_Strict):
     removed: list[RemovedClaim] = []  # From the last attempt, for the count and for checking
     notices: list[str]
     warnings: list[str] = []
+    candidates: list[Candidate] = []
+    retry_after: int | None = None  # Seconds, when the free limit is used up
     llm_calls: int = 0
     from_cache: bool = False
     usage: Usage = Usage()

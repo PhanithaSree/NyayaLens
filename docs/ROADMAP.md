@@ -19,7 +19,7 @@ Existing 50 judgments only. The user approves after each of A, B, C and D, not a
 
 **Step B, earlier decisions (user, 2026-12-27; built, waiting for review):** if a paragraph relies on an earlier case, the answer says "relying on" that case, not that this court said it first. Known examples: question 1, paragraph 13 (Rina Devi) and question 8, paragraph 12 (Rajesh Jain).
 
-**Checkpoint C, also planned (user, 2026-12-27; not built):**
+**Checkpoint C, also planned (user, 2026-12-27; built; the user tried it and it works):**
 
 - **"How this answer was found" panel**, collapsed by default: the route, the top semantic and BM25 results, the order after RRF and after reranking, the paragraphs sent to the LLM, the verification result of each citation, and the time taken. Real data only.
 - **"Test the verifier" button**, labelled as a demo: it changes one citation of the current answer to a paragraph that does not exist and runs the same verification code, to show that it is caught. The changed answer is never saved as a real answer.
