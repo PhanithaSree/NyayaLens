@@ -13,7 +13,7 @@ from app.core.config import Settings
 
 KEY = "gsk_test_not_a_real_key"
 MESSAGES = [{"role": "user", "content": "private words"}]
-CLAIMS = {"claims": [{"claim": "A.", "quotes": []}]}
+CLAIMS = {"claims": [{"claim": "A.", "direct": True, "quotes": []}]}
 
 
 def body(content: object = CLAIMS, finish: str = "stop") -> dict:

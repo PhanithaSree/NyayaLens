@@ -1,10 +1,10 @@
 """The steps from a question to a checked answer:
 
-route -> retrieve -> answer -> verify --> support --> finish    (claims passed)
-                                 ^   |--> repair --> verify     (no claim passed)
-                                 |___|--> fallback              (still no claim)
+route -> retrieve -> answer -> verify -> support -> finish
+  |                               |         |
+  |-------------------------------|---------|--> fallback    (nothing to show)
 
-The support check and the repair are the second LLM call, so a question gets one of them at most.
+The second LLM call is the support check, and nothing else. A failed claim is not written again.
 """
 
 import re
@@ -19,25 +19,28 @@ from langsmith import tracing_context
 from app.answer.cache import ReplyCache
 from app.answer.evidence import Evidence, ParagraphNumbers
 from app.answer.groq import TOKENS_PER_MINUTE, ModelError, ModelReply, NoKey, RateLimited, ReplyForm
-from app.answer.prompt import Messages, first_messages, repair_messages, support_messages
+from app.answer.named_case import NamedCases
+from app.answer.prompt import Messages, first_messages, support_messages
 from app.answer.schemas import (
     Answer,
     Candidate,
     DividedNote,
     ModelAnswer,
-    ModelClaim,
+    PickedAnswer,
+    ShownClaim,
     SupportReply,
     Usage,
 )
+from app.answer.sentences import insert_quotes
 from app.answer.support import apply_support
-from app.answer.verify import ReadParagraph, Verified, verify
+from app.answer.verify import ReadParagraph, Verified, tidy, verify
 
 MAX_QUESTION_LENGTH = 1000  # Characters
 MAX_LLM_CALLS = 2
 FIRST_MAX_TOKENS = 2000  # Of the reply, including the reasoning
-REPAIR_MAX_TOKENS = 1000
 SUPPORT_MAX_TOKENS = 1000
 MAX_TOKENS_OF_BOTH_CALLS = 7500
+CONCLUSIONS = (2, 1, 0)  # For each claim. Fewer, if the check would not fit into the limit
 FORMAT_TOKENS = 300  # Roughly what the chat format and the answer schema add to a request
 
 NOTICES = [
@@ -46,8 +49,12 @@ NOTICES = [
     " We did not check that it proves the claim. The separate AI check of that can be wrong.",
     "Answers cover the indexed judgments only, not Acts or other judgments.",
 ]
+FEWER_CONCLUSIONS = (
+    "The free limit left little room, so the AI check compared fewer of the court's conclusions."
+)
 NOTHING_FOUND = "Not enough evidence: we found no answer to this in the indexed judgments."
-NONE_PASSED = "Not enough evidence: we found related passages, but no claim passed our checks."
+NONE_PASSED = "Not enough evidence: we found related passages, but no answer passed our checks."
+NOT_OURS = "We do not have {} in our database, so we do not answer from another case."
 
 
 class State(TypedDict, total=False):
@@ -55,7 +62,9 @@ class State(TypedDict, total=False):
     refusal: str | None
     evidence: list[Evidence]
     candidates: list[Candidate]
-    replies: list[tuple[Messages, int, ModelAnswer]]
+    cases: NamedCases
+    picked: PickedAnswer  # The model's reply, for the cache
+    answer: ModelAnswer | None  # What the model claimed, with the text of its sentences
     verified: Verified
     error: str | None
     llm_calls: int
@@ -72,7 +81,9 @@ class State(TypedDict, total=False):
 class Parts:
     """Everything the flow needs from outside, so tests can use small replacements."""
 
-    find_evidence: Callable[[str], tuple[list[Evidence], list[Candidate]]]
+    find_cases: Callable[[str], NamedCases]
+    find_evidence: Callable[[str, frozenset[str]], tuple[list[Evidence], list[Candidate]]]
+    find_conclusions: Callable[[str, str], list[str]]  # Of the court, by CNR and claim
     ask_model: Callable[[Messages, int, ReplyForm], ModelReply]
     count_tokens: Callable[[str], int]
     read_paragraph: ReadParagraph
@@ -121,17 +132,17 @@ class AnswerFlow:
         graph = StateGraph(State)
         for name in (
             *("route", "retrieve", "answer", "verify"),
-            *("support", "repair", "finish", "fallback"),
+            *("support", "finish", "fallback"),
         ):
             graph.add_node(f"{name}_step", _timed(name, getattr(self, f"_{name}")))
         graph.add_edge(START, "route_step")
         graph.add_conditional_edges(
-            "route_step", lambda s: "fallback_step" if s["refusal"] else "retrieve_step"
+            "route_step",
+            lambda s: "fallback_step" if s["refusal"] or s["cases"].missing else "retrieve_step",
         )
         graph.add_edge("retrieve_step", "answer_step")
         graph.add_edge("answer_step", "verify_step")
         graph.add_conditional_edges("verify_step", self._after_verify)
-        graph.add_edge("repair_step", "verify_step")
         graph.add_conditional_edges(
             "support_step", lambda s: "finish_step" if s["verified"].kept else "fallback_step"
         )
@@ -142,7 +153,8 @@ class AnswerFlow:
     def run(self, question: str) -> Answer:
         start: State = {
             "question": question.strip(),
-            "replies": [],
+            "cases": NamedCases(),
+            "answer": None,
             "verified": Verified([], []),
             "error": None,
             "llm_calls": 0,
@@ -158,36 +170,23 @@ class AnswerFlow:
         return state["result"].model_copy(update={"seconds": state["seconds"]})
 
     def _route(self, state: State) -> State:
-        return {"refusal": refuse(state["question"])}
+        refusal = refuse(state["question"])
+        if refusal:
+            return {"refusal": refusal}
+        return {"refusal": None, "cases": self._parts.find_cases(state["question"])}
 
     def _retrieve(self, state: State) -> State:
-        evidence, candidates = self._parts.find_evidence(state["question"])
+        evidence, candidates = self._parts.find_evidence(state["question"], state["cases"].cnrs)
         return {"evidence": evidence, "candidates": candidates}
 
     def _answer(self, state: State) -> State:
         if not state["evidence"]:
             return {}
-        return self._ask(
-            state, first_messages(state["question"], state["evidence"]), FIRST_MAX_TOKENS
-        )
-
-    def _repair(self, state: State) -> State:
-        reply = self._ask(state, self._repair_messages(state), REPAIR_MAX_TOKENS)
-        if "error" in reply:  # Nothing unchecked is shown, only why there was no second try
-            reply["warnings"] = [*state["warnings"], f"The second try failed: {reply['error']}"]
-        return reply
-
-    def _repair_messages(self, state: State) -> Messages:
-        _, _, failed = state["replies"][-1]
-        return repair_messages(
-            state["question"], failed, state["verified"].removed, state["evidence"]
-        )
-
-    def _ask(self, state: State, messages: Messages, max_tokens: int) -> State:
-        """Asks for claims, and adds them to the replies."""
-        reply, update = self._call(state, messages, max_tokens, ModelAnswer)
+        messages = first_messages(state["question"], state["evidence"])
+        reply, update = self._call(state, messages, FIRST_MAX_TOKENS, PickedAnswer)
         if reply is not None:
-            update["replies"] = [*state["replies"], (messages, max_tokens, reply)]
+            update["answer"] = insert_quotes(reply, state["evidence"])
+            update["picked"] = reply
         return update
 
     def _call(self, state: State, messages: Messages, max_tokens: int, form: ReplyForm):
@@ -216,34 +215,46 @@ class AnswerFlow:
         }
 
     def _verify(self, state: State) -> State:
-        if state["error"] or not state["replies"]:
+        answer = state["answer"]
+        if answer is None:
             return {}
-        _, _, reply = state["replies"][-1]
         verified = verify(
-            reply,
+            answer,
             state["question"],
             state["evidence"],
             self._parts.read_paragraph,
             self._parts.numbers,
+            state["cases"].cnrs,
         )
         # A failed answer is never saved. "The evidence does not answer it" is not a failure
-        if verified.kept or (not reply.claims and len(state["replies"]) == 1):
-            for messages, max_tokens, answer in state["replies"]:
-                self._parts.cache.save(messages, max_tokens, answer)
+        if verified.kept or not answer.claims:
+            messages = first_messages(state["question"], state["evidence"])
+            self._parts.cache.save(messages, FIRST_MAX_TOKENS, state["picked"])
         return {"verified": verified}
 
     def _after_verify(
         self, state: State
-    ) -> Literal["support_step", "repair_step", "finish_step", "fallback_step"]:
-        first_try = len(state["replies"]) == 1 and not state["error"]
-        if state["verified"].kept:
-            messages = support_messages(state["verified"].kept)
-            fits = first_try and self._fits(state, messages, SUPPORT_MAX_TOKENS, SupportReply)
-            return "support_step" if fits else "finish_step"
-        if first_try and state["verified"].removed:
-            if self._fits(state, self._repair_messages(state), REPAIR_MAX_TOKENS, ModelAnswer):
-                return "repair_step"
-        return "fallback_step"
+    ) -> Literal["support_step", "finish_step", "fallback_step"]:
+        if not state["verified"].kept:
+            return "fallback_step"
+        return "support_step" if self._support_messages(state) else "finish_step"
+
+    def _support_messages(self, state: State) -> tuple[Messages, bool] | None:
+        """The request for the AI check, and whether it has all conclusions. None: no room left."""
+        for most in CONCLUSIONS:
+            messages = support_messages(
+                state["verified"].kept, lambda claim, most=most: self._conclusions(claim)[:most]
+            )
+            if self._fits(state, messages, SUPPORT_MAX_TOKENS, SupportReply):
+                return messages, most == CONCLUSIONS[0]
+        return None
+
+    def _conclusions(self, claim: ShownClaim) -> list[str]:
+        # A separate opinion may differ from the court, so there is nothing to compare
+        if any(quote.opinion_label for quote in claim.quotes):
+            return []
+        cnrs = dict.fromkeys(quote.cnr for quote in claim.quotes)
+        return [s for cnr in cnrs for s in self._parts.find_conclusions(cnr, claim.claim)]
 
     def _fits(self, state: State, messages: Messages, max_tokens: int, form: ReplyForm) -> bool:
         """Does a second call fit into this minute's limit, and into the limit per question?"""
@@ -257,7 +268,9 @@ class AnswerFlow:
     def _support(self, state: State) -> State:
         """The AI check. If it fails, the claims stay and are shown as "support not checked"."""
         verified = state["verified"]
-        messages = support_messages(verified.kept)
+        messages, complete = self._support_messages(state)
+        if not complete:
+            state = {**state, "warnings": [*state["warnings"], FEWER_CONCLUSIONS]}
         reply, update = self._call(state, messages, SUPPORT_MAX_TOKENS, SupportReply)
         if reply is None:
             warning = f"The AI check did not work: {update.pop('error')}"
@@ -265,26 +278,33 @@ class AnswerFlow:
         self._parts.cache.save(messages, SUPPORT_MAX_TOKENS, reply)
         checked = apply_support(verified.kept, reply)
         removed = [*verified.removed, *checked.removed]
+        update.setdefault("warnings", state["warnings"])
         return {**update, "verified": Verified(checked.kept, removed)}
 
     def _finish(self, state: State) -> State:
+        state = {**state, "verified": tidy(state["verified"])}
         kept, removed = state["verified"].kept, len(state["verified"].removed)
         message = f"Checked claims: {len(kept)}."
         if removed:
-            message += f" {removed} more failed our checks and {_was(removed)} removed."
+            message += f" {removed} more {_was(removed)} removed."
         return {"result": self._result(state, "answered", message)}
 
     def _fallback(self, state: State) -> State:
         if state["refusal"]:
             return {"result": self._result(state, "not_a_question_for_us", state["refusal"])}
-        if state["error"] and not state["replies"]:
+        if state["cases"].missing:
+            names = " and ".join(f"“{name}”" for name in state["cases"].missing)
+            return {"result": self._result(state, "case_not_indexed", NOT_OURS.format(names))}
+        if state["error"] and state["answer"] is None:
             return {"result": self._result(state, "unavailable", state["error"])}
-        message = NONE_PASSED if _claims(state) else NOTHING_FOUND
+        claimed = state["answer"] is not None and state["answer"].claims
+        message = NONE_PASSED if claimed else NOTHING_FOUND
         return {"result": self._result(state, "not_enough_evidence", message)}
 
     def _result(self, state: State, status: str, message: str) -> Answer:
         # Also when every claim was removed: the reader must learn that there is no majority
-        cited = {quote.evidence_id for claim in _claims(state) for quote in claim.quotes}
+        claims = state["answer"].claims if state["answer"] else []
+        cited = {quote.evidence_id for claim in claims for quote in claim.quotes}
         cnrs = {e.judgment.cnr for e in state.get("evidence", []) if e.id in cited}
         return Answer(
             status=status,
@@ -300,11 +320,6 @@ class AnswerFlow:
             from_cache=state["from_cache"],
             usage=state["usage"],
         )
-
-
-def _claims(state: State) -> list[ModelClaim]:
-    """Everything the model claimed, in all tries, before any check."""
-    return [claim for _, _, reply in state["replies"] for claim in reply.claims]
 
 
 def _was(count: int) -> str:

@@ -45,10 +45,11 @@ def test_an_answer_has_everything_the_page_shows(tmp_path):
     assert claim["quotes"][0]["place"] == "PDF pages 4–5, paragraph number not verified"
     assert "not legal advice" in body["notices"][0]
     assert {"candidates", "seconds", "llm_calls", "usage", "removed", "notes"} <= set(body)
+    assert body["has_direct_answer"] is True
 
 
 def test_reasons_are_given_in_simple_words(tmp_path):
-    response = make_client(tmp_path, BAD_REPLY, BAD_REPLY).post("/api/answers", json=QUESTION)
+    response = make_client(tmp_path, BAD_REPLY).post("/api/answers", json=QUESTION)
     assert response.json()["status"] == "not_enough_evidence"
     assert response.json()["removed"] == [
         {"claim": "", "reasons": ["The AI named a source that we did not give it."]}

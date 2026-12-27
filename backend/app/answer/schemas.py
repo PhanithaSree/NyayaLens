@@ -21,27 +21,28 @@ class Speaker(StrEnum):
     UNCLEAR = "unclear"
 
 
-class ModelQuote(_Strict):
-    evidence_id: str
-    quote: str
+class PickedQuote(_Strict):
+    sentence_id: str  # Such as S12. The model never writes the text of a quote
     speaker: Speaker
 
 
-class ModelClaim(_Strict):
+class PickedClaim(_Strict):
     claim: str
-    quotes: list[ModelQuote]
+    direct: bool  # Does it answer the question itself?
+    quotes: list[PickedQuote]
 
 
-class ModelAnswer(_Strict):
+class PickedAnswer(_Strict):
     """An empty list means: the evidence does not answer the question."""
 
-    claims: list[ModelClaim]
+    claims: list[PickedClaim]
 
 
 class Support(StrEnum):
     FULL = "full"
     PARTLY = "partly"
     NONE = "none"
+    OPPOSITE = "opposite"  # The quote or the court's conclusion says the reverse
 
 
 class SupportResult(_Strict):
@@ -54,6 +55,25 @@ class SupportReply(_Strict):
     """The second call: does each quote support its claim? Only an opinion of the model."""
 
     results: list[SupportResult]
+
+
+# --- The same claims with the text that our code put in for the sentence IDs ---
+
+
+class ModelQuote(_Strict):
+    evidence_id: str
+    quote: str
+    speaker: Speaker
+
+
+class ModelClaim(_Strict):
+    claim: str
+    direct: bool = False
+    quotes: list[ModelQuote]
+
+
+class ModelAnswer(_Strict):
+    claims: list[ModelClaim]
 
 
 # --- Shown to the reader. Everything except the claim's sentence comes from the database ---
@@ -85,7 +105,8 @@ class ShownQuote(_Strict):
 
 
 class ShownClaim(_Strict):
-    claim: str  # Written by the model, so it is shown below the quotes as "AI summary"
+    claim: str  # Written by the model
+    direct: bool = False  # The model's opinion: it answers the question itself
     quotes: list[ShownQuote]
 
     @computed_field
@@ -161,11 +182,17 @@ class Usage(_Strict):
 
 
 class Answer(_Strict):
-    status: Literal["answered", "not_enough_evidence", "not_a_question_for_us", "unavailable"]
+    status: Literal[
+        "answered",
+        "not_enough_evidence",
+        "case_not_indexed",  # The question names a case that we do not have
+        "not_a_question_for_us",
+        "unavailable",
+    ]
     message: str
     claims: list[ShownClaim] = []
     notes: list[DividedNote] = []
-    removed: list[RemovedClaim] = []  # From the last attempt, for the count and for checking
+    removed: list[RemovedClaim] = []
     notices: list[str]
     warnings: list[str] = []
     candidates: list[Candidate] = []
@@ -174,3 +201,8 @@ class Answer(_Strict):
     from_cache: bool = False
     usage: Usage = Usage()
     seconds: dict[str, float] = {}  # Time of each step
+
+    @computed_field
+    @property
+    def has_direct_answer(self) -> bool:
+        return any(claim.direct for claim in self.claims)

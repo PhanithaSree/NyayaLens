@@ -20,8 +20,7 @@ from app.embedding.store import text_checksum
 from app.retrieval.search import ChunkHit
 from app.retrieval.sources import trace_hits
 
-# Worded as an opinion, so that quotes from a separate opinion also pass the wording check
-CLAIM = "One judge was of the opinion that this sentence only tests the verifier."
+CLAIM = "This sentence only tests the verifier."
 MISSING_POSITION = 999_999
 # A "not" with words on both sides: without its first or last word, a quote is still a real quote.
 # Left out, because it would not reverse the meaning: "not only", "whether or not", "if not"

@@ -22,6 +22,8 @@ def show(answer: Answer, details: bool) -> None:
         print(textwrap.fill(text, 100, initial_indent=space, subsequent_indent=space))
 
     line(answer.message)
+    if answer.claims and not answer.has_direct_answer:
+        line("We found no direct answer. These related points may help.")
     for number, claim in enumerate(answer.claims, start=1):
         print()
         print(f"{number}.")

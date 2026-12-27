@@ -18,6 +18,8 @@ from app.retrieval.sources import ChunkSource, JudgmentSource, ParagraphSource
 logger = logging.getLogger(__name__)
 
 MAX_CHUNKS = 10
+ID_TOKENS = 6  # For the ID and the marks around each sentence, such as "S12": "...",
+SENTENCE_LENGTH = 150  # Characters, about the average in our judgments
 MAX_TOKENS = 4000  # Counted with the embedding model's tokenizer, so only about right for the LLM
 
 
@@ -54,6 +56,7 @@ def choose_evidence(
             for p in source.paragraphs
         )
         tokens += sum(count_tokens(paragraph.model_text) for paragraph in paragraphs)
+        tokens += ID_TOKENS * sum(len(p.model_text) // SENTENCE_LENGTH + 1 for p in paragraphs)
         if tokens > MAX_TOKENS:
             break
         chosen.append(Evidence(f"E{len(chosen) + 1}", source.judgment, paragraphs))

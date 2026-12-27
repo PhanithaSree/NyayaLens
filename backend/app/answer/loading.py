@@ -6,6 +6,7 @@ from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
 from app.answer.cache import ReplyCache
+from app.answer.conclusion import conclusion_finder
 from app.answer.evidence import (
     MAX_CHUNKS,
     Evidence,
@@ -16,6 +17,7 @@ from app.answer.evidence import (
 )
 from app.answer.flow import AnswerFlow, Parts
 from app.answer.groq import GroqClient
+from app.answer.named_case import CaseFinder, make_finder
 from app.answer.notes import load_notes
 from app.answer.opinions import load_opinions
 from app.answer.schemas import Candidate, place_text
@@ -42,6 +44,12 @@ def read_paragraph(engine: Engine, cnr: str, position: int) -> str | None:
             .join(Judgment, Judgment.id == Paragraph.judgment_id)
             .where(Judgment.cnr == cnr, Paragraph.position == position)
         )
+
+
+def load_case_finder(engine: Engine) -> CaseFinder:
+    with Session(engine) as session:
+        titles = dict(session.execute(select(Judgment.cnr, Judgment.title)).tuples().all())
+        return make_finder(titles, session.scalars(select(Paragraph.text)))
 
 
 def _is_top(result: RankedChunk) -> bool:
@@ -80,8 +88,10 @@ def load_flow(settings: Settings, engine: Engine) -> AnswerFlow:
     reviews = ReviewedNumbers(engine, REVIEWS_DIR, data / "raw" / "pdfs")
     numbers = ParagraphNumbers(reviews, load_results(data / "reports" / "numbering"))
 
-    def find_evidence(question: str) -> tuple[list[Evidence], list[Candidate]]:
-        results = hybrid.search(question, 2 * CANDIDATES)
+    def find_evidence(
+        question: str, cnrs: frozenset[str]
+    ) -> tuple[list[Evidence], list[Candidate]]:
+        results = hybrid.search(question, 2 * CANDIDATES, cnrs=cnrs)
         shown = [r for r in results if r.rrf_rank <= MAX_CHUNKS or _is_top(r)]
         sources = trace_hits(engine, [result.hit for result in shown])
         evidence = choose_evidence(sources[:MAX_CHUNKS], opinions, count_tokens)
@@ -94,7 +104,9 @@ def load_flow(settings: Settings, engine: Engine) -> AnswerFlow:
 
     return AnswerFlow(
         Parts(
+            find_cases=load_case_finder(engine).find,
             find_evidence=find_evidence,
+            find_conclusions=conclusion_finder(engine, opinions),
             ask_model=GroqClient(settings.groq_api_key),
             count_tokens=count_tokens,
             read_paragraph=lambda cnr, position: read_paragraph(engine, cnr, position),

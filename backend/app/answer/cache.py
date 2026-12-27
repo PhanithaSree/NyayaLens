@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from app.answer.groq import ReplyForm, request_settings
 from app.answer.prompt import Messages
-from app.answer.schemas import ModelAnswer, SupportReply
+from app.answer.schemas import PickedAnswer, SupportReply
 
 
 class ReplyCache:
@@ -26,14 +26,16 @@ class ReplyCache:
         return self._folder / f"{hashlib.sha256(text.encode()).hexdigest()}.json"
 
     def get(
-        self, messages: Messages, max_tokens: int, form: ReplyForm = ModelAnswer
-    ) -> ModelAnswer | SupportReply | None:
+        self, messages: Messages, max_tokens: int, form: ReplyForm = PickedAnswer
+    ) -> PickedAnswer | SupportReply | None:
         try:
             return form.model_validate_json(self._path(messages, max_tokens, form).read_bytes())
         except (OSError, ValidationError):
             return None
 
-    def save(self, messages: Messages, max_tokens: int, answer: ModelAnswer | SupportReply) -> None:
+    def save(
+        self, messages: Messages, max_tokens: int, answer: PickedAnswer | SupportReply
+    ) -> None:
         path = self._path(messages, max_tokens, type(answer))
         self._folder.mkdir(parents=True, exist_ok=True)
         unfinished = path.with_suffix(f".{os.getpid()}.tmp")

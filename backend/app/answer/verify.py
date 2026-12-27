@@ -1,13 +1,14 @@
 """The citation check. Plain code decides, never the model.
 
 It proves that a quote is really in the judgment. It does not prove that the quote supports the
-claim. Reasons are written for the repair prompt too, so they must not contain judgment text.
+claim. Reasons can reach the page, so they must not contain judgment text.
 """
 
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from app.answer.arguments import is_argument, reports_an_argument
 from app.answer.evidence import Evidence, EvidenceParagraph, ParagraphNumbers
 from app.answer.schemas import (
     ModelAnswer,
@@ -22,6 +23,8 @@ from app.embedding.store import text_checksum
 from app.retrieval.sources import JudgmentSource
 
 MIN_QUOTE_WORDS = 5
+SAME_WORDS = 0.75  # Two points with this share of equal words say the same
+NEGATIONS = {"not", "no", "never", "cannot", "without", "nor", "neither"}
 # Hyphens, dashes and the minus sign, which look alike. "\\-" is the normal hyphen.
 DASHES = "\\-\u2010\u2011\u2012\u2013\u2014\u2015\u2212"
 SPEAKER_NOTES = {
@@ -56,10 +59,14 @@ AS_THE_COURT = re.compile(
     r"|\bthe\s+(?:supreme\s+)?court['’]s\b",
     re.I,
 )
-AS_AN_ARGUMENT = re.compile(
-    r"\b(?:argu\w+|conten\w+|submi\w+|claim\w*|alleg\w+|urged|pleaded|according to)\b", re.I
-)
 AS_ONE_JUDGE = re.compile(r"\b(?:(?<!trial )[Jj]udge|Justice [A-Z]\w*|opinion|[Dd]issent\w*)\b")
+# Only for judgments in the label file. "A trial judge may ask" and "both judges" are fine
+ONE_JUDGE = re.compile(
+    r"\bone\s+(?:of\s+the\s+)?(?:\w+\s+)?judges?\b|\bone\s+(?:member|opinion)\s+of\s+the\s+(?:court|bench)\b"
+    r"|(?<!trial )\bjudge\s+was\s+of\s+the\s+(?:opinion|view)\b"
+    r"|\bdissenting\s+(?:judge|opinion|view)\b|\bseparate\s+opinion\b",
+    re.I,
+)
 
 
 @dataclass(frozen=True)
@@ -74,8 +81,12 @@ def verify(
     evidence: Sequence[Evidence],
     read_paragraph: ReadParagraph,
     numbers: ParagraphNumbers,
+    only: frozenset[str] = frozenset(),
 ) -> Verified:
-    """Every claim must pass every check. One failed quote removes the whole claim."""
+    """Every claim must pass every check. One failed quote removes the whole claim.
+
+    `only` holds the CNRs of the cases that the question names. Empty: every judgment is allowed.
+    """
     sent = {item.id: item for item in evidence}
     kept, removed = [], []
     for claim in answer.claims:
@@ -85,6 +96,9 @@ def verify(
             item = sent.get(quote.evidence_id)
             if item is None:
                 reasons.append(f"{quote.evidence_id[:20]!r} is not an ID of the evidence sent")
+                continue
+            if only and item.judgment.cnr not in only:
+                reasons.append("The quote is from another case than the question names")
                 continue
             if len(clean_quote(quote.quote).split()) < MIN_QUOTE_WORDS:
                 reasons.append(f"A quote needs at least {MIN_QUOTE_WORDS} words")
@@ -105,12 +119,14 @@ def verify(
             claim.claim, question, [(e.judgment, f.paragraph) for _, e, f in found]
         )
         reasons += check_speakers(claim, [f.paragraph for _, _, f in found])
+        if any(is_argument(f.paragraph.source.text, f.start) for _, _, f in found):
+            reasons.append("The quote is a lawyer's argument, as its words show")
         if reasons:
             unique = list(dict.fromkeys(reasons))
             removed.append(RemovedClaim(claim=claim.claim, reasons=unique))
         else:
             shown = [_show(*parts, numbers) for parts in found]
-            kept.append(ShownClaim(claim=claim.claim.strip(), quotes=shown))
+            kept.append(ShownClaim(claim=claim.claim.strip(), direct=claim.direct, quotes=shown))
     return Verified(kept, removed)
 
 
@@ -192,6 +208,36 @@ def may_be_earlier(text: str, start: int) -> bool:
     return bool(EARLIER_WORDS.search(before[-WORDS_BEFORE:]))
 
 
+def tidy(verified: Verified) -> Verified:
+    """The direct answer first, and no point that only repeats an earlier one.
+
+    The model is told both too. Code can order and leave out, but it never rewrites a point.
+    """
+    kept: list[ShownClaim] = []
+    removed = list(verified.removed)
+    for claim in sorted(verified.kept, key=lambda claim: not claim.direct):  # Keeps the order else
+        if any(_repeats(claim, earlier) for earlier in kept):
+            removed.append(
+                RemovedClaim(claim=claim.claim, reasons=["The claim repeats an earlier one"])
+            )
+        else:
+            kept.append(claim)
+    return Verified(kept, removed)
+
+
+def _repeats(claim: ShownClaim, earlier: ShownClaim) -> bool:
+    def quotes(shown: ShownClaim) -> set[tuple[str, int, str]]:
+        return {(quote.cnr, quote.position, quote.quote) for quote in shown.quotes}
+
+    if quotes(claim) <= quotes(earlier):  # Every point needs a quote of its own
+        return True
+    first, second = (set(re.findall(r"\w+", c.claim.lower())) for c in (claim, earlier))
+    # "Within 30 days" does not repeat "within 60 days", and "is" does not repeat "is not"
+    if any(word.isdigit() or word in NEGATIONS for word in first ^ second):
+        return False
+    return len(first & second) >= SAME_WORDS * len(first | second)
+
+
 def check_wording(
     claim: str, question: str, cited: Sequence[tuple[JudgmentSource, EvidenceParagraph]]
 ) -> list[str]:
@@ -218,15 +264,13 @@ def check_wording(
 
 
 def check_speakers(claim: ModelClaim, paragraphs: Sequence[EvidenceParagraph]) -> list[str]:
-    """An argument or a separate opinion must be worded as one, and stand alone."""
+    """No party's argument at all. A separate opinion must be worded as one, and stand alone."""
     reasons = []
     as_the_court = AS_THE_COURT.search(claim.claim)
-    party = [quote.speaker == Speaker.PARTY for quote in claim.quotes]
-    if any(party):
-        if not all(party):
-            reasons.append("The claim mixes a party's argument with another speaker")
-        if as_the_court or not AS_AN_ARGUMENT.search(claim.claim):
-            reasons.append("A party's argument must be worded as an argument, not as a decision")
+    if any(quote.speaker == Speaker.PARTY for quote in claim.quotes):
+        reasons.append("The quote is a party's argument, not the court's answer")
+    if reports_an_argument(claim.claim):
+        reasons.append("The claim only reports an argument, which is not an answer")
     separate = [p.opinion for p in paragraphs if p.opinion and not p.opinion.is_the_courts]
     if separate:
         if len(separate) != len(paragraphs) or len(set(separate)) > 1:
@@ -235,6 +279,8 @@ def check_speakers(claim: ModelClaim, paragraphs: Sequence[EvidenceParagraph]) -
             reasons.append(
                 "A separate opinion must be worded as the opinion of one judge, not of the court"
             )
+    elif ONE_JUDGE.search(claim.claim):
+        reasons.append("The claim speaks of one judge, but this is the opinion of the whole court")
     return reasons
 
 

@@ -7,7 +7,7 @@ import httpx
 from pydantic import SecretStr, ValidationError
 
 from app.answer.prompt import Messages
-from app.answer.schemas import ModelAnswer, SupportReply, Usage
+from app.answer.schemas import PickedAnswer, SupportReply, Usage
 
 logger = logging.getLogger(__name__)
 
@@ -22,20 +22,20 @@ REQUESTS_PER_DAY = 100
 QUOTE_SCHEMA = {
     "type": "object",
     "properties": {
-        "evidence_id": {"type": "string"},
-        "quote": {"type": "string"},
+        "sentence_id": {"type": "string"},
         "speaker": {"type": "string", "enum": ["court", "party", "earlier_case", "unclear"]},
     },
-    "required": ["evidence_id", "quote", "speaker"],
+    "required": ["sentence_id", "speaker"],
     "additionalProperties": False,
 }
 CLAIM_SCHEMA = {
     "type": "object",
     "properties": {
         "claim": {"type": "string"},
+        "direct": {"type": "boolean"},
         "quotes": {"type": "array", "items": QUOTE_SCHEMA},
     },
-    "required": ["claim", "quotes"],
+    "required": ["claim", "direct", "quotes"],
     "additionalProperties": False,
 }
 ANSWER_SCHEMA = {
@@ -55,7 +55,10 @@ SUPPORT_SCHEMA = {
                 "type": "object",
                 "properties": {
                     "id": {"type": "string"},
-                    "support": {"type": "string", "enum": ["full", "partly", "none"]},
+                    "support": {
+                        "type": "string",
+                        "enum": ["full", "partly", "none", "opposite"],
+                    },
                     "reason": {"type": "string"},
                 },
                 "required": ["id", "support", "reason"],
@@ -66,7 +69,7 @@ SUPPORT_SCHEMA = {
     "required": ["results"],
     "additionalProperties": False,
 }
-SCHEMAS = {ModelAnswer: ("answer", ANSWER_SCHEMA), SupportReply: ("support", SUPPORT_SCHEMA)}
+SCHEMAS = {PickedAnswer: ("answer", ANSWER_SCHEMA), SupportReply: ("support", SUPPORT_SCHEMA)}
 
 
 class ModelError(Exception):
@@ -83,12 +86,12 @@ class NoKey(ModelError):
     """Nothing was sent."""
 
 
-ReplyForm = type[ModelAnswer] | type[SupportReply]
+ReplyForm = type[PickedAnswer] | type[SupportReply]
 
 
 @dataclass(frozen=True)
 class ModelReply:
-    answer: ModelAnswer | SupportReply
+    answer: PickedAnswer | SupportReply
     usage: Usage = field(default_factory=Usage)
     remaining_tokens: int | None = None  # In this minute, as reported by Groq
     warnings: tuple[str, ...] = ()
@@ -116,7 +119,7 @@ class GroqClient:
         self._http = httpx.Client(timeout=TIMEOUT_SECONDS, transport=transport)
 
     def __call__(
-        self, messages: Messages, max_tokens: int, form: ReplyForm = ModelAnswer
+        self, messages: Messages, max_tokens: int, form: ReplyForm = PickedAnswer
     ) -> ModelReply:
         """One request. Never repeated automatically, because every try uses the free limit."""
         if self._key is None or not self._key.get_secret_value().strip():

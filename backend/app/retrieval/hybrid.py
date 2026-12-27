@@ -1,6 +1,6 @@
 """Hybrid search: meaning (vectors) and keywords (BM25), joined with RRF."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 
 from app.embedding.embedder import QuestionVector
@@ -9,6 +9,7 @@ from app.retrieval.rrf import reciprocal_rank_fusion
 from app.retrieval.search import ChunkHit, VectorSearcher
 
 CANDIDATES = 50  # Taken from each method before joining
+EVERYTHING = 1_000_000  # More than there will be chunks
 
 
 @dataclass(frozen=True)
@@ -33,12 +34,25 @@ class HybridSearcher:
         self._semantic = semantic
         self._bm25 = bm25
 
-    def search(self, question: str, k: int, candidates: int = CANDIDATES) -> list[RankedChunk]:
-        """The k best chunks, best first. Always returns something, even if nothing fits."""
+    def search(
+        self,
+        question: str,
+        k: int,
+        candidates: int = CANDIDATES,
+        cnrs: Collection[str] = (),
+    ) -> list[RankedChunk]:
+        """The k best chunks, best first. Always returns something, even if nothing fits.
+
+        With `cnrs`, only the chunks of these judgments are ranked.
+        """
         if k < 1:
             raise ValueError("k must be at least 1")
-        semantic = self._semantic.search(self._embed_question(question), candidates)
-        keywords = self._bm25.search(question, candidates)
+        wanted = EVERYTHING if cnrs else candidates
+        semantic = self._semantic.search(self._embed_question(question), wanted)
+        keywords = self._bm25.search(question, wanted)
+        if cnrs:
+            semantic = [hit for hit in semantic if _cnr(hit) in cnrs][:candidates]
+            keywords = [hit for hit in keywords if _cnr(hit) in cnrs][:candidates]
         semantic_ranks = _ranks(semantic)
         bm25_ranks = _ranks(keywords)
         checksums = {hit.chunk_key: hit.text_sha256 for hit in [*semantic, *keywords]}
@@ -52,6 +66,10 @@ class HybridSearcher:
             )
             for rank, (key, score) in enumerate(joined[:k], start=1)
         ]
+
+
+def _cnr(hit: ChunkHit) -> str:
+    return hit.chunk_key.split(":", 1)[0]
 
 
 def _ranks(hits: list[ChunkHit]) -> dict[str, int]:

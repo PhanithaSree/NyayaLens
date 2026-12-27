@@ -251,16 +251,55 @@ def test_the_short_name_of_an_earlier_case_is_removed():
 # --- Who is speaking ---
 
 
-def test_an_argument_is_never_worded_as_a_decision():
-    party = [("E1", GOOD, "party")]
+@pytest.mark.parametrize(
+    "claim", ["Rent is due.", "It was argued that rent is due.", "The landlord argued so."]
+)
+def test_a_partys_argument_is_never_shown_however_it_is_worded(claim):
+    assert "party's argument" in reasons(claim=claim, quotes=[("E1", GOOD, "party")])
+
+
+@pytest.mark.parametrize(
+    "before",
+    [
+        "Learned counsel for the appellant, relying on many cases, submitted that rent is owed.",
+        "Shri Rao, learned Additional Solicitor General refuting this, submits it is not owed.",
+        "It was further contended that rent is owed.",
+        "Learned Solicitor General explained it with an example:\n\n",
+    ],
+)
+def test_a_lawyers_words_are_found_when_the_model_calls_them_the_courts(before):
+    evidence = [make_evidence(f"12. {before} {GOOD} rent.")]
+    assert "lawyer's argument" in reasons(evidence=evidence)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Learned counsel submitted that rent is not owed. We do not agree. {} rent.",
+        "The submission that rent is not owed cannot be accepted. {} rent.",
+        "We have heard learned counsel. {} rent.",
+        "The question is what the parties argued. {} rent.",
+    ],
+)
+def test_the_courts_answer_to_an_argument_is_not_a_lawyers(text):
+    assert check(evidence=[make_evidence(text.format(GOOD))]).kept
+
+
+def test_a_claim_that_only_reports_an_argument_is_removed():
+    for claim in ("It was argued that rent is due.", "The appellant contended that rent is due."):
+        assert "only reports an argument" in reasons(claim=claim)
+    assert check(claim="A tenant who claims a discount must prove it.").kept
+
+
+def test_one_judge_is_only_for_judgments_in_the_label_file():
     for claim in (
-        "The court held that rent is due.",
-        "Rent is due.",
-        "It was held, as argued, so.",
+        "One judge was of the opinion that rent is due.",
+        "One of the judges expressed the view that rent is due.",
+        "The dissenting opinion says that rent is due.",
     ):
-        assert "party's argument" in reasons(claim=claim, quotes=party)
-    [claim] = check(claim="The landlord argued that rent is due.", quotes=party).kept
-    assert "A party's argument, not the court's decision" in claim.quotes[0].speaker_note
+        assert "speaks of one judge" in reasons(claim=claim)
+    for claim in ("A trial judge may ask about rent.", "Both judges say that rent is due."):
+        assert check(claim=claim).kept
 
 
 @pytest.mark.parametrize("opinion", [DISSENT, DIVIDED])
@@ -351,6 +390,7 @@ def test_evidence_stops_at_ten_chunks_or_4000_tokens_and_hides_the_number():
     assert len(choose(1500)) == 2
     assert choose(4001) == []
     assert choose(10)[0].paragraphs[0].model_text.startswith("The tenant")
+    assert len(choose(1330)) == 2  # The IDs of the sentences count too: 3 x 1,330 would fit
     # A later part of a paragraph has no number to remove
     later = EvidenceParagraph(make_paragraph("12 12 months of rent", start=3), None)
     assert later.model_text == "12 months of rent"
