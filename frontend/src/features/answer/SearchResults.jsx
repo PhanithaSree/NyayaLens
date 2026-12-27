@@ -19,7 +19,8 @@ export default function SearchResults({ candidates }) {
       <h3>Search results</h3>
       <p className="small soft">
         Two searches run: by meaning and by words. Their rankings are joined, and the best passages
-        are sent to the AI. A high place does not prove that a passage answers the question.
+        are sent to the AI. If the question names one of our cases, the court’s final conclusions
+        are sent too, also when the search did not find them. A high place does not prove that a passage answers the question.
       </p>
       <table role="table" className="ranks small" aria-label="Search results">
         <thead role="rowgroup">

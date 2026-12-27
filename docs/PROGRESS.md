@@ -6,6 +6,7 @@
 - **Answer evaluation (step D, 2026-12-27), run once, not an accuracy score:** 15 of 16 answerable questions got an answer, 26 of 43 shown quotes came from an expected paragraph (11 questions), 4 of 4 unanswerable ones were refused. 66 claims written, 24 removed by code, 2 by the AI check. Raw results: `data/reports/answer-evaluation-*.json` (not in Git)
 - **Page with one answer and numbered sources (`DECISIONS.md`, W22):** built and approved by the user (2026-12-27). **The UI is closed**
 - **Answer fixes (`DECISIONS.md`, W23–W31), built on 2026-12-27, tested with made-up AI replies only:** named cases, sentence IDs, "opposite" check, no party arguments, "one judge", direct answer first, no repair call, removed points only in the panel. **Not yet tried with the real model**
+- **Court's conclusions for a named case (W32), built on 2026-12-27:** the last change before the test run. Tested with made-up AI replies only
 - **Next step:** after 9 pm on 2026-12-28, and only when the user says so: check the Groq limit, then run `python -m evaluation.evaluate_answers` once (10 new and 5 problem questions). Nothing is changed during or after the run to improve the results
 - **Also open:** the user fills in `docs/answer-review-sheet.md`. The README has not been started
 - **Known limitations of step B** (no more fixes planned):
@@ -19,7 +20,7 @@
 - **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`. Step B added `langgraph`, `httpx` and 23 dependencies: now 69 packages, still no known vulnerabilities
 - **Blockers:** Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
 - **Search limitations:** a high score does not prove relevance or legal support, and search returns something even when no judgment has the answer. Tracing shows where a text comes from, not that it supports a statement. Whether the results are relevant has not been measured (Tasks 1.6 and 1.7). No metadata filters or citation verification yet, and no citation may be shown to users
-- **Test status:** backend 815 of 815 and frontend 36 of 36 pass, lint finds nothing (2026-12-27)
+- **Test status:** backend 826 of 826 and frontend 40 of 40 pass, lint finds nothing (2026-12-27)
 
 ## Completed
 

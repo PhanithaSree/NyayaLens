@@ -24,6 +24,11 @@ The direct answer:
 condition, the person, the period or the reason.
 - Every other claim adds something that helps to answer, and has "direct": false. Leave out \
 background, the history of the case, and anything that does not help.
+- Evidence with "final_conclusion": true is where the court states its result. The direct \
+answer must agree with it.
+- If the court decided partly one way and partly the other, such as a law that is valid for some \
+cases and not for others, the direct answer says both parts, each with a sentence from the \
+evidence that says it. Never give only one part.
 - If the evidence has no direct answer, no claim has "direct": true.
 - Do not repeat a claim in other words, and do not start several claims with the same words.
 
@@ -97,6 +102,7 @@ def support_messages(
 
 def evidence_as_data(evidence: Sequence[Evidence]) -> list[dict[str, object]]:
     items = []
+    conclusions = {item.id for item in evidence if item.is_conclusion}
     by_evidence = groupby(number_sentences(evidence), key=lambda sentence: sentence.evidence.id)
     for evidence_id, sentences in by_evidence:
         paragraphs = []
@@ -109,7 +115,8 @@ def evidence_as_data(evidence: Sequence[Evidence]) -> list[dict[str, object]]:
                 entry["note"] = opinion.label
             entry["sentences"] = {sentence.id: sentence.text for sentence in of_paragraph}
             paragraphs.append(entry)
-        items.append({"evidence_id": evidence_id, "paragraphs": paragraphs})
+        mark = {"final_conclusion": True} if evidence_id in conclusions else {}
+        items.append({"evidence_id": evidence_id, **mark, "paragraphs": paragraphs})
     return items
 
 

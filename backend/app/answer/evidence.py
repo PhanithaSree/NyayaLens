@@ -2,7 +2,7 @@
 
 import logging
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -42,25 +42,54 @@ class Evidence:
     id: str
     judgment: JudgmentSource
     paragraphs: tuple[EvidenceParagraph, ...]
+    is_conclusion: bool = False  # Where the court states its result, not found by the search
 
 
 def choose_evidence(
-    sources: Iterable[ChunkSource], opinions: Opinions, count_tokens: Callable[[str], int]
+    sources: Iterable[ChunkSource],
+    opinions: Opinions,
+    count_tokens: Callable[[str], int],
+    conclusions: Sequence[Evidence] = (),
 ) -> list[Evidence]:
-    """The best chunks, in order, until the next one does not fit."""
+    """The best chunks, in order, until the next one does not fit.
+
+    The conclusions of a named case always have a place. They come last, so the lowest ranked
+    chunks make room for them. A paragraph that a chosen chunk already has is not sent twice.
+    """
+
+    def cost(paragraphs: Iterable[EvidenceParagraph]) -> int:
+        texts = [paragraph.model_text for paragraph in paragraphs]
+        return sum(count_tokens(t) + ID_TOKENS * (len(t) // SENTENCE_LENGTH + 1) for t in texts)
+
     chosen: list[Evidence] = []
-    tokens = 0
-    for source in list(sources)[:MAX_CHUNKS]:
+    tokens = sum(cost(item.paragraphs) for item in conclusions)
+    for source in list(sources)[: MAX_CHUNKS - len(conclusions)]:
         paragraphs = tuple(
             EvidenceParagraph(p, opinions.find(source.judgment.cnr, p.position))
             for p in source.paragraphs
         )
-        tokens += sum(count_tokens(paragraph.model_text) for paragraph in paragraphs)
-        tokens += ID_TOKENS * sum(len(p.model_text) // SENTENCE_LENGTH + 1 for p in paragraphs)
+        tokens += cost(paragraphs)
         if tokens > MAX_TOKENS:
             break
         chosen.append(Evidence(f"E{len(chosen) + 1}", source.judgment, paragraphs))
+
+    sent = [p.source for item in chosen for p in item.paragraphs]
+    for item in conclusions:
+        new = tuple(p for p in item.paragraphs if not any(_covers(s, p.source) for s in sent))
+        if new:
+            id = f"E{len(chosen) + 1}"
+            chosen.append(Evidence(id, item.judgment, new, is_conclusion=True))
     return chosen
+
+
+def _covers(sent: ParagraphSource, wanted: ParagraphSource) -> bool:
+    """The end holds the result, so only a little may be missing at the start."""
+    little = (wanted.char_end - wanted.char_start) // 5
+    return (
+        sent.paragraph_id == wanted.paragraph_id
+        and sent.char_start <= wanted.char_start + little
+        and wanted.char_end <= sent.char_end
+    )
 
 
 class ParagraphNumbers:

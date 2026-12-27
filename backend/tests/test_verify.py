@@ -1,6 +1,7 @@
 """The citation check: what it accepts, and what it must remove."""
 
 import re
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -395,6 +396,30 @@ def test_evidence_stops_at_ten_chunks_or_4000_tokens_and_hides_the_number():
     later = EvidenceParagraph(make_paragraph("12 12 months of rent", start=3), None)
     assert later.model_text == "12 months of rent"
     assert not re.search("12", choose(10)[0].paragraphs[0].model_text)
+
+
+def test_the_conclusions_of_a_named_case_replace_the_lowest_ranked_chunks():
+    def paragraph(id: int, text: str = "The rent is due today.") -> EvidenceParagraph:
+        return EvidenceParagraph(replace(make_paragraph(text), paragraph_id=id), None)
+
+    chunks = [
+        ChunkSource(ChunkHit("k", 1.0, "s"), make_judgment(), (paragraph(n).source,))
+        for n in range(1, 13)
+    ]
+
+    def choose(tokens: int, ids: list[int]) -> list[Evidence]:
+        result = Evidence("", make_judgment(), tuple(map(paragraph, ids)), is_conclusion=True)
+        return choose_evidence(chunks, load_opinions(), lambda text: tokens, [result])
+
+    def sent(evidence: list[Evidence]) -> list[int]:
+        return [p.source.paragraph_id for item in evidence for p in item.paragraphs]
+
+    evidence = choose(10, [98, 99])
+    assert sent(evidence) == [*range(1, 10), 98, 99]  # The tenth chunk made room
+    assert [item.is_conclusion for item in evidence] == [False] * 9 + [True]
+    assert evidence[-1].id == "E10"
+    assert sent(choose(900, [98, 99])) == [1, 2, 98, 99]  # Still at most 4,000 tokens
+    assert sent(choose(10, [3, 99])) == [*range(1, 10), 99]  # Never the same paragraph twice
 
 
 # --- The fixed note for judges without a majority ---

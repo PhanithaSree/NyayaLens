@@ -195,6 +195,10 @@ def may_be_earlier(text: str, start: int) -> bool:
     It is inside quotation marks, or words such as "this Court observed" stand before it. A sign
     is not a proof, and some earlier decisions have no sign.
     """
+    return in_quotation(text, start) or bool(EARLIER_WORDS.search(text[:start][-WORDS_BEFORE:]))
+
+
+def in_quotation(text: str, start: int) -> bool:
     before, after = text[:start], text[start:]
     if before.rfind("“") > before.rfind("”") or before.count('"') % 2:
         return True
@@ -203,9 +207,7 @@ def may_be_earlier(text: str, start: int) -> bool:
         return True
     # ’ is also an apostrophe, so only one that ends a word closes a quotation
     closing = max((m.start() for m in re.finditer(r"’(?!\w)", before)), default=-1)
-    if before.rfind("‘") > closing:
-        return True
-    return bool(EARLIER_WORDS.search(before[-WORDS_BEFORE:]))
+    return before.rfind("‘") > closing
 
 
 def tidy(verified: Verified) -> Verified:

@@ -6,7 +6,12 @@ from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
 from app.answer.cache import ReplyCache
-from app.answer.conclusion import conclusion_finder
+from app.answer.conclusion import (
+    MAX_CONCLUSION_TOKENS,
+    conclusion_finder,
+    final_conclusions,
+    read_court_paragraphs,
+)
 from app.answer.evidence import (
     MAX_CHUNKS,
     Evidence,
@@ -94,8 +99,23 @@ def load_flow(settings: Settings, engine: Engine) -> AnswerFlow:
         results = hybrid.search(question, 2 * CANDIDATES, cnrs=cnrs)
         shown = [r for r in results if r.rrf_rank <= MAX_CHUNKS or _is_top(r)]
         sources = trace_hits(engine, [result.hit for result in shown])
-        evidence = choose_evidence(sources[:MAX_CHUNKS], opinions, count_tokens)
-        ids = [item.id for item in evidence] + [None] * len(shown)
+        judgments = {s.judgment.cnr: s.judgment for s in sources if s.judgment.cnr in cnrs}
+        conclusions = [
+            Evidence("", judgment, tuple(paragraphs), is_conclusion=True)
+            for cnr, judgment in sorted(judgments.items())
+            if (
+                paragraphs := [
+                    EvidenceParagraph(p, opinions.find(cnr, p.position))
+                    for p in final_conclusions(
+                        read_court_paragraphs(engine, opinions, cnr),
+                        count_tokens,
+                        MAX_CONCLUSION_TOKENS // len(judgments),
+                    )
+                ]
+            )
+        ]
+        evidence = choose_evidence(sources[:MAX_CHUNKS], opinions, count_tokens, conclusions)
+        ids = [e.id for e in evidence if not e.is_conclusion] + [None] * len(shown)
         candidates = [
             _candidate(result, source, id, numbers)
             for result, source, id in zip(shown, sources, ids, strict=False)
