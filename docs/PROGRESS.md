@@ -1,11 +1,13 @@
 # Progress
 
 - **Current phase:** 1 – Working MVP
-- **Current task:** none; Task 1.5a completed and approved (`task-1.5a-plan.md`)
-- **Next proposed task:** 1.5b – two ChromaDB collections, semantic retrieval, PostgreSQL review; needs separate approval
-- **Known limitation:** paragraph numbers are unreliable in parts of `2019_14_781_817`, `2023_15_821_840`, `2019_12_768_795` and `2022_4_556_588`. A citation-safety strategy is required before these sources appear in user-facing answers (`DECISIONS.md`, I6)
+- **Current task:** 1.5b – semantic retrieval with NumPy exact search. Steps 1 (decision) and 2 (clean environment) of 4 are done. No search code yet (`DECISIONS.md`, R1–R7)
+- **Next step:** the user reviews the corrected architecture documents. Then 1.5b step 3 (rename the file class, build the NumPy search), with its own approval
+- **Gate before Task 1.6:** the citation-safety design. Its seven questions are open (`DECISIONS.md`)
+- **Known limitation:** paragraph numbers are unreliable in parts of four judgments. In `2019_14_781_817` and `2023_15_821_840` a citation names the parent paragraph; in `2019_12_768_795` and `2022_4_556_588` it names the wrong paragraph. Only the last one has a stored warning, and the other 46 are not proven free of the problem (`ingestion-recheck-plan.md` section 7, `DECISIONS.md` I6)
+- **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`
 - **Blockers:** none for Task 1.5b. Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
-- **Test status:** backend 240 of 240 pass; frontend 2 of 2 pass
+- **Test status:** backend 240 of 240 pass; frontend 2 of 2 pass (backend run on 2026-12-27 in the rebuilt environment; frontend last run before Task 1.5b)
 
 ## Completed
 
@@ -25,12 +27,16 @@
 | 2026-12-26 | Main database: backup, migration 0002, text check; stored data unchanged | `data/nyayalens.db`, `data/backups/` (not in Git) |
 | 2026-12-26 | Ingestion recheck on 22 new judgments: no M rule broken (M3's unreadable-content warning untested); Q4 (86.4%) and Q6 (2 of 5) miss; some paragraph numbers missed. Rules frozen by the user | `ingestion-recheck-plan.md` section 7 |
 | 2026-12-26 | Phase 1 Task 1.5a: vectors for both chunk sets (3,996 and 2,743) with ONNX Runtime, saved as files; E1–E11 pass; database unchanged | `backend/app/embedding/`, `backend/tests/test_embedding.py`, `task-1.5a-plan.md` |
+| 2026-12-27 | Phase 1 Task 1.5b Step 1: ChromaDB rejected for open security advisories; Qdrant local mode chosen, NumPy exact search as baseline (decided by the user) | `DECISIONS.md` Q1–Q10, `ROADMAP.md` |
+| 2026-12-27 | Phase 1 Task 1.5b Step 2: backend environment rebuilt without ChromaDB; tests, ruff and Alembic check pass; E1–E10 passed for both models in a trial environment with the same 44 packages; data and code unchanged | `backend/requirements.lock`, `backend/requirements-audit.lock`, `.gitignore`, `README.md` |
+| 2026-12-27 | Architecture review: NumPy search for the MVP; Qdrant, LangGraph and PostgreSQL deferred; LangChain selective; citation-safety gate added (decided by the user). Documents only | `DECISIONS.md` R1–R7 and the architecture documents |
 
 ## Awaiting the user
 
 - Compare a few stored judgments with their PDFs yourself.
-- Approve Task 1.5b separately.
-- Agree a citation-safety strategy before sources are shown to users.
+- Review the corrected architecture documents and approve their commit.
+- Approve Task 1.5b step 3 separately.
+- Decide the seven open citation-safety questions before Task 1.6 (`DECISIONS.md`).
 - Check the 10 randomly drawn validation judgments listed in `ingestion-fix-plan.md` section 7.
 - Task 1.2 is committed; its detailed review was postponed by you.
 - Any time: request permission for Acts from the Legislative Department.

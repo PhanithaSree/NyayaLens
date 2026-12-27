@@ -27,16 +27,16 @@ It runs as a command on your computer, one stage at a time. Each judgment has a 
 |---|---|
 | Source | Indian Supreme Court Judgments dataset, CC-BY-4.0, public [Fact] |
 | Years | Decided 2019–2025. Numbered paragraphs found in 82% of that sample, and in 8 of 84 older PDFs [Fact] |
-| First step (Task 1.3) | 50 chosen judgments, only to validate the pipeline. List and plan: `../task-1.3-plan.md` |
-| Extended validation | 50–100 more judgments, as a separate stage with its own approval |
-| MVP size | About 500 |
-| Download | About 175 MB for 500 [Estimate]. We download single PDFs, not yearly archives |
+| **Initial MVP dataset** | The **50** existing judgments, chosen in Task 1.3 (`../task-1.3-plan.md`). First meant only to validate the pipeline; made the MVP corpus by decision A4 |
+| **Validation datasets** | **80** and **22** other judgments, used only to test ingestion, in separate databases. **Not part of the MVP** (`../extended-validation-plan.md`, `../ingestion-recheck-plan.md`) |
+| **Future expansion** | About **500** judgments may be considered later, only after the MVP is evaluated and with the user's approval. Not a requirement |
+| Download | About 175 MB for 500 [Estimate], if the expansion is approved. We download single PDFs, not yearly archives |
 
-### Stratified selection
+### Stratified selection (future expansion only)
 
-**Decided just before Task 1.5, not in Task 1.3.** The 50 validation judgments do not set the topic mix.
+**Not used for the 50 MVP judgments, and not approved yet.** The 50 do not set the topic mix of a larger corpus.
 
-About 500 judgments are chosen so that each group, or *stratum*, is represented on purpose rather than by luck.
+If the expansion is approved, about 500 judgments would be chosen so that each group, or *stratum*, is represented on purpose rather than by luck.
 
 | Stratum | Source | Reliability |
 |---|---|---|
@@ -56,7 +56,7 @@ About 500 judgments are chosen so that each group, or *stratum*, is represented 
 
 Headnotes may guide *selection*, never evidence. A manifest records CNR, dataset path, source URL, checksum, year, inferred domain and reason for selection.
 
-**Bias to state openly:** reported judgments only, recent years, and a sample balanced by us. Results will not represent all Indian case law.
+**Bias to state openly:** reported judgments only, recent years, and judgments chosen by us. Results will not represent all Indian case law.
 
 ## 3. Database tables
 

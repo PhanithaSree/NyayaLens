@@ -2,6 +2,8 @@
 
 Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`.
 
+> **Updated on 2026-12-27 (`../DECISIONS.md`, R4 and R6):** LangGraph is deferred. For the MVP, read "graph" and "node" below as ordinary Python steps, with the same order and routing. LangGraph features, such as checkpoints, wait until a workflow has meaningful branching. `check_citations` must also follow the citation-safety design, which is not decided yet.
+
 ## 1. MVP graph
 
 ```mermaid

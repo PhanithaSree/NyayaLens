@@ -1,16 +1,18 @@
 # RAG architecture
 
-Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`.
+Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4). Labels are explained in `product-scope.md`. Updated on 2026-12-27 with decisions R1–R7 (`../DECISIONS.md`).
 
 ## 1. From question to answer (MVP)
+
+**Planned.** Built so far: ingestion, chunking and the stored vectors. The steps run in plain Python; LangGraph is deferred (R4).
 
 ```text
 question
  → validate length and characters
- → embed locally
- → Chroma: nearest chunks
- → database: load the real text and metadata
- → split chunks back into their paragraphs, remove repeats
+ → embed locally, with the same model as the chunks
+ → NumPy exact cosine search over the .npz vectors: candidate chunk IDs and scores
+ → SQLite: load the real text and metadata
+ → map chunks back to their original paragraphs, remove repeats
  → fill the evidence budget, best first, one label per paragraph
  → LLM: statements, each with evidence labels
  → code: check labels
@@ -61,9 +63,10 @@ These are test conditions, not an algorithm. Indian Legal RAG shows why they mat
 | Pooling | Average of all tokens | First token |
 | License | Apache-2.0 | MIT |
 
-- Vectors are first saved as checked files (`../task-1.5a-plan.md`). Task 1.5b loads them into ChromaDB.
-- Each model has its own Chroma collection, named like its chunk set. Both models give 384 numbers, so our code must check that model and collection match.
-- The query must use the same model as the index. The API checks this at startup.
+- Vectors are first saved as checked files (`../task-1.5a-plan.md`). In Task 1.5b, NumPy searches them directly. They are rebuildable copies; SQLite stays the source of truth for text and citations.
+- **The search is exact:** the question is compared with every vector. All vectors have length 1, so cosine similarity is a simple dot product.
+- Each model's vectors are searched separately. Both models give 384 numbers, so our code must check the model fingerprint.
+- The question must use the same model as the vectors. The API must check this at startup (not built yet).
 - bge-small's recommended question prefix is applied to questions only.
 - Task 1.7 decides. If the difference is within the noise, choose MiniLM for speed and memory.
 
@@ -98,13 +101,52 @@ missing: what the evidence does not cover
 - The evidence is placed between markers and described as quoted material, not instructions.
 - Temperature is 0. This reduces variation but does not guarantee identical answers.
 
-## 6. Citation check (you write the first version in Task 1.9)
+## 6. Citation safety and citation check
+
+### Three levels
+
+| Level | Question it answers | Status |
+|---|---|---|
+| 1. Source traceability | Which judgment and PDF is this from? | Data stored |
+| 2. Paragraph traceability | Which exact text, page and paragraph? | Data stored, but the paragraph number can be wrong |
+| 3. Claim support | Does the paragraph support the statement? | Not built. Reviewed by hand in Task 1.12; automatic check in Phase 3 |
+
+Passing one level says nothing about the next one.
+
+### What a citation can use
+
+| Item | In the database |
+|---|---|
+| Judgment identity (CNR) | Yes, unique |
+| Page of the original PDF | Yes, first and last page |
+| Original paragraph number | Yes, or empty when not detected: 242 of 2,704 judgment paragraphs. A number can also repeat within a judgment |
+| Internal paragraph position | Yes, unique within a judgment |
+| Exact source text | Yes, with the character range each chunk covers |
+| Provenance | Yes: source link, license, PDF checksum |
+| **Whether the number is reliable** | **No. This is the gap** |
+
+### Known unreliable numbers
+
+| Judgment | Effect on a citation | Stored warning |
+|---|---|---|
+| `2019_14_781_817` | Names the parent paragraph: less precise | No |
+| `2023_15_821_840` | Names the parent paragraph: less precise | No |
+| `2019_12_768_795` | **Names the wrong paragraph** | No |
+| `2022_4_556_588` | **Names the wrong paragraph** | Yes |
+
+- **The existence check passes for all four**, so it must not be read as proof that the number is right.
+- The stored page range still covers the text in all four (`../ingestion-recheck-plan.md`, section 7).
+- These are the *known* cases, not proof that the other 46 have none.
+
+**The design is not decided.** The open questions are in `../DECISIONS.md`. It is approved before Task 1.6 and built before any answer shows a citation (R6).
+
+### Citation check (you write the first version in Task 1.9)
 
 | Check | If it fails |
 |---|---|
 | 1. Each statement has at least one label | Remove the statement |
 | 2. The label was offered in this request | Remove the label |
-| 3. Its judgment and paragraph (or page) exist in the database | Remove the label and log an error |
+| 3. Its judgment and paragraph (or page) exist in the database. **Existence only**, see above | Remove the label and log an error |
 | 4. Any citation written in the text, such as `2023 INSC 606`, appears in the evidence used | Remove the statement |
 
 - Removing a statement can change how the rest reads, so statements must make sense on their own.
@@ -116,6 +158,17 @@ missing: what the evidence does not cover
 ## 7. Phase 2 experiments
 
 Each is compared with the 1.7 baseline on the same questions, and kept only if it helps.
+
+**LangChain parts to evaluate (R5).** None is installed. Packages are chosen in Task 1.8.
+
+| Part | Assessment | When |
+|---|---|---|
+| Model integration, structured output | Useful; compare with Groq's own smaller client | Task 1.8 |
+| Retriever interface | A thin wrapper around our search, only if another LangChain part needs it | Phase 2 |
+| Hybrid search and RRF (`EnsembleRetriever`) | You write RRF first, then compare | Phase 2 |
+| MMR | A small function in `langchain-core` | Phase 2 |
+| Query rewriting (`MultiQueryRetriever`) | Uses the second LLM call | Phase 2 |
+| Reranking (`CrossEncoderReranker`) | Its usual local model needs PyTorch; compare with our ONNX Runtime | Phase 2 |
 
 | Order | Technique | Notes for this project |
 |---|---|---|

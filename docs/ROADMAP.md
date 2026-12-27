@@ -21,27 +21,36 @@
 | 1.3 ✅ | Sample ingestion: PDF extraction and metadata; cleaning, headnote separation, paragraphs, quality checks, resuming; `pypdfium2` quality test; 50 approved judgments only (`task-1.3-plan.md`) [4, 5, 6] | |
 | 1.4 ✅ | Legal-aware chunking that keeps paragraph numbers [7] | Chunking |
 | 1.5a ✅ | Local embeddings with ONNX Runtime for both chunk sets, saved as checked vector files (`task-1.5a-plan.md`) [8] | |
-| 1.5b | Two ChromaDB collections filled from those files; semantic retrieval; measure memory and speed, then reassess PostgreSQL [9, 10] | |
+| 1.5b | Semantic retrieval with NumPy exact cosine search over the vector files; steps below (`DECISIONS.md`, R1–R7) [9, 10] | NumPy search function |
+| **Gate** | **Citation-safety design approved by the user** (`DECISIONS.md`, R6 and open questions). Needed before 1.6, because its questions are labelled with expected paragraphs | |
 | 1.6 | Evaluation set (30–50 questions) and retrieval metrics [17] | Review expected sources |
 | 1.7 | Baseline run; MiniLM vs bge-small comparison [17] | |
-| 1.8 | Free-tier LLM client, response cache, token budget, LangChain RAG chain [11, 12] | |
-| 1.9 | LangGraph: intent → retrieve → answer → citation check → fallback [13] | Routing, citation check |
+| 1.8 | Free-tier LLM client, response cache, token budget, structured output. The LangChain packages are chosen and approved here (R5) [11, 12] | |
+| 1.9 | Answer workflow in plain Python: intent → retrieve → answer → citation check → fallback. Includes building the approved citation-safety design. LangGraph is deferred (R4) [13] | Routing, citation check |
 | 1.10 | Chat API, input validation, rate limiting, prompt-injection tests [15, 18] | |
 | 1.11 | React chat with citations, supporting paragraphs and coverage notice [14] | |
-| 1.12 | End-to-end tests, answer evaluation, README, screenshots, demo, free-hosting check [16] | |
+| 1.12 | End-to-end tests, answer evaluation, README, screenshots, demo, free-hosting check. No public link before the PostgreSQL review (R3) [16] | |
+
+**Steps of Task 1.5b, each with its own approval:**
+1. ✅ Record the decision and its alternatives.
+2. ✅ Clean the Python environment: ChromaDB packages removed, `pip-audit`, tests and E1–E11 pass (commit `4c57060`).
+3. Rename the file class to `EmbeddingFileStore`; build the question embedding (with bge-small's question prefix), `NumpyVectorSearcher` and `ChunkHit`, with tests. Explained before coding; the user writes the search function first. `VectorSearcher` is added only when a second implementation needs it.
+4. Verify: 3,996 and 2,743 vectors; every chunk ID and text hash matches SQLite; results trace from chunk to paragraph to judgment; search time and memory measured on this laptop.
+
+The Qdrant steps planned earlier are deferred (R2).
 
 **Before Task 1.5, each with its own approval:**
 1. ✅ Extended validation of ingestion on 80 unseen judgments. Result: not accepted (`extended-validation-plan.md` section 10).
 2. ✅ Ingestion fixes, then a recheck on 22 new judgments. Rules frozen with known limitations (`ingestion-recheck-plan.md` section 7).
 
-**Before any user-facing answer shows a source:** an approved citation-safety strategy for unreliable paragraph numbers (`DECISIONS.md`, I6).
+**Citation safety, in order:** the design is approved before Task 1.6; it is built in Task 1.9; and no user-facing answer shows a citation before it is built and tested (`DECISIONS.md`, I6 and R6). This covers the chat API (1.10) and the chat page (1.11).
 
 The 50 judgments are the MVP corpus. Expanding it is considered only after the MVP is evaluated (A4).
 
 **Milestone:** ask a question, get a grounded answer, open the cited paragraph.
 
 ## Phase 2 – Advanced RAG
-BM25, hybrid retrieval with RRF (you write RRF first), metadata filters, query rewriting, multi-query, MMR, compression, cross-encoder, follow-up questions. Each is measured against the 1.7 baseline and kept only if it helps.
+BM25, hybrid retrieval with RRF (you write RRF first), metadata filters, query rewriting, multi-query, MMR, compression, cross-encoder, follow-up questions. Each is measured against the 1.7 baseline and kept only if it helps. LangChain parts to evaluate here: retriever interface, `EnsembleRetriever` (hybrid search with RRF, compared with yours), MMR, `MultiQueryRetriever` and `CrossEncoderReranker` (R5).
 
 ## Phase 3 – Legal intelligence
 **Revised legislation plan**
@@ -51,12 +60,16 @@ BM25, hybrid retrieval with RRF (you write RRF first), metadata filters, query r
 3. **If a source is cleared:** ingest selected Acts, then provision mapping (IPC/BNS, CrPC/BNSS, Evidence Act/BSA).
 4. **If not:** keep links only, and leave mapping out unless each row has a source we may use.
 
-Work that does not need Acts can go first: case comparison, deeper citation verification, precedent treatment where data exists, reports. Built as nodes in the existing graph.
+Work that does not need Acts can go first: case comparison, deeper citation verification, precedent treatment where data exists, reports. LangGraph is reconsidered here, when comparison and verification bring real branching (R4).
 
 ## Phase 4 – Agents and MCP
 Remaining agents, human approval, external MCP integrations.
 
 ## Phase 5 – Updates and production readiness
 Private uploads with OCR, incremental ingestion, scheduled sync, monitoring and alerts, stronger security, observability, Docker, deployment docs.
+
+## Later backlog
+- **PostgreSQL review** (moved from Task 1.5b by the user, 2026-12-27). Must be done **before any public deployment**, even if that happens in Task 1.12: compare SQLite with PostgreSQL, and NumPy search with pgvector, using measured memory and speed. No migration has been tested yet.
+- **Qdrant:** reconsider only if measured requirements justify it (R2).
 
 Phases 2–5 will be split into tasks when each one starts.

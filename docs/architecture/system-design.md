@@ -10,7 +10,7 @@ flowchart LR
     UI[React + Vite]
   end
   subgraph API["FastAPI process"]
-    R[Routes, validation, limits] --> G[LangGraph workflow]
+    R[Routes, validation, limits] --> G[Answer workflow: plain Python]
     G --> RET[Retriever + query embedder]
     G --> CHK[Citation check: code]
     G --> LLMC[LLM client + cache + daily budget]
@@ -19,18 +19,18 @@ flowchart LR
     ING[Download, parse, chunk, embed]
   end
   UI -->|HTTP| R
-  RET --> CH[(ChromaDB files: vectors)]
+  RET --> VEC[(.npz files: vectors)]
   RET --> DB[(SQLite file: text and metadata)]
   CHK --> DB
   ING --> DB
-  ING --> CH
+  ING --> VEC
   S3[(Public judgments dataset)] --> ING
   LLMC -->|question + public judgment text| GROQ[Groq free plan]
 ```
 
 **Two rules shape the design**
 
-1. **The relational database holds the truth.** It is SQLite in Phase 1. Chroma holds only vectors and IDs, and can be rebuilt at any time.
+1. **The relational database holds the truth.** It is SQLite in Phase 1. The `.npz` files hold vectors, chunk positions and checksums, never legal text, and can be rebuilt at any time.
 2. **The LLM writes sentences, not facts about sources.** Case names, citations, paragraph numbers and links shown to the user come from the database.
 
 ## 2. Fitting an 8 GB computer
@@ -46,7 +46,7 @@ The embedding figures are from Task 1.5a, with ONNX Runtime and at most 2,048 to
 
 | Running the app | Memory [Estimate] |
 |---|---|
-| FastAPI, LangGraph, Chroma, one embedding model | 0.6–0.9 GB |
+| FastAPI, NumPy search, one embedding model | 0.6–0.9 GB |
 | SQLite | Inside the API process; no separate server |
 | Vite development server | 0.2–0.3 GB |
 | One browser tab | 0.3–0.5 GB |
@@ -64,17 +64,26 @@ The embedder uses ONNX Runtime, not PyTorch (decision V2). Task 1.5b will measur
 
 ## 3. Technology choices
 
+**Status on 2026-12-27** (decisions R1–R7 in `../DECISIONS.md`)
+
+| Status | Technologies |
+|---|---|
+| **Implemented and tested** | SQLite with SQLAlchemy and Alembic; PDF ingestion; chunking; ONNX Runtime embeddings in `.npz` files; basic FastAPI app (health check, request IDs); React skeleton |
+| **Approved, not implemented** | NumPy exact search; Groq connection; selected LangChain parts; answer workflow in plain Python; citation checks; research API and chat page |
+| **Deferred** | LangGraph; Qdrant; PostgreSQL and pgvector; BM25, RRF, MMR, query rewriting and reranking (Phase 2) |
+| **Rejected** | ChromaDB; Sentence Transformers with PyTorch for embedding; LangSmith as a service; a local LLM in the MVP |
+
 | Area | Choice | Why | Trade-off | Alternatives considered |
 |---|---|---|---|---|
 | Language | Python 3.11 | Current LangChain, LangGraph and FastAPI need 3.11+ [Fact]; already installed | Installed copy is 3.11.1, an early release, and should be updated | 3.10: support ended. 3.14: compatibility unchecked |
 | API | FastAPI + Pydantic | Typed validation, automatic API docs | None significant here | Flask: more manual validation |
-| Database | **SQLite for Phase 1** | One file, no server, least memory | One writer at a time; looser type checks; fewer features | **PostgreSQL**: stronger constraints and concurrency, and still the long-term option. Reassessed in Task 1.5b |
+| Database | **SQLite for Phase 1** | One file, no server, least memory | One writer at a time; looser type checks; fewer features | **PostgreSQL**: stronger constraints and concurrency, and still an option. Deferred to the review before public deployment (R3) |
 | Database access | SQLAlchemy + Alembic | Schema changes are recorded; keeps a move to PostgreSQL possible | Some learning effort | Raw SQL: less code at first, harder to evolve |
-| Vectors | ChromaDB, embedded mode | In your stack; no server; 500 judgments need about 25–50 MB of vectors [Estimate] | Must be kept in step with the database; one process should write at a time | pgvector: a single store, but harder to set up on Windows. FAISS: no metadata handling |
+| Vectors | NumPy exact cosine search over the `.npz` files (not built yet) | Exact, under 1 ms per search in our test, no new package | Filters and loading are our own code | **Qdrant**: deferred; its local mode does the same exact search. ChromaDB: rejected for open security advisories. pgvector: reviewed with PostgreSQL. sqlite-vec: still early. FAISS: no metadata handling. Details: `../DECISIONS.md` |
 | Embeddings | MiniLM or bge-small with ONNX Runtime, chosen by Task 1.7 | Local and free | bge-small is about 2.6 times slower to index [Fact, Task 1.5a] | Sentence Transformers: more RAM and about 48 packages. Paid APIs: ruled out |
 | LLM | Groq `gpt-oss-120b` | Strict output schema, no input retention by default, tool calling [Fact] | Small daily limit; needs internet | Gemini: may use inputs for training. OpenRouter: 50 requests/day. Ollama: too heavy |
-| Orchestration | LangGraph | Later features become nodes; core learning goal | More setup than plain functions | Plain Python: enough for the MVP alone, but would be rewritten |
-| RAG building blocks | LangChain, only for prompts, model calls and structured output | Learning goal; easy provider change | Frequent version changes, so versions are pinned | Using it everywhere would hide the logic you want to learn |
+| Orchestration | Plain Python functions | The MVP steps are almost a straight line | May be wrapped as graph nodes later | **LangGraph**: deferred until a workflow has meaningful branching (R4). Planned for routing, shared state, branching, comparison and verification. Search, database reads and citation checks stay ordinary Python |
+| RAG building blocks | LangChain, selectively: model integration and structured output first, retrieval parts evaluated in Phase 2 (R5) | Learning goal; easy provider change | Frequent version changes; `langchain-core` also installs `langsmith` and `meteorjson`. Packages are chosen in Task 1.8 | Ingestion, paragraph mapping, traceability and citation checks stay custom |
 | PDF text | `pypdfium2`, which also gives text positions | Permissive licenses [Fact] | Passed the extraction test in Task 1.3 (`../task-1.3-plan.md`) | **PyMuPDF**: good, but AGPL [Fact], which would restrict how we license NyayaLens |
 | Frontend | React, Vite, JavaScript, Material UI, Axios | Your stack | API mismatches are not caught before running, so tests matter more; MUI adds size | TypeScript: used at first, then replaced at your request. Plain CSS: lighter, slower to build |
 | Background work | A command-line ingestion tool | Nothing extra to run | No live progress until Phase 5 | Celery and Redis: not justified for one user |
@@ -92,7 +101,7 @@ Rules for all database code, starting in Task 1.2:
 
 This makes a move *possible*, not free: data must still be copied and all tests run again on PostgreSQL.
 
-**Reassessment in Task 1.5b.** First measure the app with SQLite: memory, query time, and indexing time. Move only if SQLite causes a measured problem and there is enough free memory. The two databases never run at the same time during initial development.
+**Reassessment before public deployment (R3).** No migration to PostgreSQL has been tested. First measure the app with SQLite: memory, query time, and indexing time. Move only if SQLite causes a measured problem and there is enough free memory. The two databases never run at the same time during initial development.
 
 ## 4. Backend structure
 
@@ -107,7 +116,7 @@ backend/app/
   chunking/    split paragraphs to fit each model
   embedding/   models, embedder, vector files
   retrieval/   vector search
-  graph/       state, nodes, routing
+  workflow/    answer steps and routing in plain Python (LangGraph deferred)
   llm/         client, cache, budget, prompts
 backend/migrations/   Alembic database migrations
 backend/evaluation/   questions, metrics, runner
@@ -125,7 +134,7 @@ This is simpler than the structure in the master prompt. `agents/`, `mcp/` and `
 | `GET /api/judgments/{id}` | Judgment details |
 | `GET /api/judgments/{id}/paragraphs?around=…` | The cited paragraph with its neighbours |
 | `GET /api/coverage` | Real counts and date range of indexed judgments |
-| `GET /api/health` | Whether the database, index and settings are ready |
+| `GET /api/health` | Whether the database, vectors and settings are ready. Built so far: status and version only |
 
 `status` is one of `answered`, `insufficient_evidence`, `nothing_found`, `search_failed`, `llm_unavailable` or `limit_reached`. If the LLM is unavailable, the retrieved paragraphs are still returned.
 

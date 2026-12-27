@@ -1,5 +1,7 @@
 # Task 1.5a: embeddings
 
+> **History:** ChromaDB, named here as the vector store, was rejected on 2026-12-27. The MVP uses NumPy exact search; see [R1](DECISIONS.md#architecture-decisions-confirmed-by-the-user-on-2026-12-27).
+
 Status: **completed and approved by the user on 2026-12-26.** All checks E1–E11 pass. ChromaDB and search are Task 1.5b and have not been started.
 
 An embedding turns a text into 384 numbers that represent its meaning, so that search can find texts with a similar meaning. It finds candidates; it does not prove that a text answers a question.

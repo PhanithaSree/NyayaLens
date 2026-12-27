@@ -2,6 +2,8 @@
 
 Status: **approved** by the user on 2026-12-26, with changes to the database (A1) and judgment selection (A4).
 
+> **Updated on 2026-12-27 (`../DECISIONS.md`, I6 and R6):** M3 checks that a paragraph exists. That does not prove that its number is right, or that it supports the statement. M2, M3 and M4 also need the citation-safety design, approved before Task 1.6 and built before any answer shows a citation.
+
 **Labels used in all architecture documents**
 
 - **[Fact]**: verified in our research. Sources are in `../reference-analysis.md` and `../data-source-analysis.md`, or linked here.
@@ -43,7 +45,7 @@ A [Stanford study](https://arxiv.org/abs/2405.20362) found that commercial legal
 | M5 | Source links | Each judgment names its source; official links are shown for Acts we recognise |
 | M6 | Honest limits | Coverage notice, "not legal advice" notice, "precedent status not verified", and a warning not to enter confidential facts, because questions go to Groq |
 | M7 | Useful failure | "Search failed", "nothing found", "not enough evidence" and "daily limit reached" are different messages |
-| M8 | About 500 judgments, 2019–2025, from several legal domains | Ingestion can be repeated, and reports failures |
+| M8 | The 50 existing Supreme Court judgments, 2019–2025 (decision A4). About 500 may be considered later, subject to evaluation and the user's approval | Ingestion can be repeated, and reports failures |
 | M9 | Evaluation | 30–50 reviewed questions, with saved raw results |
 | M10 | Basic security | Input limits, rate limits, injection tests, no secrets in logs |
 
