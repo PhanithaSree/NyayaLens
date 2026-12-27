@@ -12,7 +12,7 @@ from sqlalchemy import Engine, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 from test_db import make_chunk, make_judgment
-from tokenizers import Tokenizer, models, pre_tokenizers, processors
+from tokenizers import Tokenizer, models, normalizers, pre_tokenizers, processors
 
 from app.chunking.tokens import MODELS, EmbeddingModel
 from app.core.config import Settings
@@ -22,7 +22,7 @@ from app.embedding import __main__ as command
 from app.embedding.embedder import Embedder, EmbeddingError, make_batches, pool
 from app.embedding.models import SPECS, EmbeddingSpec, ModelFileError, Pooling, get_weights
 from app.embedding.pipeline import check, run
-from app.embedding.store import VectorFileError, VectorStore
+from app.embedding.store import EmbeddingFileStore, VectorFileError
 
 SET = "test-v1"
 WORDS = ["court", "appeal", "bail", "arrest", "contract"]
@@ -38,6 +38,7 @@ def make_tokenizer() -> Tokenizer:
     vocab = {"[PAD]": 0, "[UNK]": 1, "[CLS]": 2, "[SEP]": 3}
     vocab |= {word: number for number, word in enumerate(WORDS, start=4)}
     tokenizer = Tokenizer(models.WordPiece(vocab, unk_token="[UNK]"))
+    tokenizer.normalizer = normalizers.BertNormalizer()  # Cleans text, as both real ones do
     tokenizer.pre_tokenizer = pre_tokenizers.BertPreTokenizer()
     tokenizer.post_processor = processors.TemplateProcessing(
         single="[CLS] $A [SEP]", special_tokens=[("[CLS]", 2), ("[SEP]", 3)]
@@ -94,6 +95,21 @@ def test_anything_that_changes_the_vectors_changes_the_fingerprint():
         make_spec(chunk_set="test-v2"),
     ]
     assert len({spec.fingerprint() for spec in [make_spec(), *changed]}) == 6
+
+
+def test_the_stored_vectors_still_belong_to_these_models():
+    # Written out, so that a change that makes every stored vector file unusable is noticed
+    assert {name: spec.fingerprint() for name, spec in SPECS.items()} == {
+        "minilm-256-v1": "449bb594a829777e21ea2d1943e922f78f04872df4349dd0051ccf15cb2a3167",
+        "bge-small-512-v1": "a7a28afca1eabb9c7f43f99161a509f39722232637413b56c58bbdcb0f338d5c",
+    }
+
+
+def test_only_bge_has_a_question_prefix():
+    assert SPECS["minilm-256-v1"].question_prefix == ""
+    assert SPECS["bge-small-512-v1"].question_prefix == (
+        "Represent this sentence for searching relevant passages: "
+    )
 
 
 def test_weights_are_downloaded_once_and_checked_every_time(tmp_path):
@@ -170,6 +186,74 @@ def test_an_invalid_vector_from_the_model_is_an_error(bad):
         Embedder(make_spec(), make_tokenizer(), broken).embed(["court"])
 
 
+# --- Questions ---
+
+
+@pytest.fixture
+def prefixed(fake) -> Embedder:
+    """A model that, like bge-small, expects a prefix before questions."""
+    return Embedder(replace(make_spec(), question_prefix="arrest: "), make_tokenizer(), fake)
+
+
+def test_a_question_becomes_one_vector_that_names_its_model(embedder):
+    question = embedder.embed_question("bail appeal")
+    assert question.vector.shape == (4,)
+    assert question.vector.dtype == np.float32
+    assert np.linalg.norm(question.vector) == pytest.approx(1, abs=1e-6)
+    assert question.model_fingerprint == embedder.spec.fingerprint()
+
+
+def test_without_a_prefix_a_question_is_embedded_like_a_chunk(embedder):
+    np.testing.assert_array_equal(
+        embedder.embed_question("bail").vector, embedder.embed(["bail"])[0]
+    )
+
+
+def test_the_prefix_is_used_for_questions_only(embedder, prefixed):
+    question = prefixed.embed_question("bail").vector
+    np.testing.assert_array_equal(question, embedder.embed(["arrest: bail"])[0])
+    assert not np.allclose(question, embedder.embed(["bail"])[0])
+    np.testing.assert_array_equal(prefixed.embed(["bail"]), embedder.embed(["bail"]))
+
+
+def test_the_prefix_does_not_change_the_fingerprint(embedder, prefixed):
+    assert prefixed.spec.fingerprint() == embedder.spec.fingerprint()
+
+
+def test_questions_of_different_models_have_different_fingerprints(embedder, fake):
+    other = Embedder(make_spec(pooling=Pooling.CLS), make_tokenizer(), fake)
+    first, second = (one.embed_question("bail") for one in (embedder, other))
+    assert first.vector.shape == second.vector.shape
+    assert first.model_fingerprint != second.model_fingerprint
+
+
+@pytest.mark.parametrize("question", ["", "   ", "\n\t", "\u200b", "\x00"])
+def test_an_empty_question_is_an_error(prefixed, fake, question):
+    with pytest.raises(EmbeddingError, match="question is empty"):
+        prefixed.embed_question(question)
+    assert fake.shapes == []  # The model is not called with only the prefix
+
+
+def test_the_prefix_counts_towards_the_limit(prefixed, fake):
+    # Special tokens 2, prefix 2 ("arrest" and ":"), question 16: exactly the limit of 20
+    assert prefixed.embed_question("court " * 16).vector.shape == (4,)
+    fake.shapes.clear()
+    with pytest.raises(EmbeddingError, match="21 tokens, but the model reads only 20"):
+        prefixed.embed_question("court " * 17)
+    assert fake.shapes == []
+
+
+@pytest.mark.parametrize(
+    ("dimensions", "value"), [(3, 1.0), (4, 0.0), (4, float("nan")), (4, float("inf"))]
+)
+def test_an_invalid_question_vector_is_an_error(dimensions, value):
+    def broken(ids, mask):
+        return np.full((*ids.shape, dimensions), value, dtype=np.float32)
+
+    with pytest.raises(EmbeddingError, match="The model returned"):
+        Embedder(make_spec(), make_tokenizer(), broken).embed_question("bail")
+
+
 # --- Store ---
 
 
@@ -179,8 +263,8 @@ def unit(n: int, dimensions: int = 4) -> np.ndarray:
 
 
 @pytest.fixture
-def store(tmp_path) -> VectorStore:
-    return VectorStore(tmp_path / "embeddings", make_spec())
+def store(tmp_path) -> EmbeddingFileStore:
+    return EmbeddingFileStore(tmp_path / "embeddings", make_spec())
 
 
 def test_saved_vectors_come_back_unchanged(store):
@@ -204,7 +288,7 @@ def test_only_the_same_chunks_are_current(store):
 
 def test_a_file_of_another_model_is_refused(store):
     store.save("A", [1], ["one"], unit(1))
-    other = VectorStore(store.folder.parent, make_spec(pooling=Pooling.CLS))
+    other = EmbeddingFileStore(store.folder.parent, make_spec(pooling=Pooling.CLS))
     with pytest.raises(VectorFileError, match="another model"):
         other.load("A")
     assert not other.is_current("A", [1], ["one"])
@@ -317,7 +401,7 @@ def test_a_file_without_chunks_is_reported(engine, embedder, store):
 
 
 def test_store_and_embedder_must_be_the_same_model(engine, embedder, tmp_path):
-    other = VectorStore(tmp_path, make_spec(pooling=Pooling.CLS))
+    other = EmbeddingFileStore(tmp_path, make_spec(pooling=Pooling.CLS))
     with pytest.raises(ValueError, match="different models"):
         list(run(engine, embedder, other))
 

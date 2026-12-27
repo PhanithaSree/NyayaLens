@@ -1,6 +1,8 @@
 # Task 1.5a: embeddings
 
 > **History:** ChromaDB, named here as the vector store, was rejected on 2026-12-27. The MVP uses NumPy exact search; see [R1](DECISIONS.md#architecture-decisions-confirmed-by-the-user-on-2026-12-27).
+>
+> **Update, 2026-12-27:** the search and bge-small's question prefix, described below as not started or not implemented, were built in Task 1.5b step 3; see [N1–N7](DECISIONS.md#search-design-approved-by-the-user-on-2026-12-27-task-15b-step-3). The search is not yet connected to the API. The text below stays as it was when Task 1.5a was completed.
 
 Status: **completed and approved by the user on 2026-12-26.** All checks E1–E11 pass. ChromaDB and search are Task 1.5b and have not been started.
 

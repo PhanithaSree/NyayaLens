@@ -37,6 +37,9 @@ class EmbeddingSpec:
     weights_bytes: int
     pooling: Pooling
     dimensions: int = 384
+    # Put before questions, never before chunks. It does not change the stored vectors, so it
+    # is not part of identity(): adding it there would make every stored file unusable.
+    question_prefix: str = ""
 
     @property
     def chunk_set(self) -> str:
@@ -50,7 +53,7 @@ class EmbeddingSpec:
         )
 
     def identity(self) -> dict[str, str | int]:
-        """Everything that changes the vectors. Different identities must never be compared."""
+        """Everything that changes the stored vectors. Never compare different identities."""
         return {
             "chunk_set": self.model.chunk_set,
             "repository": self.model.repository,
@@ -85,6 +88,8 @@ SPECS = {
             weights_sha256="828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35",
             weights_bytes=133_093_490,
             pooling=Pooling.CLS,
+            # Recommended by the model's authors for short questions that search longer texts
+            question_prefix="Represent this sentence for searching relevant passages: ",
         ),
     )
 }

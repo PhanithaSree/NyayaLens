@@ -16,7 +16,7 @@ from app.db.session import create_db_engine, schema_problem
 from app.embedding.embedder import load_embedder
 from app.embedding.models import SPECS, ModelFileError
 from app.embedding.pipeline import check, run
-from app.embedding.store import VectorStore
+from app.embedding.store import EmbeddingFileStore
 
 OUTCOMES = ("embedded", "skipped", "failed")
 
@@ -45,7 +45,7 @@ def main() -> int:
 
     settings = get_settings()
     spec = SPECS[options.chunk_set]
-    store = VectorStore(settings.data_dir / "embeddings", spec)
+    store = EmbeddingFileStore(settings.data_dir / "embeddings", spec)
     engine = create_db_engine(read_only(settings.database_url))
     if problem := schema_problem(engine):
         print(problem, file=sys.stderr)

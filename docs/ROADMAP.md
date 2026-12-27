@@ -21,7 +21,7 @@
 | 1.3 ✅ | Sample ingestion: PDF extraction and metadata; cleaning, headnote separation, paragraphs, quality checks, resuming; `pypdfium2` quality test; 50 approved judgments only (`task-1.3-plan.md`) [4, 5, 6] | |
 | 1.4 ✅ | Legal-aware chunking that keeps paragraph numbers [7] | Chunking |
 | 1.5a ✅ | Local embeddings with ONNX Runtime for both chunk sets, saved as checked vector files (`task-1.5a-plan.md`) [8] | |
-| 1.5b | Semantic retrieval with NumPy exact cosine search over the vector files; steps below (`DECISIONS.md`, R1–R7) [9, 10] | NumPy search function |
+| 1.5b | Semantic retrieval with NumPy exact cosine search over the vector files; steps below (`DECISIONS.md`, R1–R7 and N1–N7) [9, 10] | None: Claude wrote the search function at the user's request (N7) |
 | **Gate** | **Citation-safety design approved by the user** (`DECISIONS.md`, R6 and open questions). Needed before 1.6, because its questions are labelled with expected paragraphs | |
 | 1.6 | Evaluation set (30–50 questions) and retrieval metrics [17] | Review expected sources |
 | 1.7 | Baseline run; MiniLM vs bge-small comparison [17] | |
@@ -34,8 +34,11 @@
 **Steps of Task 1.5b, each with its own approval:**
 1. ✅ Record the decision and its alternatives.
 2. ✅ Clean the Python environment: ChromaDB packages removed, `pip-audit`, tests and E1–E11 pass (commit `4c57060`).
-3. Rename the file class to `EmbeddingFileStore`; build the question embedding (with bge-small's question prefix), `NumpyVectorSearcher` and `ChunkHit`, with tests. Explained before coding; the user writes the search function first. `VectorSearcher` is added only when a second implementation needs it.
-4. Verify: 3,996 and 2,743 vectors; every chunk ID and text hash matches SQLite; results trace from chunk to paragraph to judgment; search time and memory measured on this laptop.
+3. ✅ File class renamed to `EmbeddingFileStore`; question embedding (`QuestionVector`, with bge-small's question prefix), `NumpyVectorSearcher` and `ChunkHit` built, with tests. Claude wrote the search function and explained it; the user reviewed it. `VectorSearcher` is added only when a second implementation needs it.
+4. Verify. Partly done during step 3:
+   - ✅ 3,996 and 2,743 vectors; every chunk key and text hash matches SQLite.
+   - Open: results trace from chunk to paragraph to judgment.
+   - Open: search time and memory measured properly on this laptop. Only first timings exist (`PROGRESS.md`).
 
 The Qdrant steps planned earlier are deferred (R2).
 

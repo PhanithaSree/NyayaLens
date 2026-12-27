@@ -36,7 +36,7 @@ def text_checksum(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-class VectorStore:
+class EmbeddingFileStore:
     """The vector files of one model."""
 
     def __init__(self, root: Path, spec: EmbeddingSpec) -> None:

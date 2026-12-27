@@ -191,9 +191,29 @@ These win over any earlier entry, architecture document or part of `master-promp
 | R4 | **LangGraph is deferred** until a workflow has meaningful branching. Replaces D3 for the MVP | The MVP steps are almost a straight line, so plain Python is enough | The steps may have to be wrapped as graph nodes later |
 | R5 | **LangChain is used selectively**, for model integration and for retrieval parts where useful. Ingestion, paragraph mapping, evidence traceability and citation checks stay custom | We learn the ecosystem without losing control of citations | `langchain-core` also installs `langsmith` and `meteorjson` (a fork of `orjson`), so **the exact packages and their installation stay open until Task 1.8** |
 | R6 | **Citation safety is designed before Task 1.6**, and built before any user-facing answer shows a citation | Task 1.6 labels expected paragraphs, and existence checks pass even for a wrong number (I6) | One more step before evaluation |
-| R7 | Names: `EmbeddingFileStore` saves and loads `.npz` files; `VectorSearcher` is the search abstraction, added when appropriate; `NumpyVectorSearcher` is the exact search; `ChunkHit` is one result, with the chunk identifier and score | `VectorStore` means file storage in our code but search in LangChain | **Not done yet:** the code still uses `VectorStore` in `app/embedding/store.py`. The rename belongs to a later approved task |
+| R7 | Names: `EmbeddingFileStore` saves and loads `.npz` files; `VectorSearcher` is the search abstraction, added when appropriate; `NumpyVectorSearcher` is the exact search; `ChunkHit` is one result, with the chunk identifier and score | `VectorStore` means file storage in our code but search in LangChain | Built in Task 1.5b step 3, except `VectorSearcher`, which waits for a second implementation |
 
-**Search path (planned):** question → embedding, with the same model as the chunks → NumPy exact cosine search → candidate chunk IDs and scores → SQLite → original paragraphs → page, number and judgment.
+**Search path (built up to the chunk keys and scores; the SQLite steps are planned):** question → embedding, with the same model as the chunks → NumPy exact cosine search → candidate chunk IDs and scores → SQLite → original paragraphs → page, number and judgment.
+
+### Search design (approved by the user on 2026-12-27, Task 1.5b step 3)
+
+Code: `app/embedding/embedder.py` (question) and `app/retrieval/search.py` (search).
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| N1 | **Every chunk is compared.** All vectors have length 1, so the dot product is the cosine similarity | Exact, and fast enough for a few thousand vectors | Time grows with the number of chunks |
+| N2 | **One searcher per model.** A `QuestionVector` carries its model's fingerprint, and the searcher refuses any other. It also checks the size, number type and length 1 | MiniLM and bge-small both give 384 numbers, so a mix-up would cause no error by itself | Two models need two searchers. Their scores cannot be compared |
+| N3 | bge-small's **question prefix is not part of the fingerprint** | It never touches the stored vectors. Adding it would make every stored bge-small file unusable | A changed prefix is not noticed through the fingerprint; a test checks the exact text |
+| N4 | An **empty or over-long question is an error**, never cut. The prefix counts towards the limit | A cut question could change its meaning without anyone noticing | The user must shorten the question |
+| N5 | **All or nothing when loading.** A missing, damaged or outdated file, or one of another model, stops loading. SQLite decides which chunks exist, so leftover files are ignored | An incomplete search would look normal | One bad file stops all search. The check runs only when loading, so the searcher must be loaded again after the database changes |
+| N6 | **Fixed order for equal scores:** scores are rounded to six decimals; ties go by CNR, then by chunk position as a number | The same question always gives the same order, and tiny calculation differences do not decide it | The order of a tie has no legal meaning |
+| N7 | **Claude writes the NumPy search function** and explains each important line; the user reviews it. RRF, workflow routing and the citation check are still written first by the user | The user wants to understand the search flow, not study NumPy in depth | Less practice in writing NumPy |
+
+**Limitations:**
+- Similarity does not prove relevance or legal support. Two chunks can score high and argue opposite sides.
+- Search always returns the closest chunks, even when no judgment answers the question. The answer workflow (Task 1.9) needs a way to say "not found".
+- Identical or nearly identical chunks can fill several of the top places.
+- Not built: metadata filters (Phase 2), tracing results to paragraphs (1.5b step 4), and citation verification (R6; Task 1.9).
 
 ### Open: citation-safety design
 

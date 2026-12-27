@@ -4,6 +4,7 @@ Nothing is ever cut off silently: a text over the model's limit is an error.
 """
 
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +25,14 @@ class EmbeddingError(Exception):
     """The text cannot be embedded correctly."""
 
 
+@dataclass(frozen=True, eq=False)
+class QuestionVector:
+    """A question's vector and the model that made it. Only compare it with the same model's."""
+
+    vector: np.ndarray  # One row of numbers, with length 1
+    model_fingerprint: str
+
+
 class Embedder:
     def __init__(self, spec: EmbeddingSpec, tokenizer: Tokenizer, run_model: RunModel) -> None:
         self.spec = spec
@@ -39,6 +48,14 @@ class Embedder:
 
     def embed(self, texts: Sequence[str]) -> np.ndarray:
         return self.embed_tokens(self.tokenize(texts))
+
+    def embed_question(self, question: str) -> QuestionVector:
+        """Chunks use embed(): some models expect a prefix, but only before questions."""
+        # Asks the tokenizer, because some invisible characters are not spaces but give no tokens
+        if not self._tokenizer.encode(question, add_special_tokens=False).ids:
+            raise EmbeddingError("The question is empty")
+        vector = self.embed([self.spec.question_prefix + question])[0]
+        return QuestionVector(vector, self.spec.fingerprint())
 
     def embed_tokens(self, token_ids: Sequence[Sequence[int]]) -> np.ndarray:
         """One vector of length 1 per text, in the order given."""

@@ -4,7 +4,7 @@ Status: **approved** by the user on 2026-12-26, with changes to the database (A1
 
 ## 1. From question to answer (MVP)
 
-**Planned.** Built so far: ingestion, chunking and the stored vectors. The steps run in plain Python; LangGraph is deferred (R4).
+**Partly built.** Built so far: ingestion, chunking, the stored vectors, question embedding and the NumPy exact search (`NumpyVectorSearcher`), up to chunk keys and scores. The search is not yet connected to the API, and the steps after it are planned. The steps run in plain Python; LangGraph is deferred (R4).
 
 ```text
 question
@@ -65,9 +65,9 @@ These are test conditions, not an algorithm. Indian Legal RAG shows why they mat
 
 - Vectors are first saved as checked files (`../task-1.5a-plan.md`). In Task 1.5b, NumPy searches them directly. They are rebuildable copies; SQLite stays the source of truth for text and citations.
 - **The search is exact:** the question is compared with every vector. All vectors have length 1, so cosine similarity is a simple dot product.
-- Each model's vectors are searched separately. Both models give 384 numbers, so our code must check the model fingerprint.
-- The question must use the same model as the vectors. The API must check this at startup (not built yet).
-- bge-small's recommended question prefix is applied to questions only.
+- Each model's vectors are searched separately. Both models give 384 numbers, so the searcher checks the model fingerprint and refuses a question from the other model.
+- The question must use the same model as the vectors. The searcher checks this for every question (built). The API must also check it at startup (not built yet).
+- bge-small's recommended question prefix is applied to questions only (built in Task 1.5b).
 - Task 1.7 decides. If the difference is within the noise, choose MiniLM for speed and memory.
 
 ## 4. Token budget

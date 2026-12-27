@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Chunk, Judgment
 from app.embedding.embedder import Embedder, EmbeddingError
-from app.embedding.store import VectorStore
+from app.embedding.store import EmbeddingFileStore
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +70,7 @@ def read_chunks(engine: Engine, chunk_set: str) -> Iterator[JudgmentChunks]:
 
 
 def run(
-    engine: Engine, embedder: Embedder, store: VectorStore, *, rebuild: bool = False
+    engine: Engine, embedder: Embedder, store: EmbeddingFileStore, *, rebuild: bool = False
 ) -> Iterator[Result]:
     """Gives each result as soon as its file is saved."""
     if store.spec != embedder.spec:
@@ -91,7 +91,7 @@ def run(
         yield result
 
 
-def _embed(judgment: JudgmentChunks, embedder: Embedder, store: VectorStore) -> None:
+def _embed(judgment: JudgmentChunks, embedder: Embedder, store: EmbeddingFileStore) -> None:
     token_ids = embedder.tokenize(judgment.texts)
     for position, ids, stored in zip(
         judgment.positions, token_ids, judgment.token_counts, strict=True
@@ -102,7 +102,7 @@ def _embed(judgment: JudgmentChunks, embedder: Embedder, store: VectorStore) -> 
     store.save(judgment.cnr, judgment.positions, judgment.texts, vectors)
 
 
-def check(engine: Engine, store: VectorStore) -> Coverage:
+def check(engine: Engine, store: EmbeddingFileStore) -> Coverage:
     coverage = Coverage(0, 0, 0, [], [], [])
     files = store.cnrs()
     for judgment in read_chunks(engine, store.spec.chunk_set):

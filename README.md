@@ -2,7 +2,7 @@
 
 An evidence-grounded research assistant for Indian Supreme Court judgments.
 
-> **Status: early development.** Three commands load 50 sample judgments into a local database, split them into chunks, and create their embeddings. There is no search, no LLM and no legal content in the UI yet.
+> **Status: early development.** Three commands load 50 sample judgments into a local database, split them into chunks, and create their embeddings. Exact vector search works in the backend code, but it is not connected to the API or the UI. There is no LLM and no legal content in the UI yet.
 
 NyayaLens is a research tool, not a substitute for qualified legal advice.
 
