@@ -6,15 +6,18 @@ import re
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session
 from test_answer import BAD_REPLY, FULL, GOOD_REPLY, FakeModel, make_flow
 from test_sources import CNR, SET, engine  # noqa: F401
 
 from app.answer import demo, support, verify
-from app.answer.demo import DemoError, run_demo
+from app.answer.demo import DemoError, change_meaning, run_demo
 from app.answer.groq import ModelError, RateLimited
 from app.answer.loading import read_paragraph
 from app.api.answers import AnswerService, simple_reasons
 from app.core.config import Settings
+from app.db.models import Chunk, Paragraph
 from app.main import create_app
 
 QUESTION = {"question": "Must a tenant pay rent?"}
@@ -129,11 +132,54 @@ def test_the_demo_accepts_the_real_quote_and_catches_every_change(tmp_path, engi
     assert response.status_code == 200 and response.json()["demo"] is True
     cases = response.json()["cases"]
     assert [case["accepted"] for case in cases] == [True, False, False, False]
+    assert cases[1]["title"] == 'The word "not" added to the quote'
+    assert cases[1]["change"]["word"] == "not" and cases[0]["change"] is None
     assert "changed or shortened" in cases[1]["reasons"][0]
     assert "does not exist" in cases[2]["reasons"][0]
     assert "did not give it" in cases[3]["reasons"][0]
     for wrong in ({"quote": "These words are not in there"}, {"position": 77}):
         assert client.post("/api/verifier-demo", json=DEMO | wrong).status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("quote", "kind", "changed"),
+    [
+        ("This does not impair the powers of the Court.", "removed", None),
+        (
+            "He is not only liable but not free to go.",
+            "removed",
+            "He is not only liable but free to go.",
+        ),
+        ("He must pay, whether or not he signed it.", "added", None),
+        ("Not every tenant is bound to pay.", "added", None),  # The rest is still a real quote
+        ("It is not a debt.", "added", None),  # Without "not" it would only be too short
+        (
+            "The tenant is bound to pay the rent.",
+            "added",
+            "The tenant is bound not to pay the rent.",
+        ),
+    ],
+)
+def test_the_demo_removes_a_not_only_where_that_reverses_the_meaning(quote, kind, changed):
+    change = change_meaning(quote)
+    assert (change.kind, change.word) == (kind, "not")
+    if changed:
+        assert change.quote == changed
+
+
+def test_a_quote_without_its_not_is_caught(engine):  # noqa: F811
+    text = "The rent is not due today."
+    with Session(engine) as session, session.begin():
+        session.execute(update(Paragraph).where(Paragraph.text == "Short one.").values(text=text))
+        chunk = session.scalars(select(Chunk).where(Chunk.position == 3)).one()
+        chunk.text = chunk.text.replace("Short one.", text)
+        [link] = [k for k in chunk.paragraph_links if k.paragraph.text == text]
+        link.char_end = len(text)
+    cases = run_demo(engine, SET, CNR, 2, text, lambda c, p: read_paragraph(engine, c, p))
+    assert [case.accepted for case in cases] == [True, False, False, False]
+    assert cases[1].title == 'The word "not" removed from the quote'
+    assert cases[1].quote == "The rent is due today."
+    assert (cases[1].change.before, cases[1].change.after) == ("The rent is", "due today.")
 
 
 def test_the_demo_needs_a_real_quote_and_cannot_reach_the_model(engine):  # noqa: F811

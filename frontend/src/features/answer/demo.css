@@ -41,6 +41,13 @@
   animation-delay: calc(var(--i) * var(--card-step));
 }
 
+.demo__change {
+  padding-inline: var(--space-1);
+  background: var(--highlight);
+  color: var(--caught);
+  font-weight: 700;
+}
+
 .demo__quote {
   font-family: var(--font-quote);
 }

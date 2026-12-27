@@ -3,13 +3,26 @@ import { demoReason } from "../../utils/answerText";
 import "./demo.css";
 import { useVerifierDemo } from "./useVerifierDemo";
 
+/** The quote with our change marked: an added word, or a removed word with a line through it. */
+function DemoQuote({ quote, change }) {
+  if (!change) return <>“{quote}”</>;
+  const Mark = change.kind === "added" ? "ins" : "del";
+  return (
+    <>
+      “{change.before} <Mark className="demo__change">{change.word}</Mark> {change.after}”
+    </>
+  );
+}
+
 function DemoCase({ item, index }) {
   const caught = !item.accepted;
   return (
     <li className={caught ? "demo__case demo__case--caught" : "demo__case"} style={{ "--i": index }}>
       <div>
         <h4>{item.title}</h4>
-        <blockquote className="demo__quote">“{item.quote}”</blockquote>
+        <blockquote className="demo__quote">
+          <DemoQuote quote={item.quote} change={item.change} />
+        </blockquote>
         {item.reasons.map((reason) => (
           <p key={reason}>{demoReason(reason)}</p>
         ))}

@@ -49,7 +49,13 @@
  * @property {number} llm_calls
  * @property {boolean} from_cache
  *
- * @typedef {{title: string, quote: string, accepted: boolean, reasons: string[]}} DemoCase
+ * @typedef {object} DemoCase
+ * @property {string} title
+ * @property {string} quote
+ * @property {{kind: "added"|"removed", before: string, word: string, after: string}|null} change
+ *           The word that we changed. null: the words of the quote are unchanged
+ * @property {boolean} accepted
+ * @property {string[]} reasons
  */
 
 export class BadResponseError extends Error {}
@@ -109,9 +115,20 @@ const answer = shape({
   llm_calls: number,
   from_cache: flag,
 });
-const demo = shape({
-  cases: listOf(shape({ title: text, quote: text, accepted: flag, reasons: listOf(text) })),
+const change = shape({
+  kind: oneOf("added", "removed"),
+  before: text,
+  word: text,
+  after: text,
 });
+const demoCase = shape({
+  title: text,
+  quote: text,
+  change: orNull(change),
+  accepted: flag,
+  reasons: listOf(text),
+});
+const demo = shape({ cases: listOf(demoCase) });
 
 const checked = (check) => (data) => {
   if (!check(data)) throw new BadResponseError();

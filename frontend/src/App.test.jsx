@@ -228,14 +228,23 @@ test("the panel is closed at first and shows only the steps that ran", async () 
 test("the verifier demo stamps what it caught and asks no question", async () => {
   ask();
   const changed = "The AI changed or shortened the quote, so it does not match.";
-  const caught = (title) => ({ title, quote: "Q", accepted: false, reasons: [changed] });
-  const real = { title: "Real", quote: "Q", accepted: true, reasons: [] };
-  const cases = [real, caught("Changed"), caught("No paragraph"), caught("No source")];
+  const caught = (title, change = null) => ({
+    title,
+    quote: "Q",
+    change,
+    accepted: false,
+    reasons: [changed],
+  });
+  const real = { title: "Real", quote: "Q", change: null, accepted: true, reasons: [] };
+  const change = { kind: "removed", before: "It is", word: "not", after: "due." };
+  const cases = [real, caught("Changed", change), caught("No paragraph"), caught("No source")];
   post.mockResolvedValueOnce({ data: { cases } });
   fireEvent.click(await screen.findByRole("button", { name: /demo/i }));
   await waitFor(() => expect(screen.getAllByText("Caught")).toHaveLength(3));
   expect(screen.getAllByText(/^We changed the quote/)).toHaveLength(3);
   expect(screen.queryByText(/^The AI changed/)).toBeNull();
+  const mark = document.querySelector(".demo__change");
+  expect([mark.tagName, mark.closest("blockquote").textContent]).toEqual(["DEL", "“It is not due.”"]);
   expect(screen.getByText(/does not use the AI service/)).toBeTruthy();
   expect(post.mock.calls.map(([url]) => url)).toEqual(["/answers", "/verifier-demo"]);
 });

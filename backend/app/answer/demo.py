@@ -3,7 +3,9 @@
 Nothing here can reach the model, and nothing is saved.
 """
 
+import re
 from dataclasses import replace
+from typing import Literal
 
 from pydantic import BaseModel
 from sqlalchemy import Engine, select
@@ -11,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.answer.evidence import Evidence, EvidenceParagraph, ParagraphNumbers
 from app.answer.schemas import ModelAnswer, ModelClaim, ModelQuote, Speaker
-from app.answer.verify import ReadParagraph, clean_quote, verify
+from app.answer.verify import MIN_QUOTE_WORDS, ReadParagraph, clean_quote, verify
 from app.chunking.chunker import chunk_key
 from app.db.models import Chunk, ChunkParagraph, Judgment, Paragraph
 from app.embedding.store import text_checksum
@@ -21,11 +23,32 @@ from app.retrieval.sources import trace_hits
 # Worded as an opinion, so that quotes from a separate opinion also pass the wording check
 CLAIM = "One judge was of the opinion that this sentence only tests the verifier."
 MISSING_POSITION = 999_999
+# A "not" with words on both sides: without its first or last word, a quote is still a real quote.
+# Left out, because it would not reverse the meaning: "not only", "whether or not", "if not"
+NOT = re.compile(
+    r"(?<=\S)(?<!\bor)(?<!\bif)\s+(not)\s+(?!(?:only|merely|just|simply|solely|but)\b)(?=\S)",
+    re.IGNORECASE,
+)
+
+
+class DemoChange(BaseModel):
+    """The word that we changed, with the text around it, so that the page can mark it."""
+
+    kind: Literal["added", "removed"]
+    before: str
+    word: str
+    after: str
+
+    @property
+    def quote(self) -> str:
+        words = [self.before, self.word if self.kind == "added" else "", self.after]
+        return " ".join(word for word in words if word)
 
 
 class DemoCase(BaseModel):
     title: str
-    quote: str
+    quote: str  # What the check gets
+    change: DemoChange | None = None
     accepted: bool
     reasons: list[str]
 
@@ -38,8 +61,7 @@ def run_demo(
     engine: Engine, chunk_set: str, cnr: str, position: int, quote: str, read: ReadParagraph
 ) -> list[DemoCase]:
     evidence = _find(engine, chunk_set, cnr, position)
-    words = clean_quote(quote).split()
-    changed = " ".join([*words[: len(words) // 2], "not", *words[len(words) // 2 :]])
+    change = change_meaning(quote)
     source = evidence.paragraphs[0].source
     missing = replace(
         evidence,
@@ -56,12 +78,28 @@ def run_demo(
     real = case("The real quote, unchanged", evidence, quote)
     if not real.accepted:
         raise DemoError
+    place = "added to" if change.kind == "added" else "removed from"
+    changed = case(f'The word "not" {place} the quote', evidence, change.quote)
     return [
         real,
-        case('The word "not" added to the quote', evidence, changed),
+        changed.model_copy(update={"change": change}),
         case("The quote with a paragraph that does not exist", missing, quote),
         case("The quote with a source that was never sent", evidence, quote, id="E99"),
     ]
+
+
+def change_meaning(quote: str) -> DemoChange:
+    """Takes out one "not" if that reverses the meaning, and otherwise puts one in."""
+    text = " ".join(clean_quote(quote).split())
+    found = NOT.search(text)
+    if found and len(text.split()) > MIN_QUOTE_WORDS:  # Else it would only be too short
+        before, after = text[: found.start()], text[found.end() :]
+        return DemoChange(kind="removed", before=before, word=found[1], after=after)
+    words = text.split()
+    half = len(words) // 2
+    return DemoChange(
+        kind="added", before=" ".join(words[:half]), word="not", after=" ".join(words[half:])
+    )
 
 
 def _find(engine: Engine, chunk_set: str, cnr: str, position: int) -> Evidence:
