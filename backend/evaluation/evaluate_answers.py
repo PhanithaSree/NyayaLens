@@ -1,8 +1,11 @@
-"""Command: python -m evaluation.evaluate_answers [--summary]
+"""Command: python -m evaluation.evaluate_answers [--set fixes] [--summary]
 
-Asks the frozen questions once through the full system, on Groq's free plan. Every question is
+Asks a set of questions once through the full system, on Groq's free plan. Every question is
 saved at once, so a second start goes on with the questions that are missing.
 --summary counts the saved answers and writes the review sheet. It asks nothing.
+
+--set first is the first evaluation, our baseline. Its saved results are never changed.
+--set fixes has 10 new questions and 5 problem questions, counted apart.
 """
 
 import argparse
@@ -29,10 +32,13 @@ from app.embedding.__main__ import read_only
 from app.retrieval.reranker import load_texts
 from evaluation.evaluate import CHUNK_SET, QUESTIONS, problems
 
+SETS = {"first": QUESTIONS, "fixes": QUESTIONS.with_name("questions-fixes.json")}
+
 PAUSE = 62  # Seconds between questions: the free limit is per minute
 SEED = 2026
 SHEET_SIZE = 15
 SHEET = BACKEND_DIR.parent / "docs" / "answer-review-sheet.md"
+REFUSED = {"not_enough_evidence", "case_not_indexed"}
 EARLIER = "May come from an earlier decision"
 
 
@@ -154,7 +160,7 @@ def summarize(rows: list[dict], questions: list[dict]) -> dict:
         },
         "unanswerable": {
             "questions": len(others),
-            "refused": [r["id"] for r in others if r["answer"]["status"] == "not_enough_evidence"],
+            "refused": [r["id"] for r in others if r["answer"]["status"] in REFUSED],
             "refused_by_the_model": [
                 r["id"]
                 for r in others
@@ -206,6 +212,15 @@ def summarize(rows: list[dict], questions: list[dict]) -> dict:
         },
         "from_cache": [row["id"] for row in rows if row["answer"]["from_cache"]],
     }
+
+
+def by_group(rows: list[dict], questions: list[dict]) -> dict:
+    """New questions and problem questions are never counted together."""
+    groups = list(dict.fromkeys(question.get("group") for question in questions))
+    if groups == [None]:
+        return summarize(rows, questions)
+    ids = {g: {q["id"] for q in questions if q["group"] == g} for g in groups}
+    return {g: summarize([row for row in rows if row["id"] in ids[g]], questions) for g in groups}
 
 
 def _quotes(row: dict) -> list[tuple[dict, dict]]:
@@ -278,11 +293,12 @@ def review_sheet(rows: list[dict]) -> tuple[str, list[dict]]:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m evaluation.evaluate_answers")
     parser.add_argument("--summary", action="store_true", help="only count what is saved")
+    parser.add_argument("--set", choices=SETS, default="fixes", help="which questions")
     options = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    content = QUESTIONS.read_bytes()
+    content = SETS[options.set].read_bytes()
     checksum = hashlib.sha256(content).hexdigest()
     questions = json.loads(content)["questions"]
     settings = get_settings()
@@ -326,11 +342,15 @@ def main() -> int:
         print("Not all questions are answered yet", file=sys.stderr)
         return 1
 
-    summary = summarize(report["rows"], questions)
+    summary = by_group(report["rows"], questions)
     print(json.dumps(summary, indent=1, ensure_ascii=False))
-    path.with_suffix(".summary.json").write_text(
-        json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8"
-    )
+    saved = path.with_suffix(".summary.json")
+    if options.set == "first" and saved.exists():
+        print("The first evaluation is the baseline, so its files were not changed")
+        return 0
+    saved.write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
+    if options.set != "first":
+        return 0
     if SHEET.exists():  # It can hold the user's answers
         print(f"{SHEET} exists and was not changed")
         return 0

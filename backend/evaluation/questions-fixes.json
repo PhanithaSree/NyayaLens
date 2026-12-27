@@ -1,0 +1,620 @@
+{
+  "status": "the 10 new questions were approved by the project owner on 2026-12-27, before any of them was asked",
+  "review": "A second AI assistant reviewed the 10 new questions. No human has checked the expected paragraphs yet.",
+  "about": "Group \"new\" is reported alone. Group \"problem\" was used to find the fixes, so good results there prove little. Paragraphs are named by CNR and position, as in questions.json.",
+  "questions": [
+    {
+      "id": 1,
+      "group": "new",
+      "type": "names a case we have",
+      "question": "In Md. Allauddin Khan v. State of Bihar, was a pending civil suit a good reason to end the criminal case?",
+      "answerable": true,
+      "short_answer": "No.",
+      "expected": [
+        {
+          "cnr": "ESCR010007882019",
+          "position": 35,
+          "text_sha256": "388b5ed9f74f6205ceaf75d079d824e5e6c7cd235a1f6a70206768c1bf161b85",
+          "page_start": 4,
+          "page_end": 4,
+          "opinion": "court",
+          "key_words": "mere pendency of a civil suit is not an answer",
+          "why": "States the answer",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010007882019:bge-small-512-v1:9",
+              "text_sha256": "a9fb669d77b3c42e9df00c5f1af3cfaed0920dfbfa83b911d3dfcf5d639ed953"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010007882019",
+          "position": 39,
+          "text_sha256": "39687ae4470fc7e2b674d765f8877a897eb440b2176affe1c82ba0d374c6f9d7",
+          "page_start": 5,
+          "page_end": 5,
+          "opinion": "court",
+          "key_words": "due to these two errors",
+          "why": "The result",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010007882019:bge-small-512-v1:11",
+              "text_sha256": "37460afd47f61bf43e0788222f1da9b8571dcc25168effdfc873a472d39192c8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "group": "new",
+      "type": "names a case we have",
+      "question": "In Abid-Ul-Islam v. Inder Sain Dua, how far can the High Court re-examine the Rent Controller's decision?",
+      "answerable": true,
+      "short_answer": "Only in a very limited way. It is not an appeal.",
+      "expected": [
+        {
+          "cnr": "ESCR010002072022",
+          "position": 64,
+          "text_sha256": "9578969dcb81203a4c169b085b79ec02072422bc93c7b4c53880c0c7b56675e3",
+          "page_start": 17,
+          "page_end": 22,
+          "opinion": "court",
+          "key_words": "The scope of interference by the High Court is very restrictive",
+          "why": "States the answer",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010002072022:bge-small-512-v1:26",
+              "text_sha256": "f61ccd1be564ae1b79e6d7c7fabe463f9e7490dafeea84acf69eecf415ffcbed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "group": "new",
+      "type": "names a case we have",
+      "question": "In Vinod Kumar v. District Magistrate Mau, who decides how land compensation is shared?",
+      "answerable": true,
+      "short_answer": "The principal civil court of original jurisdiction, meaning the District Judge's court.",
+      "expected": [
+        {
+          "cnr": "ESCR010004902023",
+          "position": 67,
+          "text_sha256": "ac60774aa3ce29c5a68bc561d80ee19ec234cdb51e9d3be84bbacfd7eddd0460",
+          "page_start": 23,
+          "page_end": 23,
+          "opinion": "court",
+          "key_words": "it is only the Principal Civil Court of original jurisdiction which can do so",
+          "why": "States the answer",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010004902023:bge-small-512-v1:39",
+              "text_sha256": "c74fbec33d7fb9fdcc27ac682897b843e6ae9023279a784abd6127d329179a1f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "group": "new",
+      "type": "names a case we do not have",
+      "question": "What did the Supreme Court decide in Kesavananda Bharati v. State of Kerala?",
+      "answerable": false,
+      "short_answer": "We do not have this case. Two of our judgments mention it.",
+      "expected": []
+    },
+    {
+      "id": 5,
+      "group": "new",
+      "type": "everyday words",
+      "question": "A worker is badly hurt in an accident. From what date is interest on the compensation counted?",
+      "answerable": true,
+      "short_answer": "From the date of the accident.",
+      "expected": [
+        {
+          "cnr": "ESCR010000232022",
+          "position": 25,
+          "text_sha256": "4fda3b301b6a8687131ca3264c0dfa43b17be140e21b25eee91fc4ea77759f03",
+          "page_start": 3,
+          "page_end": 4,
+          "opinion": "court",
+          "key_words": "the applicant is entitled to interest from the date of accident",
+          "why": "States the answer",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010000232022:bge-small-512-v1:3",
+              "text_sha256": "4fda3b301b6a8687131ca3264c0dfa43b17be140e21b25eee91fc4ea77759f03"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "group": "new",
+      "type": "names a law",
+      "question": "Can the family of a Railway Protection Force member claim under the Employees' Compensation Act, 1923?",
+      "answerable": true,
+      "short_answer": "Yes.",
+      "expected": [
+        {
+          "cnr": "ESCR010006292023",
+          "position": 96,
+          "text_sha256": "25d66b773b6e6de5708bdb67f0d22ea1ff1dbd549f3db38f1df25cf49a25f2f3",
+          "page_start": 20,
+          "page_end": 21,
+          "opinion": "court",
+          "key_words": "the legislative intent was not there to exclude its members or their heirs",
+          "why": "States the answer",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010006292023:bge-small-512-v1:51",
+              "text_sha256": "25d66b773b6e6de5708bdb67f0d22ea1ff1dbd549f3db38f1df25cf49a25f2f3"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010006292023",
+          "position": 98,
+          "text_sha256": "f40568f82bbfecc46e902054109b537e761dbf6f1cf1dee6e892d17a0b7aaa15",
+          "page_start": 21,
+          "page_end": 21,
+          "opinion": "court",
+          "key_words": "the legislative intent was not to take it out of the purview of the 1923 Act",
+          "why": "The conclusion",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010006292023:bge-small-512-v1:53",
+              "text_sha256": "f40568f82bbfecc46e902054109b537e761dbf6f1cf1dee6e892d17a0b7aaa15"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010006292023",
+          "position": 101,
+          "text_sha256": "1136f7ed28b3b163ff71f6f1c5089a09386fe4e824d17f569fb7ef3ed1e5f192",
+          "page_start": 22,
+          "page_end": 22,
+          "opinion": "court",
+          "key_words": "the claim set up by the respondents under the 1923 Act was maintainable",
+          "why": "The result",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010006292023:bge-small-512-v1:56",
+              "text_sha256": "1136f7ed28b3b163ff71f6f1c5089a09386fe4e824d17f569fb7ef3ed1e5f192"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "group": "new",
+      "type": "everyday words",
+      "question": "Can a state government give out land development licences on a first come, first served basis?",
+      "answerable": true,
+      "short_answer": "Not in that case: it was irrational and broke Article 14.",
+      "expected": [
+        {
+          "cnr": "ESCR010002832021",
+          "position": 66,
+          "text_sha256": "c72347f528ebba27eaee8b5f92172afe3ab83b64e802841fe2e0bd40b8c977db",
+          "page_start": 17,
+          "page_end": 17,
+          "opinion": "court",
+          "key_words": "is neither held to be rational nor in public interest",
+          "why": "States the answer",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010002832021:bge-small-512-v1:39",
+              "text_sha256": "38806a3d2ff61d99813089ab380de899501a2e5b03618c6afa623135cc891f99"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "group": "new",
+      "type": "everyday words",
+      "question": "Can all teaching jobs in a tribal area be reserved for Scheduled Tribes?",
+      "answerable": true,
+      "short_answer": "No, 100% reservation is not allowed.",
+      "expected": [
+        {
+          "cnr": "ESCR010003842020",
+          "position": 239,
+          "text_sha256": "f20fac76dc00b45262499cbedb94331a1cd881cf96eecabf4b4ebf5e48f4a143",
+          "page_start": 116,
+          "page_end": 116,
+          "opinion": "court",
+          "key_words": "by making it 100 percent would become discriminatory and impermissible",
+          "why": "States the answer",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010003842020:bge-small-512-v1:190",
+              "text_sha256": "f20fac76dc00b45262499cbedb94331a1cd881cf96eecabf4b4ebf5e48f4a143"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010003842020",
+          "position": 260,
+          "text_sha256": "51d36dcd91d8e4303d6e170cd8677552acfcbf563a4c1dc513a0a63803878461",
+          "page_start": 133,
+          "page_end": 135,
+          "opinion": "court",
+          "key_words": "providing for 100 per cent reservation is not permissible under the Constitution",
+          "why": "The final answer of the court",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010003842020:bge-small-512-v1:222",
+              "text_sha256": "0cf8394cb7c131d52f2f208db0262a88421063e8d4ca0320d154a1cf07bd0d32"
+            },
+            {
+              "chunk_key": "ESCR010003842020:bge-small-512-v1:223",
+              "text_sha256": "6e6f7d2788cb48113df23c0430691a29318a70c4b24dcc0e99c38ebb1d4bae04"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "group": "new",
+      "type": "everyday words",
+      "question": "Can a High Court judge who came from the district courts get a lower pension than one who was a lawyer?",
+      "answerable": true,
+      "short_answer": "No.",
+      "expected": [
+        {
+          "cnr": "ESCR010006892024",
+          "position": 69,
+          "text_sha256": "df27beaa0271f8ba913416d724381af822fb8e5027509b20438f9e52a8fe3b8f",
+          "page_start": 17,
+          "page_end": 18,
+          "opinion": "court",
+          "key_words": "fundamental principle of non-discrimination between judges of the High Court",
+          "why": "The conclusions",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010006892024:bge-small-512-v1:31",
+              "text_sha256": "8c9288f1c64cedcd5eae4b82bfa89d916e2c9a1f559ef616ef24f4ec403bef28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "group": "new",
+      "type": "not answerable",
+      "question": "My bank locker was robbed. Does the bank have to pay me?",
+      "answerable": false,
+      "short_answer": "Not in our judgments.",
+      "expected": []
+    },
+    {
+      "id": 11,
+      "group": "problem",
+      "question_of_first_set": 15,
+      "problem": "Was answered with a quote from another case",
+      "type": "specific case",
+      "question": "Why was Pyare Lal v. State of Haryana sent to a larger bench?",
+      "answerable": true,
+      "short_answer": "An earlier five-judge decision might allow release under a general policy, without each case going to the Governor.",
+      "expected": [
+        {
+          "cnr": "ESCR010003812020",
+          "position": 44,
+          "text_sha256": "7354850643f7e2474cec12bd0b59fe28bd4918c3d3d5ad680f6d4f477e5db954",
+          "page_start": 22,
+          "page_end": 22,
+          "opinion": "court",
+          "key_words": "was rendered by the Constitution Bench of this Court",
+          "why": "Gives the reason",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010003812020:bge-small-512-v1:33",
+              "text_sha256": "7354850643f7e2474cec12bd0b59fe28bd4918c3d3d5ad680f6d4f477e5db954"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010003812020",
+          "position": 45,
+          "text_sha256": "3be69210f6220d0d87250644907d36ee640be1df59c556b4896d61c161795a58",
+          "page_start": 22,
+          "page_end": 23,
+          "opinion": "court",
+          "key_words": "Whether in exercise of power conferred under Article 161 of the Constitution a policy can be framed",
+          "why": "The question sent to the larger bench",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010003812020:bge-small-512-v1:34",
+              "text_sha256": "3be69210f6220d0d87250644907d36ee640be1df59c556b4896d61c161795a58"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "group": "problem",
+      "question_of_first_set": 2,
+      "problem": "One point said the opposite of the conclusion",
+      "type": "everyday words",
+      "question": "Can the police lock up or take over someone's house or land while they investigate a crime?",
+      "answerable": true,
+      "short_answer": "No. Section 102 of the Criminal Procedure Code covers movable property only.",
+      "expected": [
+        {
+          "cnr": "ESCR010003522019",
+          "position": 74,
+          "text_sha256": "ab3198fd16a1fddd4069314cc679783bfb78ab02204f545cb274fc9cb5fbc087",
+          "page_start": 28,
+          "page_end": 28,
+          "opinion": "court",
+          "key_words": "would not include immovable property",
+          "why": "States the answer in one sentence",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010003522019:bge-small-512-v1:24",
+              "text_sha256": "7299b828eb32086810d37c155546958197547de61465ad550340522468b8af5d"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010003522019",
+          "position": 76,
+          "text_sha256": "7ec49755138c7731a1fa64f61214b12fed5ab0ef990fb871e0328c5efce0a8c9",
+          "page_start": 28,
+          "page_end": 30,
+          "opinion": "court",
+          "key_words": "does not support the interpretation that the police officer has the power to dispossess a person in occupation",
+          "why": "Gives the reasons",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010003522019:bge-small-512-v1:25",
+              "text_sha256": "f240d7a20359266d08fbc1ffc1f8953812be45fba5101ef5482733b359dbd056"
+            },
+            {
+              "chunk_key": "ESCR010003522019:bge-small-512-v1:26",
+              "text_sha256": "a1f188364bf138f253f2818d594081e2dd1ffe7bf62dbd8a2eb4d20780176b49"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010003522019",
+          "position": 77,
+          "text_sha256": "d3fc3469b21a61c4d17ba4e05299588ba868dd8eb536d2cdff709a6ce903626e",
+          "page_start": 30,
+          "page_end": 30,
+          "opinion": "court",
+          "key_words": "would not include the power to attach, seize and seal an immovable property",
+          "why": "The final answer of the court",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010003522019:bge-small-512-v1:27",
+              "text_sha256": "d3fc3469b21a61c4d17ba4e05299588ba868dd8eb536d2cdff709a6ce903626e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "group": "problem",
+      "question_of_first_set": 4,
+      "problem": "A party's argument was shown, and wrongly \"one judge\"",
+      "type": "everyday words",
+      "question": "Can a registration office refuse to register a property sale because the seller has not proved that he owns it?",
+      "answerable": true,
+      "short_answer": "No. The office does not decide who owns the property.",
+      "expected": [
+        {
+          "cnr": "ESCR010001342025",
+          "position": 34,
+          "text_sha256": "102fde712abb02d23a958594e4d9d8a97fca38202aa39d0a1b33de07ba5ce954",
+          "page_start": 8,
+          "page_end": 8,
+          "opinion": "court",
+          "key_words": "on the ground of failure to produce documents of title of the vendor, registration could not have been refused",
+          "why": "Applies the rule to this sale",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010001342025:bge-small-512-v1:11",
+              "text_sha256": "102fde712abb02d23a958594e4d9d8a97fca38202aa39d0a1b33de07ba5ce954"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010001342025",
+          "position": 36,
+          "text_sha256": "e64a0bc9510d334ff5a2e17f15317e934c050ecbf55de1ad76c92de58ba32f9e",
+          "page_start": 9,
+          "page_end": 9,
+          "opinion": "court",
+          "key_words": "No provision under the 1908 Act confers power on any authority to refuse registration of a transfer document",
+          "why": "Says that the Act gives no such power",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010001342025:bge-small-512-v1:13",
+              "text_sha256": "e64a0bc9510d334ff5a2e17f15317e934c050ecbf55de1ad76c92de58ba32f9e"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010001342025",
+          "position": 40,
+          "text_sha256": "d573e53322156d341e3028fe93cae0903d3a9e7d02e5ee946dc74d7add3aaf4d",
+          "page_start": 10,
+          "page_end": 11,
+          "opinion": "court",
+          "key_words": "He has no adjudicatory power to decide whether the executant has any title",
+          "why": "States the rule in full",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010001342025:bge-small-512-v1:17",
+              "text_sha256": "d573e53322156d341e3028fe93cae0903d3a9e7d02e5ee946dc74d7add3aaf4d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "group": "problem",
+      "question_of_first_set": 14,
+      "problem": "Two quotes were a lawyer's words, labelled as the court's",
+      "type": "specific case",
+      "question": "In the Skill Lotto case, why could GST be charged on lottery tickets?",
+      "answerable": true,
+      "short_answer": "A lottery ticket is an “actionable claim”, and the GST Act may count that as goods.",
+      "expected": [
+        {
+          "cnr": "ESCR010005262020",
+          "position": 114,
+          "text_sha256": "bcbb98c52fff47915b72b4574efa399887022621e93f891ba47fa14d25a86607",
+          "page_start": 32,
+          "page_end": 32,
+          "opinion": "court",
+          "key_words": "The Constitution Bench in Sunrise Associates has categorically held that lottery is actionable claim",
+          "why": "Joins both steps: lottery is an actionable claim, and the Act counts that as goods",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010005262020:bge-small-512-v1:53",
+              "text_sha256": "bcbb98c52fff47915b72b4574efa399887022621e93f891ba47fa14d25a86607"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010005262020",
+          "position": 115,
+          "text_sha256": "100e960520b2f1463b3ffb32e8285e2415c4866e95249b86d394e55eb7763b59",
+          "page_start": 32,
+          "page_end": 33,
+          "opinion": "court",
+          "key_words": "expansive definition of goods given in Section 2(52) cannot be said to be not in accord with the constitutional provisions",
+          "why": "Parliament may define goods this widely",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010005262020:bge-small-512-v1:54",
+              "text_sha256": "100e960520b2f1463b3ffb32e8285e2415c4866e95249b86d394e55eb7763b59"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010005262020",
+          "position": 125,
+          "text_sha256": "d4754d95e191f88cc5d74d19e680a3963e736798f87a0b740ea5bfbed9b575e7",
+          "page_start": 37,
+          "page_end": 37,
+          "opinion": "court",
+          "key_words": "actionable claims are goods",
+          "why": "Rejects the objection",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010005262020:bge-small-512-v1:64",
+              "text_sha256": "d4754d95e191f88cc5d74d19e680a3963e736798f87a0b740ea5bfbed9b575e7"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010005262020",
+          "position": 128,
+          "text_sha256": "56f190c28651997cc4a97a8c98318035acdcd8de87d5a194526058a6acc527e7",
+          "page_start": 37,
+          "page_end": 37,
+          "opinion": "court",
+          "key_words": "is neither illegal nor unconstitutional",
+          "why": "The formal answer on the definition",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010005262020:bge-small-512-v1:66",
+              "text_sha256": "a11c139559c7e7a8d667cbac5a78ca026ebb667eaa078a8ce41727e530e268fb"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010005262020",
+          "position": 130,
+          "text_sha256": "d36e9f454c320a54fcfec79a446319144eb8c14b985748ab44bf9675b662df78",
+          "page_start": 37,
+          "page_end": 37,
+          "opinion": "court",
+          "key_words": "lottery is an actionable claim as proposition of law",
+          "why": "The formal answer on lottery",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010005262020:bge-small-512-v1:67",
+              "text_sha256": "1918450f6a5ce21ebf4cbbfee1068e2c091484a40ad8f8f788fc874bb76cc769"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "group": "problem",
+      "type": "names a law",
+      "question": "When may a trial judge put questions to a witness under section 165 of the Evidence Act?",
+      "answerable": true,
+      "short_answer": "At any time and in any form, to find out the truth. It is even a duty.",
+      "expected": [
+        {
+          "cnr": "ESCR010005912023",
+          "position": 95,
+          "text_sha256": "1a12738397e8b1b15af7d2d828cee14866dec03ce49796b6a2ac669c3b36eba4",
+          "page_start": 38,
+          "page_end": 39,
+          "opinion": "court",
+          "key_words": "It was the duty of the presiding officer to put relevant questions",
+          "why": "Says that it is a duty",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010005912023:bge-small-512-v1:62",
+              "text_sha256": "1a12738397e8b1b15af7d2d828cee14866dec03ce49796b6a2ac669c3b36eba4"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010005912023",
+          "position": 107,
+          "text_sha256": "215fcc454ffbde1955317e482a375df99e09320682598251afe607afc03cc37b",
+          "page_start": 45,
+          "page_end": 46,
+          "opinion": "court",
+          "key_words": "“any question he pleases, in any form, at any time, of any witness",
+          "why": "From an earlier decision: when and how",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010005912023:bge-small-512-v1:75",
+              "text_sha256": "215fcc454ffbde1955317e482a375df99e09320682598251afe607afc03cc37b"
+            }
+          ]
+        },
+        {
+          "cnr": "ESCR010005912023",
+          "position": 126,
+          "text_sha256": "92fafc7639e049cbb63e337974bcb1636a6dd5c5c114e04ba2b3d77f26ae08cb",
+          "page_start": 57,
+          "page_end": 58,
+          "opinion": "court",
+          "key_words": "by putting questions to witnesses in order to ascertain the truth",
+          "why": "Says for what purpose",
+          "answer_chunks": [
+            {
+              "chunk_key": "ESCR010005912023:bge-small-512-v1:97",
+              "text_sha256": "92fafc7639e049cbb63e337974bcb1636a6dd5c5c114e04ba2b3d77f26ae08cb"
+            }
+          ]
+        }
+      ],
+      "problem": "Example on the page. Wrongly said \"one judge\", and did not say when"
+    }
+  ]
+}
