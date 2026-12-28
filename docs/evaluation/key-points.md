@@ -1,6 +1,8 @@
 # Key points of the golden answers
 
-**Status:** approved by the project owner on 28 December 2026 with help from a second AI assistant; not compared with the PDFs.
+**Status:** approved by the project owner on 28 December 2026 with help from a second AI assistant; not compared with the PDFs at that time.
+
+**PDF check:** later on 28 December 2026, before the run, the project owner compared the expected paragraphs and key points of questions 1, 2 and 4 with the judgment PDFs. All were correct. The other 13 questions were not compared with the PDFs. The project owner is not a lawyer.
 
 Claude wrote them from the expected paragraphs only. Before any new answer was seen, the owner removed the third point of questions 12, 13 and 16, because the questions do not ask for them. There are 43 points.
 

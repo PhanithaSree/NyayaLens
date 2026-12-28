@@ -13,9 +13,10 @@ We test NyayaLens at three levels with the same 20 questions: does the search fi
 | Claude | Found the questions and the correct paragraphs. Claude also built the search |
 | Project owner | Read and approved all questions, in Claude's summary |
 | A second AI assistant | Compared questions 1, 8, 9, 12 and 14 with the judgment texts |
-| Nobody yet | Compared the questions with the PDFs. No lawyer was involved |
+| Project owner | Compared the expected paragraphs and key points of questions 1, 2 and 4 with the judgment PDFs on 28 December 2026, before the run of the fixed version. All were correct |
+| Nobody yet | Compared the other 13 questions with an answer with the PDFs. The project owner is not a lawyer, and no lawyer was involved |
 
-The 43 [key points](key-points.md) of the golden answers were approved by the project owner on 28 December 2026 with help from a second AI assistant; they were not compared with the PDFs. **Completeness** is the number of key points in the answer, out of all key points of the question.
+The 43 [key points](key-points.md) of the golden answers were approved by the project owner on 28 December 2026 with help from a second AI assistant. Only those of questions 1, 2 and 4 were compared with the PDFs. **Completeness** is the number of key points in the answer, out of all key points of the question.
 
 ## What each metric means
 - **Precision@5:** how many of the first 5 results are correct.
