@@ -64,7 +64,7 @@ This change was made after the first run. Its effect is not measured yet.
 | Hybrid + reranker | 27.5% (22/80) | 41.2% (20/50) | 68.8% (11/16) | 0.495 |
 | **In the app:** hybrid + named-case rule | 25.0% (20/80) | 39.0% (19/50) | 81.2% (13/16) | 0.580 |
 
-Percentages are averages over the questions, and the counts are totals, so they can differ a little. With only 16 questions, small differences prove nothing. Claude Code prepared the questions and the correct paragraphs, and the project owner approved the questions. Nobody has compared them with the PDFs yet.
+Percentages are averages over the questions, and the counts are totals, so they can differ a little. With only 16 questions, small differences prove nothing. Claude Code prepared the questions and the correct paragraphs, and the project owner approved the questions. The project owner compared questions 1, 2 and 4 with the PDFs on 28 December 2026, before the run of the current version. The other 13 questions with an answer were not compared with the PDFs, and no lawyer has checked any of them.
 
 **Answers of the current version**
 

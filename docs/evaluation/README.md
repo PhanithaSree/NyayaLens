@@ -16,6 +16,8 @@ We test NyayaLens at three levels with the same 20 questions: does the search fi
 | Project owner | Compared the expected paragraphs and key points of questions 1, 2 and 4 with the judgment PDFs on 28 December 2026, before the run of the fixed version. All were correct |
 | Nobody yet | Compared the other 13 questions with an answer with the PDFs. The project owner is not a lawyer, and no lawyer was involved |
 
+`backend/evaluation/questions.json` still says "No human has checked the PDFs yet." That sentence describes the state before the project owner's check. The file stays unchanged, because its checksum identifies the frozen questions.
+
 The 43 [key points](key-points.md) of the golden answers were approved by the project owner on 28 December 2026 with help from a second AI assistant. Only those of questions 1, 2 and 4 were compared with the PDFs. **Completeness** is the number of key points in the answer, out of all key points of the question.
 
 ## What each metric means

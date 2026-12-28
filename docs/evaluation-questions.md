@@ -2,7 +2,7 @@
 
 **Status: approved by the project owner on 2026-12-27 and frozen.** They are not changed to improve the scores.
 
-**Review so far:** The project owner read all questions in Claude's summary. A second AI assistant checked questions 1, 8, 9, 12 and 14 against the judgment texts. No human has checked the PDFs yet.
+**Review so far:** The project owner read all questions in Claude's summary. A second AI assistant checked questions 1, 8, 9, 12 and 14 against the judgment texts. The project owner compared questions 1, 2 and 4 with the PDFs on 28 December 2026, before the run of the current version. The other 13 questions with an answer were not compared with the PDFs, and no lawyer has checked any of them.
 
 20 questions: 6 in everyday words, 5 with section numbers, 5 about a specific case, and 4 that our 50 judgments cannot answer. The program reads `backend/evaluation/questions.json`; this file shows the same content.
 
