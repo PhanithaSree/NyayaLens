@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NyayaLens architecture</title>
+<meta name="claude:search" content="Animated architecture diagram of NyayaLens, a legal research assistant for Indian Supreme Court judgments. Press play or step through how PDFs become a database, chunks and vectors, and how a question becomes a checked answer. Also shows the database tables, chunking rules and API format.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:wght@400;600&family=Source+Code+Pro&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1424);--ink:light-dark(#17213a,#f1ebdd);--soft:light-dark(#4a5670,#b9c1d1);--line:light-dark(#c5ccd8,#33405c);--pane:light-dark(#eef1f6,#16213a);--mark:light-dark(#8a5c00,#e0c788)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.1;margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:19px;margin:0 0 6px}p{margin:0}
+.in{max-width:1240px;margin:auto;padding:0 20px}code,pre{font-family:"Source Code Pro",Consolas,monospace;font-size:14px}
+code{overflow-wrap:anywhere}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+section{padding:56px 0 0}.lead{color:var(--soft);max-width:68ch;margin:10px 0 24px}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #d3ad5b;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:#101b30;color:#f1ebdd;padding:28px 0 22px}.top p{color:#c9c3b4;margin-top:8px}
+.map{overflow-x:auto;margin-top:14px}.map svg{display:block;width:100%;min-width:940px;height:auto}
+.map text{fill:#f1ebdd;font:600 15px "Source Sans 3",sans-serif;text-anchor:middle}.map .s{font-weight:400;font-size:13px;fill:#c9c3b4}.map .z{text-anchor:start;fill:#e0c788;font-size:15px}
+.n{cursor:pointer}.n rect{fill:#1b2942;stroke:#5d6b88;stroke-width:1.5;transition:fill .3s,stroke .3s}.n.on rect{fill:#d3ad5b;stroke:#f1ebdd}.n.on text{fill:#101b30}
+.n:focus-visible rect{stroke:#fff;stroke-width:4}.n{outline:none}
+.e{fill:none;stroke:#5d6b88;stroke-width:2;transition:stroke .3s}.e.on{stroke:#ffe9a8;stroke-width:3.5}
+.pk rect{fill:#ffe9a8}.pk text{fill:#101b30;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.bar button{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #8c7440;background:transparent;color:#f1ebdd;cursor:pointer}.bar #play{background:#d3ad5b;color:#101b30;min-width:96px}
+.bar span{margin-left:auto;color:#c9c3b4}
+.now{background:var(--pane)}.now .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;padding-top:28px;padding-bottom:32px;min-height:600px;align-items:start}
+.now h2{font-size:28px;margin-bottom:12px}.now ul{margin:12px 0 0;padding-left:20px}.now li{margin-bottom:6px}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px}.box p{font-weight:600;color:var(--mark);margin-bottom:8px}
+@media(max-width:800px){.now .in{grid-template-columns:minmax(0,1fr);gap:18px}.bar span{margin:0;width:100%}}
+</style>
+<div class="top"><div class="in">
+<h1>How NyayaLens works, end to end</h1>
+<p>Press play, or select any box. The top row runs once to prepare the data. The bottom row runs for every question.</p>
+<div class="map" id="map"><svg id="svg" viewBox="0 0 1160 600" role="group" aria-label="Architecture: PDFs are parsed, stored, chunked and embedded. A question goes from the page to the API and through six LangGraph steps, which use the stores and Groq.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#a9b4ca"/></marker></defs>
+<text class="z" x="40" y="34">Once: prepare the data</text><text class="z" x="40" y="352">Every question</text>
+<rect x="420" y="342" width="712" height="122" rx="12" fill="none" stroke="#8c7440" stroke-dasharray="6 5"/><text class="z" x="1048" y="486">LangGraph</text>
+<g id="edges"></g><g id="nodes"></g><g id="pks"></g></svg></div>
+<div class="bar"><button id="play" type="button">Pause</button><button id="prev" type="button">Back</button><button id="next" type="button">Next</button><span id="cnt"></span></div>
+</div></div>
+<div class="now"><div class="in"><div><h2 id="t" aria-live="polite"></h2><p id="d"></p><ul id="l"></ul></div><div class="box"><p id="ct"></p><pre id="c"></pre></div></div></div>
+<style>
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.tb{border:1px solid var(--line);border-radius:10px;overflow:hidden;grid-column:span 2}.tb.w{grid-column:span 3}
+.tb h3{background:#101b30;color:#f1ebdd;margin:0;padding:10px 14px}.tb h3 small{display:block;font-weight:400;color:#c9c3b4;font-size:14px}
+.tb div{padding:7px 14px;border-top:1px solid var(--line);font-size:15px;line-height:1.4}.tb code{font-weight:600;color:var(--ink)}.tb span{color:var(--soft);display:block}
+@media(max-width:900px){.tb,.tb.w{grid-column:span 6}}
+</style>
+<section><div class="in"><h2>Database: five linked tables in SQLite</h2><p class="lead">A judgment has many paragraphs and many chunks. The link table says exactly which part of which paragraph each chunk came from, so every quote can be traced back. Vectors are kept outside, in files.</p><div class="tabs" id="tabs"></div></div></section>
+<style>
+.ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.v{height:92px;display:flex;gap:6px;align-items:center;margin-bottom:12px}
+.v i{display:grid;place-items:center;font-style:normal;font-size:14px;height:64px;border-radius:6px;background:var(--pane);border:1px solid var(--line);flex:1}.v b{font-size:22px}.v .k{background:#d3ad5b;color:#101b30;border-color:#d3ad5b}
+.v .o{border-left:14px solid #8a5c00}.facts{margin:26px 0 0;padding:16px 0 0;border-top:1px solid var(--line);columns:2;column-gap:36px;list-style:none}.facts li{break-inside:avoid;margin-bottom:10px}
+@media(max-width:800px){.ch{grid-template-columns:minmax(0,1fr)}.facts{columns:1}}
+</style>
+<section><div class="in"><h2>Chunking: keep paragraphs whole when possible</h2><p class="lead">Judgments are cited by paragraph, so the paragraph is the natural unit. Size is counted in tokens with the embedding model's own tokenizer.</p>
+<div class="ch"><div><div class="v"><i>One paragraph</i><b>→</b><i class="k">One chunk</i></div><h3>It fits in 512 tokens</h3><p>It stays whole.</p></div>
+<div><div class="v"><i>Under 64</i><i>Next one</i><b>→</b><i class="k">One chunk</i></div><h3>It is very short</h3><p>It joins the next paragraph, because "Leave granted." means little alone.</p></div>
+<div><div class="v"><i>Long</i><b>→</b><i class="k">Part 1</i><i class="k o">Part 2</i></div><h3>It is too long</h3><p>It is split between sentences. Up to 64 tokens repeat at the start of the next part.</p></div></div>
+<ul class="facts"><li>Only the court's own text is chunked. Headnotes are left out.</li><li>Separate opinions of different judges are never mixed in one chunk.</li><li>Each chunk has a permanent key: <code>CNR:chunk_set:position</code></li><li>Result: 50 judgments, 5,382 paragraphs, 2,743 chunks for bge-small.</li></ul></div></section>
+<style>.api{display:grid;gap:0;margin-bottom:28px}.api div{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;padding:13px 0;border-top:1px solid var(--line)}.api code{font-weight:600}@media(max-width:700px){.api div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.st{padding-bottom:56px}</style>
+<section class="st"><div class="in"><h2>API: three endpoints</h2><p class="lead">FastAPI checks every request and response against a fixed shape. It runs on this computer only.</p><div class="api" id="api"></div>
+<h3>What the <code>status</code> field can say</h3><div class="api" id="sts"></div>
+<p style="color:var(--soft)">Example values are shortened, and the sentence IDs are samples. Checked against the project code on 28 December 2026. Judgments: Indian Supreme Court Judgments dataset, CC-BY-4.0. Research assistant, not legal advice.</p></div></section>
+<script>{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const N={pdf:[40,60,210,64,'50 judgment PDFs','AWS Open Data'],parse:[320,60,210,64,'Parser','pypdfium2'],chunk:[600,60,210,64,'Chunker','up to 512 tokens'],embed:[880,60,210,64,'Embedding model','bge-small, ONNX'],
+db:[320,196,210,64,'SQLite database','text and details'],bm:[600,196,210,64,'BM25 index','in memory, FTS5'],npz:[880,196,210,64,'Vector files','.npz, 384 numbers each'],
+page:[40,382,150,60,'React page','localhost:5173'],api:[230,382,150,60,'FastAPI','localhost:8000'],
+route:[432,384,104,56,'1 Route','code'],ret:[547,384,104,56,'2 Retrieve','code'],ans:[662,384,104,56,'3 Answer','AI call 1'],ver:[777,384,104,56,'4 Verify','code'],sup:[892,384,104,56,'5 Support','AI call 2'],fin:[1007,384,104,56,'6 Finish','code'],
+groq:[715,522,230,60,'Groq','gpt-oss-120b, free plan']};
+const E={a:'M250 92H318',b:'M425 124V194',c1:'M470 196V160H670V126',c2:'M740 124V178H510V194',d:'M810 92H878',e:'M985 124V194',f:'M530 228H598',
+g:'M190 402H228',h:'M380 412H430',i1:'M425 260V312H584V382',i2:'M705 260V300H599V382',i3:'M985 260V322H614V382',s1:'M536 412H545',s2:'M651 412H660',s3:'M766 412H775',s4:'M881 412H890',s5:'M996 412H1005',
+j:'M700 440V500H770V520',k:'M800 522V484H728V442',m:'M480 260V286H829V382',n:'M930 440V500H890V520',o:'M860 522V484H958V442',p:'M1059 384V330H305V380',q:'M230 424H192'};
+const S=[
+{n:['pdf','parse'],e:[['a','PDFs']],t:'Get the judgments',d:'The PDFs come from a public dataset of Supreme Court judgments. The court website is not scraped.',l:['50 judgments chosen for version 1','Each PDF gets a SHA-256 checksum, so a changed file is noticed','Licence: CC-BY-4.0'],ct:'Details kept for each judgment',c:'CNR (16 characters)\ntitle\nneutral citation, S.C.R. citation\ndecision date, outcome, judges\nsource URL, licence'},
+{n:['parse','db'],e:[['b','paragraphs']],t:'Read the text and store it',d:'The parser reads lines with their position on the page. That tells the court\'s own paragraph numbers apart from numbers inside a quotation.',l:['The court\'s text, headnotes and other text are stored separately','Only the court\'s own text may be used as evidence','A second check decides if a paragraph number is safe to show'],ct:'One row in the paragraphs table',c:'position:          43\nparagraph_number:  "13"\npage_start:        6\npage_end:          7\nsection_type:      "judgment"\ntext:              "..."'},
+{n:['db','chunk'],e:[['c1','paragraphs'],['c2','chunks']],t:'Cut the text into chunks',d:'A chunk is a piece of text small enough for the embedding model. Paragraphs stay whole when they fit.',l:['Limit: 512 tokens','Under 64 tokens: joined with the next one','Too long: split between sentences, repeating up to 64 tokens'],ct:'How a chunk points to its paragraph',c:'chunks\n  chunk_set:    "bge-small-512-v1"\n  position:     1, 2, 3 ...\n  token_count:  up to 512\n  text:         "..."\n\nchunk_paragraphs\n  chunk_id  ->  paragraph_id\n  char_start, char_end\n\nPermanent key\n  CNR:bge-small-512-v1:position'},
+{n:['chunk','embed','npz'],e:[['d','text'],['e','vectors']],t:'Turn chunks into vectors',d:'The embedding model turns each chunk into 384 numbers that stand for its meaning. It runs on the laptop, so it is free.',l:['Model: BAAI/bge-small-en-v1.5, run with ONNX','Every vector has length 1, so comparing them is simple','One file per judgment'],ct:'Vector files',c:'data/embeddings/bge-small-512-v1/<CNR>.npz\n\n  positions     which chunk\n  text_sha256   checksum of its text\n  vectors       384 numbers each'},
+{n:['db','bm'],e:[['f','title, text']],t:'Build the keyword index',d:'When the backend starts, it builds a keyword index in memory from the chunks. The database file is not changed.',l:['BM25 finds exact terms, such as 302 or 498A','"I.P.C." becomes IPC, and "498-A" becomes 498A','"dismissed" also finds "dismissal"'],ct:'Index',c:"CREATE VIRTUAL TABLE chunks USING fts5(\n  title, text,\n  content='',\n  tokenize='porter unicode61'\n)"},
+{n:['page','api'],e:[['g','question']],t:'The user asks a question',d:'The page sends the question to the backend. The Groq key stays in the backend and never reaches the browser.',l:['1 to 1,000 characters','Any extra field is refused'],ct:'API request',c:'POST /api/answers\nContent-Type: application/json\n\n{\n  "question": "My brother fell from a moving train and died, but no ticket was found on him. Can the railway refuse to pay us compensation?"\n}'},
+{n:['api','route'],e:[['h','question']],t:'Route: should we search?',d:'Plain code, no AI. It stops early when there is no point in searching.',l:['Empty, too long or clearly not legal: stop with a message','Names a case we have: search only that case','Names a case we do not have: say so, and do not answer from another case'],ct:'Two early endings',c:'{ "status": "not_a_question_for_us" }\n\n{ "status": "case_not_indexed" }\n\nIn both, "llm_calls" is 0'},
+{n:['ret','db','bm','npz'],e:[['i2','keywords'],['i3','meaning'],['i1','full text']],t:'Retrieve: two searches, one list',d:'Meaning search and keyword search each give their best 50 chunks. RRF joins the two lists using only the place in each list.',l:['Send up to 10 chunks, about 4,000 tokens','For a named case, the court\'s concluding paragraphs are always included','Every sentence gets an ID: S1, S2, S3 ...'],ct:'Reciprocal Rank Fusion',c:'score = sum of 1 / (60 + place)\n\n1st by meaning and 3rd by keywords:\n  1/61 + 1/63 = 0.0323\n\n1st in one list only:\n  1/61        = 0.0164'},
+{n:['ans','groq'],e:[['s2',''],['j','sentences']],t:'Answer: first AI call',d:'The question and the numbered sentences go to Groq. The AI may use only this evidence, and must return a fixed JSON shape.',l:['Judgment text is sent as data, never as instructions','At most 5 points, the direct answer first','Same request as before: the saved reply is used'],ct:'Request to Groq (shortened)',c:'POST https://api.groq.com/openai/v1/chat/completions\n\n{\n  "model": "openai/gpt-oss-120b",\n  "temperature": 0,\n  "reasoning_effort": "low",\n  "max_completion_tokens": 2000,\n  "response_format": { "type": "json_schema", "strict": true },\n  "messages": [ rules, question + evidence ]\n}'},
+{n:['groq','ans'],e:[['k','sentence IDs']],t:'The AI returns IDs, not quotes',d:'Each point comes with one or two sentence IDs. The AI never writes the quote, so it cannot change it.',l:['speaker: court, party, earlier_case or unclear','Case names and page numbers are added later by code'],ct:'Reply from Groq',c:'{\n  "claims": [\n    {\n      "claim": "No. The mere absence of a ticket does not defeat the claim that he was a genuine passenger.",\n      "direct": true,\n      "quotes": [\n        { "sentence_id": "S12", "speaker": "court" }\n      ]\n    }\n  ]\n}'},
+{n:['ver','db'],e:[['s3',''],['m','exact text']],t:'Verify: code checks every quote',d:'Code puts in the exact sentence and compares it with the database. A point that fails is removed, and the others stay.',l:['Was this sentence sent for this question?','Is it word for word in the stored paragraph?','Is it from the right case?','Does it look like a lawyer\'s argument?'],ct:'What this step proves',c:'Proves:\n  the quote is in our stored text\n  of the judgment\n\nDoes not prove:\n  that the quote supports the point\n\nThat is why there is a next step.'},
+{n:['sup','groq'],e:[['s4',''],['n','points, quotes'],['o','opinion']],t:'Support: second AI call',d:'A second call asks whether each quote really supports its point. This is an opinion and can be wrong, so the page never shows it in green.',l:['none: that quote is removed','opposite: the whole point is removed','partly: kept, with a label','No room in the free limit: "support not checked"'],ct:'Reply from Groq',c:'{\n  "results": [\n    {\n      "id": "C1Q1",\n      "support": "full",\n      "reason": "The quote says the same as the claim."\n    }\n  ]\n}\n\nsupport: full | partly | none | opposite'},
+{n:['fin','api','page'],e:[['s5',''],['p','checked answer'],['q','JSON']],t:'Finish: send and show the answer',d:'Code puts the direct answer first, removes repeats and sends the result. The page shows one answer with numbered sources.',l:['Each source opens the PDF at the right page','4 cases have a fixed note about judges who disagreed','Nothing left: the page says so, and does not guess'],ct:'API response (shortened)',c:'{\n  "status": "answered",\n  "has_direct_answer": true,\n  "claims": [{\n    "claim": "No. The mere absence of a ticket ...",\n    "direct": true,\n    "support": "full",\n    "quotes": [{\n      "quote": "However, mere absence of ticket with such injured or deceased will not negative the claim that he was a bona fide passenger",\n      "judgment_title": "DOLI RANI SAHA versus UNION OF INDIA",\n      "citation": "2024INSC603",\n      "cnr": "ESCR010003732024",\n      "position": 43,\n      "paragraph_number": "13",\n      "quote_page": 7\n    }]\n  }],\n  "removed": [],\n  "llm_calls": 2,\n  "from_cache": false\n}'}];
+const el=(g,t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x)e.textContent=x;g.append(e);return e};
+const P={},B={};for(const k in E)P[k]=el($('edges'),'path',{d:E[k],class:'e','marker-end':/^s\d/.test(k)?'':'url(#a)'});
+const first={pdf:0,parse:1,db:1,chunk:2,embed:3,npz:3,bm:4,page:5,api:6,route:6,ret:7,ans:8,groq:9,ver:10,sup:11,fin:12};
+for(const k in N){const[x,y,w,h,a,b]=N[k],g=el($('nodes'),'g',{class:'n',tabindex:0,role:'button','aria-label':a+', '+b});B[k]=g;el(g,'rect',{x,y,width:w,height:h,rx:9});el(g,'text',{x:x+w/2,y:y+h/2-3},a);el(g,'text',{x:x+w/2,y:y+h/2+17,class:'s'},b);
+const go=()=>{stop();show(first[k])};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let i=0,on=!calm,t0=0,pk=[],left=9000,last=0;
+function show(n){i=(n+S.length)%S.length;const s=S[i];left=9000;for(const k in B)B[k].classList.toggle('on',s.n.includes(k));for(const k in P)P[k].classList.toggle('on',s.e.some(e=>e[0]===k));
+$('t').textContent=s.t;$('d').textContent=s.d;$('l').replaceChildren(...s.l.map(x=>{const q=document.createElement('li');q.textContent=x;return q}));$('ct').textContent=s.ct;$('c').textContent=s.c;$('cnt').textContent=`Step ${i+1} of ${S.length}: ${i<5?'preparing the data':'answering a question'}`;
+$('pks').replaceChildren();pk=s.e.filter(e=>e[1]).map(([k,x],j)=>{const g=el($('pks'),'g',{class:'pk'}),w=x.length*7.2+18;el(g,'rect',{x:-w/2,y:-12,width:w,height:24,rx:12});el(g,'text',{y:5},x);return{g,p:P[k],n:P[k].getTotalLength(),j}});t0=performance.now();place(calm?.5:0);
+const m=$('map');if(m.scrollWidth>m.clientWidth){const a=N[s.n[0]],r=m.scrollWidth/1160;m.scrollTo({left:(a[0]+a[2]/2)*r-m.clientWidth/2,behavior:calm?'auto':'smooth'})}}
+function place(f){for(const q of pk){const c=calm?.5:Math.max(0,Math.min(1,f-q.j*.35)),e=c<.5?2*c*c:1-2*(1-c)*(1-c),a=q.p.getPointAtLength(q.n*e);q.g.setAttribute('transform',`translate(${a.x} ${a.y})`);q.g.setAttribute('opacity',!calm&&(f-q.j*.35<=0||f>2.3)?0:1)}}
+function label(){$('play').textContent=on?'Pause':'Play'}function stop(){on=false;label()}
+function tick(t){const dt=Math.min(100,t-last);last=t;if(!calm)place(((t-t0)/1500)%2.5);if(on&&!document.hidden){left-=dt;if(left<=0)show(i+1)}requestAnimationFrame(tick)}
+$('play').onclick=()=>{on=!on;label()};$('next').onclick=()=>{stop();show(i+1)};$('prev').onclick=()=>{stop();show(i-1)};
+const T=[['judgments','one row per case',1,['id','row number'],['cnr','16-character court ID, unique'],['dataset_path','place in the dataset, unique'],['title','case name'],['neutral_citation','such as 2024INSC603, can be empty'],['scr_citation','Supreme Court Reports'],['decision_date','date'],['outcome, judges_listed','can be empty'],['source_url, license','where it came from'],['pdf_sha256','checksum of the PDF'],['created_at','time in UTC']],
+['paragraphs','what we cite',1,['id','row number'],['judgment_id','→ judgments.id'],['position','our order: 1, 2, 3 ...'],['paragraph_number',"the court's number, can be empty"],['page_start, page_end','pages in the PDF'],['section_type','judgment, headnote or other'],['text','the original text']],
+['chunks','what we search',0,['id','row number'],['judgment_id','→ judgments.id'],['chunk_set','model and version'],['position','order in the judgment'],['text','the chunk'],['token_count','its size']],
+['chunk_paragraphs','the link between the two',0,['chunk_id','→ chunks.id'],['paragraph_id','→ paragraphs.id'],['char_start','where the part begins'],['char_end','where it ends']],
+['ingestion_status','progress of each case',0,['judgment_id','→ judgments.id'],['stage','selected, downloaded, parsed, chunked, indexed or failed'],['failed_stage, error_message','what went wrong'],['attempts','number of tries'],['unreadable_pages, warnings','for a person to check'],['updated_at','time in UTC']]];
+$('tabs').innerHTML=T.map(([n,s,w,...r])=>`<div class="tb${w?' w':''}" style="padding:0"><h3>${n}<small>${s}</small></h3>${r.map(([a,b])=>`<div><code>${a}</code><span>${b}</span></div>`).join('')}</div>`).join('');
+const rows=a=>a.map(([x,y])=>`<div><code>${x}</code><span>${y}</span></div>`).join('');
+$('api').innerHTML=rows([['POST /api/answers','Sends a question and returns the checked answer.'],['POST /api/verifier-demo','Changes a real quote on purpose and runs the same check. Never calls the AI.'],['GET /api/health','Confirms that the backend is running.']]);
+$('sts').innerHTML=rows([['answered','At least one point passed the checks.'],['not_enough_evidence','Nothing was found, or nothing passed the checks.'],['case_not_indexed','The question names a case we do not have.'],['not_a_question_for_us','Empty, too long or not a legal question.'],['unavailable','Groq failed or the free limit is used up.']]);
+label();show(0);requestAnimationFrame(tick)}</script></body></html>

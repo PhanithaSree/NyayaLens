@@ -30,3 +30,7 @@ Thumbs.db
 
 # Identical copy of docs/master-prompt.md
 /master-prompt.md
+
+# Private or working files of the project owner
+/NyayaLens handbook.docx
+/docs/validation-sample.csv
