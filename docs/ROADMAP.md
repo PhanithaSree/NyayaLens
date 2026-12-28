@@ -74,7 +74,7 @@ Not approved now. All work on the parser and the number Validator has stopped.
 
 **Steps of Task 1.5b, each with its own approval:**
 1. ✅ Record the decision and its alternatives.
-2. ✅ Clean the Python environment: ChromaDB packages removed, `pip-audit`, tests and E1–E11 pass (commit `4c57060`).
+2. ✅ Clean the Python environment: ChromaDB packages removed, `pip-audit`, tests and E1–E11 pass (commit `221c7bc`).
 3. ✅ File class renamed to `EmbeddingFileStore`; question embedding (`QuestionVector`, with bge-small's question prefix), `NumpyVectorSearcher` and `ChunkHit` built, with tests. Claude wrote the search function and explained it; the user reviewed it. `VectorSearcher` is added only when a second implementation needs it.
 4. ✅ Verified:
    - 3,996 and 2,743 vectors; every chunk key and text hash matches SQLite.

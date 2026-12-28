@@ -2,7 +2,7 @@
 
 Status: **run on 2026-12-26; ingestion rules frozen by the user with known limitations.** No M rule was broken, but M3's unreadable-content warning was not tested. Q4 and Q6 miss. Results are in section 7; sections 1–6 are the plan as approved.
 
-**Question to answer:** do the fixed ingestion rules (commit `f5e10b9`) work on judgments that were not used to write them?
+**Question to answer:** do the fixed ingestion rules (commit `ceb108b`) work on judgments that were not used to write them?
 
 ## 1. Selection
 
@@ -118,7 +118,7 @@ No code changes during the test.
 
 ## 7. Results
 
-One run of the committed code (`f5e10b9`) in a separate database. The answers were locked before the run (SHA-256 `6af073d4…5a0c`). 22 files, 8,466,880 bytes; every size and MD5 matched. **20 parsed, 2 refused.**
+One run of the committed code (`ceb108b`) in a separate database. The answers were locked before the run (SHA-256 `6af073d4…5a0c`). 22 files, 8,466,880 bytes; every size and MD5 matched. **20 parsed, 2 refused.**
 
 | # | Result | Limit | Outcome |
 |---|---|---|---|
@@ -173,6 +173,6 @@ The stored page range still covers the text in each case. An empty warning list 
 
 ### Decision (user, 2026-12-26)
 
-The ingestion rules are **frozen** as in commit `f5e10b9`, with these limitations. No code, database, PDF or chunk was changed, and no further validation set is planned. Known unreliable paragraph numbers must not be shown as verified legal citations (`DECISIONS.md`, I5 and I6).
+The ingestion rules are **frozen** as in commit `ceb108b`, with these limitations. No code, database, PDF or chunk was changed, and no further validation set is planned. Known unreliable paragraph numbers must not be shown as verified legal citations (`DECISIONS.md`, I5 and I6).
 
 **Protection:** 181 checksums (main database, backup, original PDFs, code, migrations) were unchanged after the run.
