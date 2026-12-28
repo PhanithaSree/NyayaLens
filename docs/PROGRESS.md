@@ -9,7 +9,8 @@
 - **Court's conclusions for a named case (W32), built on 2026-12-27:** the last change before the test run. Tested with made-up AI replies only
 - **One source at a time beside the answer (W33), built on 2026-12-27:** checked in a real browser at three screen sizes, with made-up AI replies
 - **Next step:** after 9 pm on 2026-12-28, and only when the user says so: check the Groq limit, then run `python -m evaluation.evaluate_answers` once (10 new and 5 problem questions). Nothing is changed during or after the run to improve the results
-- **Also open:** the user fills in `docs/answer-review-sheet.md`. The README has not been started
+- **Review sheet, finished by the user on 2026-12-28** (first version, before the answer fixes): 13 of 16 quotes got the same answer from the user and the AI check; in the other 3 (1, 4 and 5) the AI was more lenient. The user had seen a second assistant's opinion on exactly these 3. Without them, 13 of 13 match. 15 claims is a small sample; the user is not a lawyer and did not open the PDFs. Details: `answer-review-sheet.md`
+- **Also open:** the README has not been started
 - **Known limitations of step B** (no more fixes planned):
   - The AI support check is too lenient. In Claude's opinion (not verified) it called 3 of 8 claims fully supported that were only partly supported
   - The model altered or shortened many quotes, so good claims were lost. Fixed by W25, not yet measured

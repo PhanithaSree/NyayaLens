@@ -4,7 +4,14 @@
 
 - Compare the claim with the quote. Open the PDF if the quote alone is not clear.
 - Write one answer after each quote: **supports**, **partly** or **does not support**.
-- What the AI thought is not in this file. Please look at it only when you are finished.
+- What the AI thought was added at the end only after the answers were complete.
+
+## How this review was done (2026-12-28)
+
+- The reviewer is the user, who is not a lawyer. They compared each claim with its quote, using a Telugu translation from a second AI assistant, which marked some wording differences in bold. They did not open the PDFs.
+- They had already seen that assistant's opinion on 1, 4 and 5.
+- That assistant would have said "partly" for 1, 3 and 6. This is recorded only here; the answers below are the user's own.
+- These claims come from the first version, before the answer fixes.
 
 ## 1
 
@@ -18,7 +25,7 @@
 
 K. GOPI versus THE SUB-REGISTRAR & ORS., 2025INSC462, paragraph 17, PDF page 11 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2025/english/2025_5_47_57_EN.pdf))
 
-**Your answer 1:** 
+**Your answer 1:** does not support
 
 ## 2
 
@@ -32,7 +39,7 @@ K. GOPI versus THE SUB-REGISTRAR & ORS., 2025INSC462, paragraph 17, PDF page 11 
 
 M/S S.S. PRODUCTION AND ANR. P1: M/S S. S. PRODUCTION P2: TR. S. SUBBIAH versus TR. PAVITHRAN PRASANTH, 2024INSC1059, paragraph 12, PDF pages 8–13 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_10_2248_2264_EN.pdf))
 
-**Your answer 2:** 
+**Your answer 2:** supports
 
 ## 3
 
@@ -46,7 +53,7 @@ M/S S.S. PRODUCTION AND ANR. P1: M/S S. S. PRODUCTION P2: TR. S. SUBBIAH versus 
 
 VINAY SHARMA versus UNION OF INDIA AND OTHERS, 2020INSC184, paragraph 32, PDF page 17 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2020/english/2020_10_393_409_EN.pdf))
 
-**Your answer 3:** 
+**Your answer 3:** supports
 
 ## 4
 
@@ -60,7 +67,7 @@ VINAY SHARMA versus UNION OF INDIA AND OTHERS, 2020INSC184, paragraph 32, PDF pa
 
 DR. TANVI BEHL versus SHREY GOEL & ORS., 2019INSC1342, paragraph 27, PDF page 37 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/english/2019_14_781_817_EN.pdf))
 
-**Your answer 4:** 
+**Your answer 4:** does not support
 
 ## 5
 
@@ -74,7 +81,7 @@ DR. TANVI BEHL versus SHREY GOEL & ORS., 2019INSC1342, paragraph 27, PDF page 37
 
 K. GOPI versus THE SUB-REGISTRAR & ORS., 2025INSC462, paragraph 4, PDF page 4 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2025/english/2025_5_47_57_EN.pdf))
 
-**Your answer 5:** 
+**Your answer 5:** partly
 
 ## 6
 
@@ -88,7 +95,7 @@ K. GOPI versus THE SUB-REGISTRAR & ORS., 2025INSC462, paragraph 4, PDF page 4 ([
 
 MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS., [2024] 12 S.C.R. 923, paragraph 21, PDF page 14 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_923_946_EN.pdf))
 
-**Your answer 6:** 
+**Your answer 6:** supports
 
 ## 7
 
@@ -102,7 +109,7 @@ MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS., [2024] 12 S.C.R. 9
 
 BHARAT SANCHAR NIGAM LTD. & ANR. versus M/S NORTEL NETWORKS INDIA PVT. LTD., 2021INSC175, paragraph 11, PDF page 14 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2021/english/2021_2_644_676_EN.pdf))
 
-**Your answer 7:** 
+**Your answer 7:** supports
 
 ## 8
 
@@ -116,7 +123,7 @@ BHARAT SANCHAR NIGAM LTD. & ANR. versus M/S NORTEL NETWORKS INDIA PVT. LTD., 202
 
 VINAY SHARMA versus UNION OF INDIA AND OTHERS, 2020INSC184, paragraph 25, PDF pages 14–15 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2020/english/2020_10_393_409_EN.pdf))
 
-**Your answer 8:** 
+**Your answer 8:** supports
 
 ## 9
 
@@ -130,7 +137,7 @@ VINAY SHARMA versus UNION OF INDIA AND OTHERS, 2020INSC184, paragraph 25, PDF pa
 
 DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR., 2024INSC626, paragraph 30, PDF page 25 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_670_699_EN.pdf))
 
-**Your answer 9:** 
+**Your answer 9:** partly
 
 ## 10
 
@@ -144,7 +151,7 @@ DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR., 2024INS
 
 TARUN DHAMEJA versus SUNIL DHAMEJA & ANR., [2024] 12 S.C.R. 987, PDF pages 5–6, paragraph number not verified ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_987_992_EN.pdf))
 
-**Your answer 10:** 
+**Your answer 10:** partly
 
 ## 11
 
@@ -158,7 +165,7 @@ TARUN DHAMEJA versus SUNIL DHAMEJA & ANR., [2024] 12 S.C.R. 987, PDF pages 5–6
 
 DOLI RANI SAHA versus UNION OF INDIA, 2024INSC603, paragraph 13, PDF pages 6–7 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_391_400_EN.pdf))
 
-**Your answer 11:** 
+**Your answer 11:** supports
 
 ## 12
 
@@ -172,7 +179,7 @@ DOLI RANI SAHA versus UNION OF INDIA, 2024INSC603, paragraph 13, PDF pages 6–7
 
 VENKATESH @ CHANDRA & ANR. ETC versus STATE OF KARNATAKA, 2022INSC1302, paragraph 18, PDF pages 22–24 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_4_556_588_EN.pdf))
 
-**Your answer 12:** 
+**Your answer 12:** supports
 
 ## 13
 
@@ -186,7 +193,7 @@ VENKATESH @ CHANDRA & ANR. ETC versus STATE OF KARNATAKA, 2022INSC1302, paragrap
 
 DOLI RANI SAHA versus UNION OF INDIA, 2024INSC603, paragraph 13, PDF pages 6–7 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_391_400_EN.pdf))
 
-**Your answer 13:** 
+**Your answer 13:** supports
 
 ## 14
 
@@ -200,7 +207,7 @@ DOLI RANI SAHA versus UNION OF INDIA, 2024INSC603, paragraph 13, PDF pages 6–7
 
 NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR., 2019INSC1077, paragraph 20, PDF pages 28–30 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/english/2019_15_223_257_EN.pdf))
 
-**Your answer 14a:** 
+**Your answer 14a:** supports
 
 **Quote 14b:**
 
@@ -208,7 +215,7 @@ NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHT
 
 NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR., 2019INSC1077, paragraph 20, PDF pages 28–30 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/english/2019_15_223_257_EN.pdf))
 
-**Your answer 14b:** 
+**Your answer 14b:** supports
 
 ## 15
 
@@ -222,4 +229,36 @@ NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHT
 
 WAZIR KHAN versus STATE OF UTTARAKHAND, 2023INSC674, paragraph 16, PDF pages 5–6 ([PDF](https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_11_39_48_EN.pdf))
 
-**Your answer 15:** 
+**Your answer 15:** partly
+
+## Comparison with the AI support check
+
+**15 claims (16 quotes) is a small sample.** It shows examples, not how good the AI check is in general.
+
+| Quote | User | AI check | Difference |
+|---|---|---|---|
+| 1 | does not support | supports | AI more lenient |
+| 2 | supports | supports | same |
+| 3 | supports | supports | same |
+| 4 | does not support | supports | AI more lenient |
+| 5 | partly | supports | AI more lenient |
+| 6 | supports | supports | same |
+| 7 | supports | supports | same |
+| 8 | supports | supports | same |
+| 9 | partly | partly | same |
+| 10 | partly | partly | same |
+| 11 | supports | supports | same |
+| 12 | supports | supports | same |
+| 13 | supports | supports | same |
+| 14a | supports | supports | same |
+| 14b | supports | supports | same |
+| 15 | partly | partly | same |
+
+| | All 16 quotes | Without 1, 4 and 5 |
+|---|---|---|
+| Quotes | 16 | 13 |
+| Same answer | 13 | 13 |
+| AI more lenient | 3 | 0 |
+| AI stricter | 0 | 0 |
+
+The AI check could not say "does not support" here: quotes that it judged so were removed before the claims were shown. So the sample cannot show those cases.
