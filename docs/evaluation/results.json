@@ -1,0 +1,462 @@
+[
+ {
+  "number": 1,
+  "question": "My brother fell from a moving train and died, but no ticket was found on him. Can the railway refuse to pay us compensation?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 1,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 1,
+    "out_of": 2
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 3
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 3
+  }
+ },
+ {
+  "number": 2,
+  "question": "Can the police lock up or take over someone's house or land while they investigate a crime?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 2,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 1,
+    "out_of": 3
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 1
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 3
+  }
+ },
+ {
+  "number": 3,
+  "question": "A woman was sexually harassed at work and complained many months later. Does losing her position afterwards give her more time to complain?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 1,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 2,
+    "out_of": 4
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 4
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 3
+  }
+ },
+ {
+  "number": 4,
+  "question": "Can a registration office refuse to register a property sale because the seller has not proved that he owns it?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 1,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 1,
+    "out_of": 3
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 2
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 3
+  }
+ },
+ {
+  "number": 5,
+  "question": "A wife dies violently at home, only her husband was there, and his story turns out to be false. What may the court conclude from that?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 1,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 1,
+    "out_of": 3
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 1
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 2
+  }
+ },
+ {
+  "number": 6,
+  "question": "Can a Muslim father divide his property among his children while he is still alive?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 1,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 1,
+    "out_of": 3
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 5
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 3
+  }
+ },
+ {
+  "number": 7,
+  "question": "How much of what an accused person tells the police can be used as evidence under section 27 of the Evidence Act?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 1,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 1,
+    "out_of": 2
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 1
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 2
+  }
+ },
+ {
+  "number": 8,
+  "question": "If someone admits signing a cheque that bounced, who has to prove whether there was a debt under sections 138 and 139?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 2,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 1,
+    "out_of": 2
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 1
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 3
+  }
+ },
+ {
+  "number": 9,
+  "question": "Can a pollution control board make a company pay for environmental damage under section 33A of the Water Act?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 4,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 4,
+    "out_of": 8
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 1
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 3
+  }
+ },
+ {
+  "number": 10,
+  "question": "How long does a party have to ask the court to appoint an arbitrator under section 11, and from when does the time run?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 2,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 2,
+    "out_of": 5
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 1
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 3
+  }
+ },
+ {
+  "number": 11,
+  "question": "Can the same facts be both criminal breach of trust (section 406 IPC) and cheating (section 420 IPC)?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 1,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 1,
+    "out_of": 2
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 2
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 3
+  }
+ },
+ {
+  "number": 12,
+  "question": "In ONGC v. Afcons, could the arbitrators decide their own fees?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 0,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 0,
+    "out_of": 2
+   },
+   "hit@5": {
+    "got": 0,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 0,
+    "out_of": 1
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 2
+  }
+ },
+ {
+  "number": 13,
+  "question": "In Vinay Sharma v. Union of India, on what grounds could the court examine the rejection of a mercy petition?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 0,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 0,
+    "out_of": 2
+   },
+   "hit@5": {
+    "got": 0,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 0,
+    "out_of": 1
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 2
+  }
+ },
+ {
+  "number": 14,
+  "question": "In the Skill Lotto case, why could GST be charged on lottery tickets?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 0,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 0,
+    "out_of": 5
+   },
+   "hit@5": {
+    "got": 0,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 0,
+    "out_of": 1
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 3
+  }
+ },
+ {
+  "number": 15,
+  "question": "Why was Pyare Lal v. State of Haryana sent to a larger bench?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 1,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 1,
+    "out_of": 2
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 2
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 3
+  }
+ },
+ {
+  "number": 16,
+  "question": "In Tarun Dhameja v. Sunil Dhameja, did the word \"optional\" mean that there was no binding agreement to arbitrate?",
+  "output": "",
+  "metrics": {
+   "precision@5": {
+    "got": 2,
+    "out_of": 5
+   },
+   "recall@5": {
+    "got": 2,
+    "out_of": 2
+   },
+   "hit@5": {
+    "got": 1,
+    "out_of": 1
+   },
+   "mrr@5": {
+    "got": 1,
+    "out_of": 1
+   }
+  },
+  "completeness": {
+   "got": null,
+   "out_of": 2
+  }
+ },
+ {
+  "number": 17,
+  "question": "A surgeon left an instrument inside a patient. How do courts decide whether this was medical negligence?",
+  "output": "",
+  "metrics": null,
+  "completeness": null
+ },
+ {
+  "number": 18,
+  "question": "Can a wife who earns a salary still claim monthly maintenance from her husband under section 125 of the CrPC?",
+  "output": "",
+  "metrics": null,
+  "completeness": null
+ },
+ {
+  "number": 19,
+  "question": "What did the Supreme Court decide about section 66A of the IT Act in Shreya Singhal v. Union of India?",
+  "output": "",
+  "metrics": null,
+  "completeness": null
+ },
+ {
+  "number": 20,
+  "question": "After a divorce, how does a court decide which parent the child should live with?",
+  "output": "",
+  "metrics": null,
+  "completeness": null
+ }
+]

@@ -79,6 +79,20 @@ class RecordingFlow(AnswerFlow):
         return update
 
 
+def recording_flow(settings, engine) -> tuple[RecordingFlow, RecordingTransport, list[dict]]:
+    """The app's own flow, and the two lists in which its calls and replies are kept."""
+    transport, replies = RecordingTransport(), []
+    client = GroqClient(settings.groq_api_key, transport)
+
+    def ask(messages, max_tokens, form=ModelAnswer):
+        reply = client(messages, max_tokens, form)
+        replies.append({"form": form.__name__, "reply": reply.answer.model_dump(mode="json")})
+        return reply
+
+    parts = replace(load_flow(settings, engine)._parts, ask_model=ask)
+    return RecordingFlow(parts), transport, replies
+
+
 def ask_all(path: Path, report: dict, questions: list[dict], flow, transport, replies) -> str:
     """Asks what is missing. Returns why it stopped, or an empty text."""
     done = {row["id"] for row in report["rows"]}
@@ -326,16 +340,7 @@ def main() -> int:
             f"{missing * MAX_TOKENS_OF_BOTH_CALLS} tokens",
             flush=True,
         )
-        transport, replies = RecordingTransport(), []
-        client = GroqClient(settings.groq_api_key, transport)
-
-        def ask(messages, max_tokens, form=ModelAnswer):
-            reply = client(messages, max_tokens, form)
-            replies.append({"form": form.__name__, "reply": reply.answer.model_dump(mode="json")})
-            return reply
-
-        parts = replace(load_flow(settings, engine)._parts, ask_model=ask)
-        if stopped := ask_all(path, report, questions, RecordingFlow(parts), transport, replies):
+        if stopped := ask_all(path, report, questions, *recording_flow(settings, engine)):
             print(stopped, file=sys.stderr)
             return 1
     if report is None or len(report["rows"]) < len(questions):
