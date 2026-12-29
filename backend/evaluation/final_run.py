@@ -72,14 +72,22 @@ def shown_text(answer: dict) -> str:
 def answer_record(row: dict) -> dict:
     """The part of one saved answer that the owner may see before scoring it."""
     answer = row["answer"]
-    written = sum(len(check["removed"]) + check["passed"] for check in row["code_checks"])
-    kept = len(answer["claims"])
+    removed = sum(len(check["removed"]) for check in row["code_checks"])
+    passed = sum(check["passed"] for check in row["code_checks"])
+    written = removed + passed
     usage = answer["usage"]
     return {
         "output": shown_text(answer),
         "status": answer["status"],
-        "points": {"written": written, "removed": written - kept, "kept": kept},
-        "groundedness": {"got": kept, "out_of": written} if written else None,
+        # "shown" can be lower than "passed_code": later steps also remove points
+        "points": {
+            "written": written,
+            "removed_by_code": removed,
+            "passed_code": passed,
+            "shown": len(answer["claims"]),
+        },
+        # The one definition: points that passed the code checks, of those the AI wrote
+        "groundedness": {"got": passed, "out_of": written} if written else None,
         # Only the questions without an answer in our judgments should be refused
         "correct_refusal": None if row["answerable"] else answer["status"] in REFUSED,
         "seconds_per_step": answer["seconds"],

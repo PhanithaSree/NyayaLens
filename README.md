@@ -48,7 +48,7 @@ In the first version, the AI copied the quotes itself. We ran 20 questions on 27
 
 The check worked, but about one point in three (23 of 66) was lost because of a changed or shortened quote. So every sentence sent to the AI now has an ID, such as `S12`. The AI returns only the ID, and code inserts the stored sentence. The word-for-word check stays as a safety test.
 
-This change was made after the first run. Its effect is not measured yet.
+After this change, 2 of 68 points were removed by the code check, and none because of a changed quote.
 
 ## Evaluation
 
@@ -66,11 +66,22 @@ This change was made after the first run. Its effect is not measured yet.
 
 Percentages are averages over the questions, and the counts are totals, so they can differ a little. With only 16 questions, small differences prove nothing. Claude Code prepared the questions and the correct paragraphs, and the project owner approved the questions. The project owner compared questions 1, 2 and 4 with the PDFs on 28 December 2026, before the run of the current version. The other 13 questions with an answer were not compared with the PDFs, and no lawyer has checked any of them.
 
-**Answers of the current version**
+**Answers: the same 20 questions, before and after the fixes**
 
-> **NOT MEASURED YET.** The results will be added here after the run.
+| What | First version | Current version |
+|---|---|---|
+| Answered, of those that can be answered | 15 of 16 | 15 of 16 |
+| Correctly refused, of those without an answer | 4 of 4 | 4 of 4 |
+| Groundedness: points that passed the code checks | 42 of 66 (64%) | 66 of 68 (97%) |
+| Points shown to the user | 40 of 66 (61%) | 63 of 68 (93%) |
+| Tokens for all questions | 90,424 | 102,140 |
+| Median and slowest time | 2.0 s and 12.1 s | 2.8 s and 10.7 s |
 
-What each metric means, how we count, the results of the first version and the limits: [docs/evaluation](docs/evaluation/README.md).
+Groundedness rose mainly because code now inserts the quotes. It shows that the quotes are real, **not** that the answers are right. The same questions were used to find the problems, so new questions may do worse. The laptop slept during the second run, so some times may be too long.
+
+> **NOT SCORED YET:** faithfulness, answer relevance, correctness and completeness. The project owner scores them by hand.
+
+All 20 answers with their quotes: [final-outputs.md](docs/evaluation/final-outputs.md). What each metric means, how we count and the limits: [docs/evaluation](docs/evaluation/README.md).
 
 ## Main decisions and trade-offs
 
@@ -164,7 +175,9 @@ npm run build
 
 - Only 50 judgments, from 2019 to 2025. No Acts, no High Courts, and no check whether a judgment is still good law.
 - The search often misses correct paragraphs, as the table above shows.
-- A real quote can still be used for a wrong point. The AI's own check can miss this.
+- **Question 1 of our test gets no answer**, although the judgments have one and the search found a correct paragraph.
+- **A real quote can still mislead.** In question 4, one point repeats a state rule without saying that the court struck it down. In question 14, two quotes are the arguments of the government's lawyer, but the app labels them as the court's reasoning. [Details](docs/evaluation/README.md#known-problems-in-the-answers)
+- The AI's own check of the support can miss such problems.
 - Who is speaking in a quote (the court, a party or an earlier judgment) is partly the AI's opinion.
 - The text is read from PDFs, so small errors are possible, such as a missing space.
 - Groq's free plan limits how many questions can be asked in a day.
@@ -172,11 +185,12 @@ npm run build
 
 ## Future work
 
-- Measure the answers of the current version.
-- Search again inside the best judgment, to find the right paragraph more often.
-- Separate the arguments of the parties from the reasoning of the court.
-- Show the PDF beside the answer, with the quote marked.
-- Add Acts, but only from a source that permits it.
+| Version | Plan |
+|---|---|
+| **v1.1** | Better search for the right paragraph, and the problems of questions 1, 4 and 14 above |
+| **v1.2** | Traces of each question, and a small dashboard |
+| **v2** | An MCP server with two tools: `search_judgments` and `verify_quote` |
+| **v3** | Comparison of cases, with a report |
 
 ## Data source and licence
 

@@ -5,16 +5,16 @@
 - **Last finished:** Task 1.5b: exact search and source tracing work for both models as internal backend code, not connected to the API (`DECISIONS.md`, R1–R7, N1–N7 and T1–T6)
 - **Answer evaluation (step D, 2026-12-27), run once, not an accuracy score:** 15 of 16 answerable questions got an answer, 26 of 43 shown quotes came from an expected paragraph (11 questions), 4 of 4 unanswerable ones were refused. 66 claims written, 24 removed by code, 2 by the AI check. Raw results: `data/reports/answer-evaluation-*.json` (not in Git)
 - **Page with one answer and numbered sources (`DECISIONS.md`, W22):** built and approved by the user (2026-12-27). **The UI is closed**
-- **Answer fixes (`DECISIONS.md`, W23–W31), built on 2026-12-27, tested with made-up AI replies only:** named cases, sentence IDs, "opposite" check, no party arguments, "one judge", direct answer first, no repair call, removed points only in the panel. **Not yet tried with the real model**
+- **Answer fixes (`DECISIONS.md`, W23–W31), built on 2026-12-27, tested with made-up AI replies only:** named cases, sentence IDs, "opposite" check, no party arguments, "one judge", direct answer first, no repair call, removed points only in the panel. Tried with the real model in the final run
 - **Court's conclusions for a named case (W32), built on 2026-12-27:** the last change before the test run. Tested with made-up AI replies only
 - **One source at a time beside the answer (W33), built on 2026-12-27:** checked in a real browser at three screen sizes, with made-up AI replies
-- **Final evaluation plan (user, 2026-12-28), replaces the 10 new and 5 problem questions.** Part 1 is done without Groq: retrieval scores, key points (43, approved by the user on 2026-12-28) and the run command. See `evaluation/README.md`. **Next step:** after 9 pm on 2026-12-28, and only when the user writes "run": `python -m evaluation.final_run` once, with the 20 frozen questions. Nothing is changed during or after the run to improve the results
+- **Final evaluation plan (user, 2026-12-28), replaces the 10 new and 5 problem questions.** Part 1 is done without Groq: retrieval scores, key points (43, approved by the user on 2026-12-28) and the run command. See `evaluation/README.md`. **Part 2, run once on 2026-12-28** (commit `a696125`): 15 of 16 answered (question 1 was not), 4 of 4 refused, 68 points written, 2 removed by code, 63 shown, 102,140 tokens. Nothing was changed to improve the results. Questions 4 and 14 have a known problem each (`evaluation/README.md`). **Open:** the user scores the answers, then they are compared with the AI check in `data/reports/answer-evaluation-final.ai-support.json`. **Until then, never show the user that file or its reasons.** No `v1.0.0` tag yet
 - **Review sheet, finished by the user on 2026-12-28** (first version, before the answer fixes): 13 of 16 quotes got the same answer from the user and the AI check; in the other 3 (1, 4 and 5) the AI was more lenient. The user had seen a second assistant's opinion on exactly these 3. Without them, 13 of 13 match. 15 claims is a small sample; the user is not a lawyer and did not open the PDFs. Details: `answer-review-sheet.md`
-- **README (2026-12-28):** written; its setup steps were tested in a clean copy, without a real answer. Code: MIT licence. Open: `docs/images/animation.gif` and the answer results
+- **README:** written, with the final results (2026-12-29). Its setup steps were tested in a clean copy, without a real answer. Code: MIT licence. Open: the scores by the user
 - **New commit IDs (2026-12-28):** the author's email address was replaced in the whole history, so every commit has a new ID. Files, dates and messages did not change. The saved reports in `data/reports/` keep the old IDs: `7861435` is now `5ea9ea1` (first search scores) and `e1db3ce` is now `df87e52` (first answers)
 - **Known limitations of step B** (no more fixes planned):
   - The AI support check is too lenient. In Claude's opinion (not verified) it called 3 of 8 claims fully supported that were only partly supported
-  - The model altered or shortened many quotes, so good claims were lost. Fixed by W25, not yet measured
+  - The model altered or shortened many quotes, so good claims were lost. Fixed by W25: no changed quote in the final run
   - Signs of an earlier decision are incomplete and sometimes wrong: indented quotations have no quotation marks in the stored text
   - The note on P. Nallammal was compared with the judgment by a second AI assistant only; no human has checked it. What happened after May 2025 was not checked
   - The model's speaker, and a claim's meaning, cannot be verified by code. An instruction hidden in a judgment could still influence a claim that has a real quote
@@ -23,7 +23,7 @@
 - **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`. Step B added `langgraph`, `httpx` and 23 dependencies: now 69 packages, still no known vulnerabilities
 - **Blockers:** Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
 - **Search limitations:** a high score does not prove relevance or legal support, and search returns something even when no judgment has the answer. Tracing shows where a text comes from, not that it supports a statement. Whether the results are relevant has not been measured (Tasks 1.6 and 1.7). No metadata filters or citation verification yet, and no citation may be shown to users
-- **Test status:** backend 831 of 831 (2026-12-28) and frontend 40 of 40 (2026-12-27) pass, lint finds nothing
+- **Test status:** backend 831 of 831 and frontend 40 of 40 pass (2026-12-29), lint finds nothing
 
 ## Completed
 

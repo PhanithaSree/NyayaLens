@@ -1,6 +1,6 @@
 # Evaluation
 
-**Status:** retrieval is measured. The answers of the fixed version are not measured yet.
+**Status:** the search and the answers are measured. The scores by the project owner are still missing.
 
 ## Goal
 We test NyayaLens at three levels with the same 20 questions: does the search find the right paragraphs (retrieval), are the written points supported by them (generation), and is the final output useful and correct (end to end)?
@@ -25,7 +25,8 @@ The 43 [key points](key-points.md) of the golden answers were approved by the pr
 - **Recall@5:** how many of the correct paragraphs are in the first 5 results.
 - **Hit@5:** whether at least one of the first 5 results is correct.
 - **MRR@5:** 1 divided by the place of the first correct result, or 0 if there is none.
-- **Groundedness:** how many of the points written by the AI were kept after all checks.
+- **Groundedness:** how many of the points written by the AI passed the checks in code. The main check: is the quote really in the judgment?
+- **Points shown:** how many of the points written by the AI reached the user. This is lower, because later steps also remove points.
 - **Refusal:** whether a question without an answer in our judgments is refused.
 - **Faithfulness, relevance, correctness, completeness:** scored by the project owner, before looking at the AI's own check.
 
@@ -51,27 +52,60 @@ The 43 [key points](key-points.md) of the golden answers were approved by the pr
 
 Scores for each question: [results.json](results.json).
 
-## Answers of the first version (27 December 2026)
+## Answer results
+The same 20 questions, each asked once per version. First version: 27 December 2026. After the fixes: 28 December 2026.
 
-| What | Result |
+| What | First version | After the fixes |
+|---|---|---|
+| Answered, of those that can be answered | 15 of 16 (94%) | 15 of 16 (94%) |
+| Not answered, although an answer exists | Question 3 | **Question 1** |
+| Correctly refused, of those without an answer | 4 of 4 | 4 of 4 |
+| Points written by the AI | 66 | 68 |
+| Removed by the code checks | 24 | 2 |
+| **Groundedness:** passed the code checks, of those written | 42 of 66 (64%) | 66 of 68 (97%) |
+| **Points shown to the user**, of those written | 40 of 66 (61%) | 63 of 68 (93%) |
+| Shown quotes from an expected paragraph | 26 of 43 (60%), in 11 of 16 questions | 45 of 82 (55%), in 12 of 16 questions |
+| Requests to Groq | 35 | 34, and 1 to read the limit |
+| Tokens | 90,424 | 102,140 |
+| Median time per question | 2.0 s | 2.8 s |
+| Slowest question | 12.1 s (question 1) | 10.7 s (question 6) |
+| Cost | No money | No money |
+
+**How to read this**
+- **Question 1 got no answer.** One of its two correct paragraphs was among the passages, in third place, but the AI wrote no point.
+- **Fewer removals do not mean that the AI became more careful.** In the first version the AI copied the quotes, and 23 of the 24 removals were changed quotes. Now code inserts the stored sentence, so this error can hardly happen.
+- **Groundedness says that a quote is real, not that it supports the point.** Questions 4 and 14 below show the difference.
+- **The same questions were used to find the problems.** A better score is partly expected and does not show how new questions would do.
+- **The laptop slept during the run.** The run then continued, and no question was asked twice. Some times may be too long: 6.9 of the 10.7 seconds of question 6 were our own search.
+- Points that passed the code can still be removed later, by the AI check or as repeats: 2 in the first version, 3 after the fixes.
+- A quote from another paragraph is not always wrong.
+
+All 20 answers with their quotes: [final-outputs.md](final-outputs.md). Numbers for each question: [results.json](results.json).
+
+**First version, review by hand.** The project owner reviewed 15 of the 40 points ([sheet](../answer-review-sheet.md)): 13 of 16 quotes got the same result as the AI check, and the AI was more lenient on the other 3. Before that, the owner had seen a second AI assistant's opinion on exactly these 3.
+
+## Scores by the project owner
+
+> **NOT SCORED YET.** The project owner scores the answers after the fixes before seeing the AI check's opinion.
+
+| Metric | Result |
 |---|---|
-| Answered, of those that can be answered | 15 of 16 (94%); question 3 was not |
-| Refused, of those that cannot | 4 of 4 (100%) |
-| Points kept, of those written | 40 of 66 (61%) |
-| Removed by checks in code | 24, of which 23 because the AI had changed the quote |
-| Removed by the AI check | 2 |
-| Shown quotes from an expected paragraph | 26 of 43 (60%), in 11 of 16 questions |
-| Cost | 35 requests, 90,424 tokens, no money |
+| Faithfulness | |
+| Answer relevance | |
+| Correctness | |
+| Completeness (of 43 key points) | |
 
-A quote from another paragraph is not always wrong. The project owner reviewed 15 of the 40 points ([sheet](../answer-review-sheet.md)): 13 of 16 quotes got the same result as the AI check, and the AI was more lenient on the other 3. Before that, the owner had seen a second AI assistant's opinion on exactly these 3.
+## Known problems in the answers
+Found by comparing two answers with the stored judgment text after the run. Not fixed in version 1.
 
-## Results after the fixes
-Not measured yet.
+- **Question 4, a rule that was struck down.** One point says that registration is refused without the original deed, unless a revenue record is produced. The quote is real (K. Gopi, paragraph 13), but there the court only describes Rule 55A(i) of the Tamil Nadu Registration Rules. The court declares this rule invalid in paragraph 16 and sets the judgments below aside in paragraph 17. The answer does not say so.
+- **Question 14, a lawyer's argument shown as the court's view.** Quotes 1 and 3 come from paragraph 6 of Skill Lotto, which gives the arguments of the government's lawyer. The app labels them "The judges' own reasoning", and the first point says "the Court held". The court later reached the same result in its own words (paragraphs 48, 49, 61 and 62), so the conclusion is right but the source is wrong.
 
 ## Limits
 - 20 questions and 50 judgments are a small test. The results are not valid for Indian law in general.
 - Claude made the questions and the search, so the questions may suit the search.
-- We used the first results to find problems. The fixed version is tested with the same questions, so a better score is partly expected and does not show how new questions would do.
+- The fixed version was tested with the questions that we had used to find the problems.
+- Only questions 4 and 14 were compared with the judgment text after the run, so other answers can have similar problems.
 - A paragraph that is correct but not in our list counts as wrong.
 - The AI check can be wrong, and the reviewer is not a lawyer.
 

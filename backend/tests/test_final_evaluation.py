@@ -60,8 +60,10 @@ def test_the_run_goes_on_after_a_stop_and_hides_the_ai_check(tmp_path, monkeypat
     first, second, _, fourth = json.loads(text)
     assert first["metrics"] == {"kept": 1}
     assert "- A tenant must pay the rent. [1]" in first["output"] and "[1] “" in first["output"]
-    assert first["points"] == {"written": 1, "removed": 0, "kept": 1}
-    assert second["points"] == {"written": 1, "removed": 1, "kept": 0}
+    one_point = {"written": 1, "removed_by_code": 0, "passed_code": 1, "shown": 1}
+    assert first["points"] == one_point and first["groundedness"] == {"got": 1, "out_of": 1}
+    assert second["points"] == {**one_point, "removed_by_code": 1, "passed_code": 0, "shown": 0}
+    assert second["groundedness"] == {"got": 0, "out_of": 1}
     assert first["correct_refusal"] is None and fourth["correct_refusal"] is True
     assert fourth["groundedness"] is None and first["tokens"] > 0
 

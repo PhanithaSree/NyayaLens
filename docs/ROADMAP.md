@@ -25,23 +25,39 @@ Existing 50 judgments only. The user approves after each of A, B, C and D, not a
 - **"Test the verifier" button**, labelled as a demo: it changes one citation of the current answer to a paragraph that does not exist and runs the same verification code, to show that it is caught. The changed answer is never saved as a real answer.
 - **Order inside an answer:** the quote first and larger, then the claim as "AI summary". The code check and the AI check are shown separately.
 
-**Everything else below that is not finished is future work.**
+## After version 1 (user, 2026-12-29)
 
-## Future work: before adding new judgments
+Each version needs its own approval.
 
-Not approved now. All work on the parser and the number Validator has stopped.
+| Version | Work |
+|---|---|
+| v1.1 | Better paragraph search: search again inside the best-matching judgment. Also the problems found in the final run: question 1 (no answer), question 4 (a struck-down rule shown without saying so) and question 14 (a lawyer's argument labelled as the court's reasoning). Needs new questions for a fair test |
+| v1.2 | Traces of each question, and a small dashboard |
+| v2 | An MCP server with `search_judgments` and `verify_quote`. This replaces the earlier decision not to build one |
+| v3 | Comparison of cases, with a report |
+
+## Not planned now
+
+Older ideas. None of them is approved.
+
+- Show the PDF beside the answer, with the quote marked.
+- Add Acts and map old to new provisions, only from a source that permits it (Phase 3 below).
+- Add more judgments. First: Validator rules version 2, a measurement on new judgments, and opinion parts (next section).
+- Other Phase 2 methods: filters, query rewriting, multi-query, MMR, compression, follow-up questions.
+- More agents, human approval and external MCP servers (Phase 4).
+- Private uploads with OCR, scheduled updates, Docker and public hosting (Phase 5).
+- PostgreSQL with pgvector, and Qdrant (Later backlog). The PostgreSQL review stays mandatory before any public version.
+
+**The sections below are the older plan, kept as history.** Where they differ, the parts above win.
+
+## Before adding new judgments
+
+Not planned now. All work on the parser and the number Validator has stopped.
 
 - **Rules version 2:** also doubt a stored number that is printed again, like the court's own, inside another paragraph.
 - **The 12 known false numbers that still pass** (all from the earlier parser, none in the 50 judgments): 7–10 in `2024_1_281_305`, 2 in `2019_10_381_530`, 1–7 in `2024_1_743_908`. Version 2 would catch an estimated 11.
 - **Phase B:** measure the Validator on new judgments, with the answers locked first.
 - **Phase C:** opinion parts, so that repeated numbers can be shown.
-
-**Page, also future work (user, 2026-12-27):** Read the PDF beside the answer, with the quote highlighted.
-
-**Search, also future work.** Both need a new set of questions to be tested fairly:
-
-- Search again inside the best-matching judgment. In the first evaluation the right judgment was usually found, but often not the right paragraph.
-- Separate the parties' arguments from the court's reasoning.
 
 ## Phase 0 – Research and architecture (5 tasks)
 
