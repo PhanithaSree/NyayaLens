@@ -1,6 +1,8 @@
 # The public demo on Render
 
-**Status: prepared, not online yet.**
+**Status: online since 29 December 2026:** https://nyayalens-kqwy.onrender.com
+
+**Measured on Render on 29 December 2026:** two new live questions took the server 3.7 and 2.9 seconds. The wake-up time was not measured yet.
 
 Two free services, both described in [render.yaml](../render.yaml):
 
@@ -17,6 +19,17 @@ The page wakes the API when it opens. Until the API is ready, the saved answers 
 - **SQLite, read-only.** One server, 50 judgments, a file of 13 MB and no writes. PostgreSQL would add a network connection, and Render's free one ends after 30 days.
 - **The data is not in Git.** One file with the database, vectors, PDFs and number report is attached to a GitHub release. The build checks its SHA-256 ([data-bundle.json](../deploy/data-bundle.json)). The model comes from Hugging Face in a fixed version and is checked too.
 - **One model thread.** The free server has 0.1 CPU, and several threads would waste most of it. The vectors are exactly the same.
+
+## The addresses
+
+Render added letters to both addresses, so the values had to change after the first deployment. The Blueprint's "Manual sync" did not pick up the new commit. The two addresses were therefore set by hand on Render's Environment page, and they match `render.yaml`:
+
+| Service | Setting | Value |
+|---|---|---|
+| `nyayalens-api` | `NYAYALENS_PAGE_ORIGIN` | `https://nyayalens-kqwy.onrender.com` |
+| `nyayalens` | `VITE_API_URL` | `https://nyayalens-api-oim7.onrender.com` |
+
+If an address changes again, change it in both places. The page must then be built again, because the API's address is written into it.
 
 ## Protection
 

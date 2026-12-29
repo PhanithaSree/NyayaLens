@@ -45,7 +45,7 @@ Older ideas. None of them is approved.
 - Add more judgments. First: Validator rules version 2, a measurement on new judgments, and opinion parts (next section).
 - Other Phase 2 methods: filters, query rewriting, multi-query, MMR, compression, follow-up questions.
 - More agents, human approval and external MCP servers (Phase 4).
-- Private uploads with OCR, scheduled updates, and accounts (Phase 5). A small public demo is prepared: `deployment.md`.
+- Private uploads with OCR, scheduled updates, and accounts (Phase 5). A small public demo is online: `deployment.md`.
 - PostgreSQL with pgvector, and Qdrant (Later backlog). The PostgreSQL review was done for the public demo (`DECISIONS.md`, PD3).
 
 **The sections below are the older plan, kept as history.** Where they differ, the parts above win.
