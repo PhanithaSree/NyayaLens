@@ -28,8 +28,11 @@ dist/
 Thumbs.db
 .DS_Store
 
-# Identical copy of docs/master-prompt.md
+# Internal working files, kept on this computer only
+/CLAUDE.md
 /master-prompt.md
+/docs/master-prompt.md
+/.claude/
 
 # Private or working files of the project owner
 /NyayaLens handbook.docx

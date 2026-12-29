@@ -120,7 +120,7 @@ The candidates on Acts, LLM, database and Python are covered by A3, A8, A1 and A
 
 | ID | Decision | Reason | Trade-off |
 |---|---|---|---|
-| I5 | Freeze the ingestion rules as in commit `ceb108b` | No critical rule was broken on 22 new judgments (M3's unreadable-content warning was not tested) | Some paragraph numbers are missed, in 4 known MVP judgments (`ingestion-recheck-plan.md` section 7) |
+| I5 | Freeze the ingestion rules as in commit `5e2a930` | No critical rule was broken on 22 new judgments (M3's unreadable-content warning was not tested) | Some paragraph numbers are missed, in 4 known MVP judgments (`ingestion-recheck-plan.md` section 7) |
 | I6 | Known unreliable paragraph numbers are never shown as verified legal citations. An explicit citation-safety strategy is required before those sources appear in user-facing answers | A paragraph can exist in the database and still carry the wrong number, so the existence check alone (D4) does not catch this | The strategy was designed and approved on 2026-12-27 (CS1–CS24); it is **only partly built** |
 
 ## Accepted for Task 1.5 (approved by the user on 2026-12-26)
@@ -136,7 +136,7 @@ The candidates on Acts, LLM, database and Python are covered by A3, A8, A1 and A
 
 ## Accepted for Task 1.5b: vector store (decided by the user on 2026-12-27)
 
-This replaces the earlier ChromaDB plan and wins over every ChromaDB mention in `master-prompt.md`.
+This replaces the earlier ChromaDB plan and wins over every ChromaDB mention in the original project brief (not published).
 
 **Changed later the same day:** the user deferred Qdrant and chose NumPy exact search for the MVP (R1 and R2 below). The Qdrant entries are kept as history, to show what was considered and why it changed. Q3, Q4, Q6 and Q10 still apply.
 
@@ -181,7 +181,7 @@ This replaces the earlier ChromaDB plan and wins over every ChromaDB mention in 
 
 ## Architecture decisions (confirmed by the user on 2026-12-27)
 
-These win over any earlier entry, architecture document or part of `master-prompt.md` that conflicts, including its section 21 item 3 (LangGraph in the MVP).
+These win over any earlier entry, architecture document or part of the original project brief that conflicts, including its section 21 item 3 (LangGraph in the MVP).
 
 | ID | Decision | Reason | Trade-off |
 |---|---|---|---|

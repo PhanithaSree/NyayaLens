@@ -213,6 +213,6 @@ The code is under the [MIT licence](LICENSE). The judgments, and text quoted fro
 
 ## How it was built
 
-This is a portfolio and learning project, built with the help of [Claude Code](https://claude.com/claude-code). Claude Code wrote most of the code. The project owner made the main decisions, gave the logic for joining the two searches (RRF) and reviewed the work.
+Built with Claude Code as an AI coding assistant. I set the scope, made the design decisions, approved each step and led the evaluation.
 
 **NyayaLens is a research assistant, not legal advice.** For a real case, ask a qualified lawyer.

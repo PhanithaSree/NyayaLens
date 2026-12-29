@@ -79,7 +79,7 @@ A [Stanford study](https://arxiv.org/abs/2405.20362) found that commercial legal
 | **4 – Agents and MCP** | Remaining agents, human approval, external MCP servers | A useful server must exist; we will not add MCP only for show |
 | **5 – Updates and production** | Uploads, new-judgment sync, dashboard, alerts, login, Docker, deployment | Uploads need user separation and a privacy warning |
 
-### Where each master-prompt feature lands
+### Where each feature of the project brief lands
 
 | Feature | MVP | Later |
 |---|---|---|
