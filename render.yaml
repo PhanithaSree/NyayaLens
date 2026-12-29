@@ -1,0 +1,32 @@
+# The free public demo on Render: the page (static) and the API (Docker). See docs/deployment.md.
+services:
+  - type: web
+    name: nyayalens-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NYAYALENS_PUBLIC_DEMO
+        value: "true"
+      - key: NYAYALENS_PAGE_ORIGIN
+        value: https://nyayalens.onrender.com
+      - key: NYAYALENS_API_DOCS_ENABLED
+        value: "false"
+      - key: NYAYALENS_GROQ_API_KEY
+        sync: false # Render asks for it. Never write it here
+
+  - type: web
+    name: nyayalens
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        value: https://nyayalens-api.onrender.com

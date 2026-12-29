@@ -1,0 +1,10 @@
+# Nothing goes into the image unless it is listed here. So .env and data/ can never get in.
+*
+!backend/requirements-linux.lock
+!backend/app
+!deploy/fetch_data.py
+!deploy/data-bundle.json
+**/__pycache__
+**/.env*
+**/*.lock.tmp
+**/invalidations.lock
