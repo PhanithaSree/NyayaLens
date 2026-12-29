@@ -5,7 +5,7 @@ Run on 28 December 2026 with the 20 frozen questions, each asked once. The point
 - **This is a research test, not legal advice.**
 - **Known problems:** question 1 should have an answer. In question 4, one point repeats a rule that the court struck down. In question 14, two quotes are a lawyer's arguments. [Details](README.md#known-problems-in-the-answers)
 - The words after each source say who is speaking. The AI that wrote the points decided this, and it can be wrong.
-- The app also shows a second AI check of each quote. Its opinion is left out here, because the project owner scores the answers first.
+- The app also shows a second AI check of each quote. Its opinion is left out here, because these outputs were used for scoring. The comparison came later: [results](README.md#the-apps-own-ai-check-compared-with-these-scores).
 - The quotes come from the [Indian Supreme Court Judgments](https://registry.opendata.aws/indian-supreme-court-judgments/) dataset, licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). The text was extracted from the PDFs, so small differences are possible.
 
 ## 1. My brother fell from a moving train and died, but no ticket was found on him. Can the railway refuse to pay us compensation?

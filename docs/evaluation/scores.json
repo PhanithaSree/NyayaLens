@@ -1,0 +1,531 @@
+{
+  "note": "Scores for the run of 28 December 2026. Q1: 0 by rule, because no answer was shown. Points not listed were not scored. The second AI is Claude. It explained some legal wording to the human before she scored, so the human scores are not fully independent. Neither is a lawyer.",
+  "points": [
+    {
+      "question": 2,
+      "point": 1,
+      "score": "Supports",
+      "scored_by": "human",
+      "reason": null
+    },
+    {
+      "question": 2,
+      "point": 2,
+      "score": "Supports",
+      "scored_by": "human",
+      "reason": null
+    },
+    {
+      "question": 3,
+      "point": 1,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The six-month limit is there. That losing the position gives no more time is not said in these sentences."
+    },
+    {
+      "question": 3,
+      "point": 2,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 4,
+      "point": 1,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 4,
+      "point": 2,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The sentence says procedure and registration. Stamp duty and fees are not in it."
+    },
+    {
+      "question": 4,
+      "point": 3,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The sentence says this only for old deeds. More important: it describes Rule 55A(i), which the court declared invalid in paragraph 16."
+    },
+    {
+      "question": 5,
+      "point": 1,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The court says \"a strong circumstance\". The point turns this into a conclusion."
+    },
+    {
+      "question": 5,
+      "point": 2,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The sentence only says he did not dispute being at home."
+    },
+    {
+      "question": 5,
+      "point": 3,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "\"False defence\" is there. The robbers are not."
+    },
+    {
+      "question": 5,
+      "point": 4,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "No injuries is there. The part about the robbery claim is added."
+    },
+    {
+      "question": 5,
+      "point": 5,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 6,
+      "point": 1,
+      "score": "Supports",
+      "scored_by": "human",
+      "reason": null
+    },
+    {
+      "question": 6,
+      "point": 2,
+      "score": "Supports",
+      "scored_by": "human",
+      "reason": null
+    },
+    {
+      "question": 7,
+      "point": 1,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 7,
+      "point": 2,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 7,
+      "point": 3,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 7,
+      "point": 4,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "\"Admissible\" is a stronger word than \"not an anathema\", and the sentences do not state it as a rule."
+    },
+    {
+      "question": 7,
+      "point": 5,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 8,
+      "point": 1,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The presumption is there. The burden on the accused is not in these two sentences."
+    },
+    {
+      "question": 8,
+      "point": 2,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 8,
+      "point": 3,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The sentence says \"conclusively establish with certainty\". The point says \"preponderance of probabilities\"."
+    },
+    {
+      "question": 8,
+      "point": 4,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 8,
+      "point": 5,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 9,
+      "point": 1,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 9,
+      "point": 2,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 9,
+      "point": 3,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 9,
+      "point": 4,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 9,
+      "point": 5,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 10,
+      "point": 1,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The three years are not in these two sentences, only Article 137."
+    },
+    {
+      "question": 10,
+      "point": 2,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 10,
+      "point": 3,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 10,
+      "point": 4,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 10,
+      "point": 5,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 11,
+      "point": 1,
+      "score": "Supports",
+      "scored_by": "human",
+      "reason": null
+    },
+    {
+      "question": 11,
+      "point": 2,
+      "score": "Supports",
+      "scored_by": "human",
+      "reason": null
+    },
+    {
+      "question": 12,
+      "point": 1,
+      "score": "Supports",
+      "scored_by": "human",
+      "reason": null
+    },
+    {
+      "question": 12,
+      "point": 2,
+      "score": "Partly",
+      "scored_by": "human",
+      "reason": "First score: Supports. Changed after a second look: the part about enforcing a fee without an agreement is not in the sentence."
+    },
+    {
+      "question": 13,
+      "point": 1,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 13,
+      "point": 2,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 14,
+      "point": 1,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The point says \"the Court held\", but paragraph 6 gives the arguments of the government's lawyer. The court reached the same result later."
+    },
+    {
+      "question": 14,
+      "point": 2,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The rule also says \"or of the prize, whichever is higher\"."
+    },
+    {
+      "question": 14,
+      "point": 3,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": "Supported by the text, but the source is also paragraph 6, a party's argument."
+    },
+    {
+      "question": 14,
+      "point": 4,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The sentence only refuses the relief. The prize money is not mentioned."
+    },
+    {
+      "question": 15,
+      "point": 1,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 15,
+      "point": 2,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 15,
+      "point": 3,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 15,
+      "point": 4,
+      "score": "Supports",
+      "scored_by": "second_ai",
+      "reason": null
+    },
+    {
+      "question": 15,
+      "point": 5,
+      "score": "Partly",
+      "scored_by": "second_ai",
+      "reason": "The order was not approved: yes. The need for a larger bench is added."
+    }
+  ],
+  "answers": [
+    {
+      "question": 1,
+      "relevance": "No",
+      "correctness": "Wrong",
+      "key_points": {
+        "got": 0,
+        "out_of": 3
+      },
+      "scored_by": "rule",
+      "reason": "No answer was shown."
+    },
+    {
+      "question": 2,
+      "relevance": "Yes",
+      "correctness": "Correct",
+      "key_points": {
+        "got": 3,
+        "out_of": 3
+      },
+      "scored_by": "human",
+      "reason": null
+    },
+    {
+      "question": 3,
+      "relevance": "Yes",
+      "correctness": "Partly",
+      "key_points": {
+        "got": 0,
+        "out_of": 3
+      },
+      "scored_by": "second_ai",
+      "reason": "Says no, but never gives the test (a direct link to the harassment) or the reason (an administrative decision)."
+    },
+    {
+      "question": 4,
+      "relevance": "Partly",
+      "correctness": "Partly",
+      "key_points": {
+        "got": 2,
+        "out_of": 3
+      },
+      "scored_by": "second_ai",
+      "reason": "No direct yes or no. One point presents a rule that the court struck down."
+    },
+    {
+      "question": 5,
+      "relevance": "Yes",
+      "correctness": "Partly",
+      "key_points": {
+        "got": 1,
+        "out_of": 2
+      },
+      "scored_by": "second_ai",
+      "reason": "Goes too far: a strong circumstance is not yet a conclusion of guilt."
+    },
+    {
+      "question": 6,
+      "relevance": "Yes",
+      "correctness": "Correct",
+      "key_points": {
+        "got": 2,
+        "out_of": 3
+      },
+      "scored_by": "human",
+      "reason": "First count: 3. Changed after a second look: the answer never mentions a gift (hiba)."
+    },
+    {
+      "question": 7,
+      "relevance": "Yes",
+      "correctness": "Correct",
+      "key_points": {
+        "got": 2,
+        "out_of": 2
+      },
+      "scored_by": "second_ai",
+      "reason": "Clear and complete."
+    },
+    {
+      "question": 8,
+      "relevance": "Yes",
+      "correctness": "Correct",
+      "key_points": {
+        "got": 2,
+        "out_of": 3
+      },
+      "scored_by": "second_ai",
+      "reason": "Missing: another story alone is not enough, evidence is needed."
+    },
+    {
+      "question": 9,
+      "relevance": "Yes",
+      "correctness": "Partly",
+      "key_points": {
+        "got": 2,
+        "out_of": 3
+      },
+      "scored_by": "second_ai",
+      "reason": "Missing an important condition: the power can be used only after the rules are made."
+    },
+    {
+      "question": 10,
+      "relevance": "Yes",
+      "correctness": "Correct",
+      "key_points": {
+        "got": 2,
+        "out_of": 3
+      },
+      "scored_by": "second_ai",
+      "reason": "Missing: failure means 30 days after the notice."
+    },
+    {
+      "question": 11,
+      "relevance": "Yes",
+      "correctness": "Correct",
+      "key_points": {
+        "got": 3,
+        "out_of": 3
+      },
+      "scored_by": "human",
+      "reason": null
+    },
+    {
+      "question": 12,
+      "relevance": "Yes",
+      "correctness": "Correct",
+      "key_points": {
+        "got": 1,
+        "out_of": 2
+      },
+      "scored_by": "human",
+      "reason": "First count: 2. Changed after a second look: party autonomy and \"judge of one's own claim\" are not clearly there."
+    },
+    {
+      "question": 13,
+      "relevance": "Partly",
+      "correctness": "Partly",
+      "key_points": {
+        "got": 1,
+        "out_of": 2
+      },
+      "scored_by": "second_ai",
+      "reason": "Says the grounds are limited, but does not name them. The question asked for them."
+    },
+    {
+      "question": 14,
+      "relevance": "Yes",
+      "correctness": "Correct",
+      "key_points": {
+        "got": 3,
+        "out_of": 3
+      },
+      "scored_by": "second_ai",
+      "reason": "Right reason. The source sentence needs a check."
+    },
+    {
+      "question": 15,
+      "relevance": "Yes",
+      "correctness": "Correct",
+      "key_points": {
+        "got": 3,
+        "out_of": 3
+      },
+      "scored_by": "second_ai",
+      "reason": "Clear and complete."
+    },
+    {
+      "question": 16,
+      "relevance": "Yes",
+      "correctness": "Correct",
+      "key_points": {
+        "got": 2,
+        "out_of": 2
+      },
+      "scored_by": "human",
+      "reason": "Gives a little more than was asked."
+    }
+  ],
+  "human_first_scores": {
+    "Q12 point 2": "Supports",
+    "Q6 key points": 3,
+    "Q12 key points": 2
+  }
+}

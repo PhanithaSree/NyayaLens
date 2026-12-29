@@ -1,6 +1,6 @@
 # Evaluation
 
-**Status:** the search and the answers are measured. The scores by the project owner are still missing.
+**Status:** the search and the answers are measured. The answers were scored by the project owner and, for the larger part, by a second AI.
 
 ## Goal
 We test NyayaLens at three levels with the same 20 questions: does the search find the right paragraphs (retrieval), are the written points supported by them (generation), and is the final output useful and correct (end to end)?
@@ -28,7 +28,7 @@ The 43 [key points](key-points.md) of the golden answers were approved by the pr
 - **Groundedness:** how many of the points written by the AI passed the checks in code. The main check: is the quote really in the judgment?
 - **Points shown:** how many of the points written by the AI reached the user. This is lower, because later steps also remove points.
 - **Refusal:** whether a question without an answer in our judgments is refused.
-- **Faithfulness, relevance, correctness, completeness:** scored by the project owner, before looking at the AI's own check.
+- **Faithfulness:** whether the quotes really support the point. **Relevance:** whether the answer fits the question. **Correctness:** whether it matches the golden answer. **Completeness:** how many key points it covers. The project owner and a second AI scored these.
 
 **How we count.** The search returns chunks (pieces of text). A chunk is correct only if it is listed for the question, because it holds the part of the paragraph with the answer. If two chunks of one paragraph are found, both count for precision, but the paragraph counts once for recall. This happened 2 times in the top 5 of hybrid search.
 
@@ -84,16 +84,49 @@ All 20 answers with their quotes: [final-outputs.md](final-outputs.md). Numbers 
 
 **First version, review by hand.** The project owner reviewed 15 of the 40 points ([sheet](../answer-review-sheet.md)): 13 of 16 quotes got the same result as the AI check, and the AI was more lenient on the other 3. Before that, the owner had seen a second AI assistant's opinion on exactly these 3.
 
-## Scores by the project owner
+## Quality scores
+The 16 questions that can be answered, scored after the run by comparing the answers with the golden answers.
 
-> **NOT SCORED YET.** The project owner scores the answers after the fixes before seeing the AI check's opinion.
+| Metric | Result | What it counts |
+|---|---|---|
+| **Faithfulness** | 33 of 49 scored points (67%) | Points that their quotes fully support. The other 16 are partly supported |
+| **Answer relevance** | 0.88 | Average of 16 answers: yes = 1, partly = 0.5, no = 0 |
+| **Correctness** | 0.78 | Average of 16 answers: correct = 1 (10 answers), partly = 0.5 (5), wrong = 0 (1) |
+| **Completeness** | 29 of 43 key points (67%) | 0.68 as an average per question |
 
-| Metric | Result |
-|---|---|
-| Faithfulness | |
-| Answer relevance | |
-| Correctness | |
-| Completeness (of 43 key points) | |
+**Who scored what**
+
+| Who | Answers | Points |
+|---|---|---|
+| Project owner | 5 (questions 2, 6, 11, 12 and 16) | 8, of which 7 are fully supported |
+| Claude, as a second AI | 10 | 41, of which 26 are fully supported |
+| By rule | 1: question 1 is 0, because no answer was shown | None |
+| Not scored | None | 14 of the 63 shown points, all in the owner's 5 answers |
+
+- **Most scores come from an AI.** Claude also helped to build NyayaLens, so it is not an independent judge.
+- **The owner's scores are not fully independent.** Claude explained some legal wording before the owner scored. After seeing Claude's scores, the owner changed one point score and two key point counts. The first scores are saved too.
+- **Nobody who scored is a lawyer.**
+
+All scores with their reasons: [evaluation-report.xlsx](evaluation-report.xlsx) and [scores.json](scores.json).
+
+## The app's own AI check, compared with these scores
+In the app, a second AI call says whether each quote supports its point. We compared its opinion with the 49 scored points. For a point with several quotes, the best opinion counts, as in the app.
+
+| | App: full support | App: partly |
+|---|---|---|
+| **Our score: supports** (33) | 29 | 4 |
+| **Our score: partly** (16) | **7** | 9 |
+
+| | Same result | App more lenient | App stricter |
+|---|---|---|---|
+| All 49 points | **38 (78%)** | **7 (14%)** | 4 (8%) |
+| Scored by the owner (8) | 7 | 0 | 1 |
+| Scored by Claude (41) | 31 | 7 | 3 |
+
+- **The app's check missed 7 of the 16 weak points:** question 4 point 3, question 5 points 1 and 3, question 7 point 4, and question 14 points 1, 2 and 4. Both known problems below are among them.
+- A check that always says "full support" would already agree on 33 of 49 points (67%), so 78% is only a little better.
+- Points that the app's check removed were not scored, so its removals are not measured here.
+- These scores are not proven to be right either. No score was changed because of this comparison.
 
 ## Known problems in the answers
 Found by comparing two answers with the stored judgment text after the run. Not fixed in version 1.
@@ -105,9 +138,9 @@ Found by comparing two answers with the stored judgment text after the run. Not 
 - 20 questions and 50 judgments are a small test. The results are not valid for Indian law in general.
 - Claude made the questions and the search, so the questions may suit the search.
 - The fixed version was tested with the questions that we had used to find the problems.
-- Only questions 4 and 14 were compared with the judgment text after the run, so other answers can have similar problems.
+- Only questions 4 and 14 were compared with the full judgment text after the run. The scores compare points with their quotes, so other answers can have similar problems.
 - A paragraph that is correct but not in our list counts as wrong.
-- The AI check can be wrong, and the reviewer is not a lawyer.
+- The AI check and the scores can be wrong. Most scores come from an AI, and nobody who scored is a lawyer.
 
 ## How to run it
 In `backend/`, with the virtual environment active:

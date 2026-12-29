@@ -79,7 +79,20 @@ Percentages are averages over the questions, and the counts are totals, so they 
 
 Groundedness rose mainly because code now inserts the quotes. It shows that the quotes are real, **not** that the answers are right. The same questions were used to find the problems, so new questions may do worse. The laptop slept during the second run, so some times may be too long.
 
-> **NOT SCORED YET:** faithfulness, answer relevance, correctness and completeness. The project owner scores them by hand.
+**Quality of the current answers, for the 16 questions that can be answered**
+
+| Metric | Result |
+|---|---|
+| Faithfulness: points fully supported by their quotes | 33 of 49 scored points (67%) |
+| Answer relevance | 0.88 of 1 |
+| Correctness | 0.78 of 1 |
+| Completeness: key points covered | 29 of 43 (67%; 0.68 per question) |
+
+**Who scored:** the project owner scored 5 answers and 8 points, and Claude, as a second AI, scored 10 answers and 41 points. Question 1 is 0 by rule, and 14 shown points were not scored. The owner's scores are not fully independent, because Claude explained some legal wording first. Nobody is a lawyer.
+
+**The app's own AI check** gave the same result on 38 of the 49 points (78%). It was more lenient on 7 and stricter on 4.
+
+**Full report with every score:** [evaluation-report.xlsx](docs/evaluation/evaluation-report.xlsx)
 
 All 20 answers with their quotes: [final-outputs.md](docs/evaluation/final-outputs.md). What each metric means, how we count and the limits: [docs/evaluation](docs/evaluation/README.md).
 
@@ -177,7 +190,7 @@ npm run build
 - The search often misses correct paragraphs, as the table above shows.
 - **Question 1 of our test gets no answer**, although the judgments have one and the search found a correct paragraph.
 - **A real quote can still mislead.** In question 4, one point repeats a state rule without saying that the court struck it down. In question 14, two quotes are the arguments of the government's lawyer, but the app labels them as the court's reasoning. [Details](docs/evaluation/README.md#known-problems-in-the-answers)
-- The AI's own check of the support can miss such problems.
+- **The app's own AI check misses weak points.** It said "full support" for 7 of the 16 points that we scored as only partly supported.
 - Who is speaking in a quote (the court, a party or an earlier judgment) is partly the AI's opinion.
 - The text is read from PDFs, so small errors are possible, such as a missing space.
 - Groq's free plan limits how many questions can be asked in a day.
