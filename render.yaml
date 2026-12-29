@@ -12,7 +12,7 @@ services:
       - key: NYAYALENS_PUBLIC_DEMO
         value: "true"
       - key: NYAYALENS_PAGE_ORIGIN
-        value: https://nyayalens.onrender.com
+        value: https://nyayalens-kqwy.onrender.com
       - key: NYAYALENS_API_DOCS_ENABLED
         value: "false"
       - key: NYAYALENS_GROQ_API_KEY
@@ -29,4 +29,4 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: VITE_API_URL
-        value: https://nyayalens-api.onrender.com
+        value: https://nyayalens-api-oim7.onrender.com
