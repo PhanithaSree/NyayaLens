@@ -100,7 +100,7 @@ All 20 answers with their quotes: [final-outputs.md](docs/evaluation/final-outpu
 
 | Decision | Why | What we give up |
 |---|---|---|
-| **SQLite** | One file and no server. Enough for one user and 50 judgments on a computer with 8 GB of RAM | Not ready for many users. PostgreSQL is to be reviewed before any public version |
+| **SQLite** | One file and no server. Enough for one user and 50 judgments on a computer with 8 GB of RAM | Not ready for many users or several servers. We reviewed PostgreSQL for a planned public demo and kept SQLite, because the demo only reads |
 | **NumPy search** | Compares the question with all 2,743 pieces of text, so it is exact. Easy to read, and no vector database is needed | We write filters ourselves. It gets slower as the data grows |
 | **Hybrid search** | Search by meaning helps with everyday words. Search by words helps with names and section numbers | On our 16 questions it was not clearly better than semantic search alone |
 | **No reranker** | Mixed result: better Precision and Recall, worse Hit and MRR, and about 1.2 seconds more per question | Some correct paragraphs stay lower in the list |
@@ -194,7 +194,7 @@ npm run build
 - Who is speaking in a quote (the court, a party or an earlier judgment) is partly the AI's opinion.
 - The text is read from PDFs, so small errors are possible, such as a missing space.
 - Groq's free plan limits how many questions can be asked in a day.
-- It runs on one computer, for one user, without a login.
+- It is made for one user on one computer, without a login. A small public version with daily limits is prepared but not online yet: [docs/deployment.md](docs/deployment.md).
 
 ## Future work
 

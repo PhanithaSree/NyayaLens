@@ -380,3 +380,19 @@ In the first five, the first opinion is the court's decision.
 **No majority (user, 2026-12-27):** every paragraph of both P. Nallammal opinions is labelled "The judges were divided on part of this case", because code cannot tell which paragraphs are about the disputed point. The joint order is not labelled. Neither opinion is presented as the court's decision.
 
 **Limits:** the name line shows that an opinion is separate, not whether it agrees; that column was read by Claude from the opinions and the summaries before them. A dissent of another case quoted inside a paragraph is not detected. The rule was checked on these 50 judgments only.
+
+## Public demo (approved by the user on 2026-12-29)
+
+How it works and how to run it: [deployment.md](deployment.md). Search, prompts, answer logic and the evaluation questions are unchanged.
+
+| No. | Decision | Why | What we give up |
+|---|---|---|---|
+| PD1 | **Two free Render services:** a static site with the page and saved answers, and a Docker service with only the API | The page opens at once, also while the API sleeps | Two addresses to keep in step |
+| PD2 | **CORS for the page's address only,** no rewrite from the page to the API | Render's documentation does not confirm a rewrite for POST and slow answers | The API's address is visible |
+| PD3 | **PostgreSQL review done: read-only SQLite stays** for the demo, and NumPy search too. This closes the review that R3 and Q10 asked for before a public version | One server, 50 judgments, 13 MB, no writes. PostgreSQL would add a network connection, and Render's free one ends after 30 days | Must be reviewed again for several servers, more data or uploads. PostgreSQL itself was not measured |
+| PD4 | **Data in a GitHub release file, checked by SHA-256** in the build; the model comes from Hugging Face in a fixed version | Not in Git, and the build stops if a file differs | One more file to upload when the data changes |
+| PD5 | **Live questions: 3 a day for each visitor, 15 for everyone.** Counted in memory | Groq's free limit is small. No database is needed for it | A restart starts the count again |
+| PD6 | **Saved answers of questions 2, 6, 11, 16 and 18** from the final run, clearly labelled. Question 18 is a correct refusal | They need no server and no AI call | They do not show the known problems of questions 1, 4 and 14; the README does |
+| PD7 | **Public access is a setting, off by default** | A mistake on an own computer cannot open the API | None |
+| PD8 | **One model thread on the public server,** set when it starts and not in the search code | The threads used about three times the CPU. The question vectors are byte for byte the same | None found |
+| PD9 | **Anant Raj Ltd. v. State of Haryana stays complete in the public data file,** with the email address of a government office (user, 2026-12-29) | It is part of a published judgment, and stored court text is never changed | None |

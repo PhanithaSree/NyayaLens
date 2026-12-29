@@ -45,8 +45,8 @@ Older ideas. None of them is approved.
 - Add more judgments. First: Validator rules version 2, a measurement on new judgments, and opinion parts (next section).
 - Other Phase 2 methods: filters, query rewriting, multi-query, MMR, compression, follow-up questions.
 - More agents, human approval and external MCP servers (Phase 4).
-- Private uploads with OCR, scheduled updates, Docker and public hosting (Phase 5).
-- PostgreSQL with pgvector, and Qdrant (Later backlog). The PostgreSQL review stays mandatory before any public version.
+- Private uploads with OCR, scheduled updates, and accounts (Phase 5). A small public demo is prepared: `deployment.md`.
+- PostgreSQL with pgvector, and Qdrant (Later backlog). The PostgreSQL review was done for the public demo (`DECISIONS.md`, PD3).
 
 **The sections below are the older plan, kept as history.** Where they differ, the parts above win.
 
@@ -143,7 +143,7 @@ Remaining agents, human approval, external MCP integrations.
 Private uploads with OCR, incremental ingestion, scheduled sync, monitoring and alerts, stronger security, observability, Docker, deployment docs.
 
 ## Later backlog
-- **PostgreSQL review** (moved from Task 1.5b by the user, 2026-12-27). Must be done **before any public deployment**, even if that happens in Task 1.12: compare SQLite with PostgreSQL, and NumPy search with pgvector, using measured memory and speed. No migration has been tested yet.
+- ✅ **PostgreSQL review:** done for the public demo on 2026-12-29, SQLite stays (`DECISIONS.md`, PD3). To be repeated for more servers, more data or uploads. The original entry: moved from Task 1.5b by the user, 2026-12-27; must be done **before any public deployment**, even if that happens in Task 1.12: compare SQLite with PostgreSQL, and NumPy search with pgvector, using measured memory and speed. No migration has been tested yet.
 - **Qdrant:** reconsider only if measured requirements justify it (R2).
 
 Phases 2–5 will be split into tasks when each one starts.

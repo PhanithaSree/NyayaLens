@@ -23,7 +23,8 @@
 - **Environment:** `backend/.venv` was rebuilt on 2026-12-27 from `backend/requirements.lock` (44 packages, exact versions and hashes); the ChromaDB packages are gone. `pip-audit` found no known vulnerabilities. It runs from its own environment, `backend/.venv-audit`. Step B added `langgraph`, `httpx` and 23 dependencies: now 69 packages, still no known vulnerabilities
 - **Blockers:** Phase 3 Acts need a permitted source (`architecture/data-ingestion.md` section 6)
 - **Search limitations:** a high score does not prove relevance or legal support, and search returns something even when no judgment has the answer. Tracing shows where a text comes from, not that it supports a statement. Whether the results are relevant has not been measured (Tasks 1.6 and 1.7). No metadata filters or citation verification yet, and no citation may be shown to users
-- **Test status:** backend 831 of 831 and frontend 40 of 40 pass (2026-12-29), lint finds nothing
+- **Public demo, prepared on 2026-12-29, not deployed** (`deployment.md`, `DECISIONS.md` PD1–PD8): two free Render services. Tried on this computer in Linux with 512 MB and made-up AI replies: highest app memory 366 MB, the same top 5 as on Windows for all 20 questions, 5 saved answers open while the server sleeps. **Start and answer times at 0.1 CPU are not reliably measured:** this computer was too busy. The data file is prepared and not uploaded
+- **Test status:** backend 842 of 842 and frontend 49 of 49 pass (2026-12-29), lint finds nothing
 
 ## Completed
 
