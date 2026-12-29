@@ -1,4 +1,4 @@
-"""Questions and the verifier demo. Only for this computer: there are no accounts yet."""
+"""Questions and the verifier demo. Only for this computer, unless the public demo is on."""
 
 import ipaddress
 import logging
@@ -19,6 +19,7 @@ from app.answer.loading import load_flow, read_paragraph
 from app.answer.quote_page import ReadLines, add_quote_pages, pdf_lines
 from app.answer.schemas import Answer
 from app.core.config import Settings
+from app.core.public_demo import DailyLimits, LimitReached, visitor_of
 from app.db.models import Judgment
 from app.db.session import create_db_engine, schema_problem
 from app.embedding.__main__ import read_only
@@ -27,6 +28,14 @@ from app.retrieval.__main__ import CHUNK_SET
 logger = logging.getLogger(__name__)
 LOCAL_NAMES = {"localhost", "127.0.0.1", "::1"}
 NOT_READY = "The judgments are not ready on this computer. Follow the setup steps in README.md."
+# For visitors of the public demo
+NOT_WORKING = "The live answers do not work at the moment. The saved answers still do."
+BUSY = "Another question is being answered right now. Please try again in a moment."
+VISITOR_LIMIT = "You have used your {} live questions for today. The saved answers still work."
+DAY_LIMIT = "All live questions of this demo are used up for today. The saved answers still work."
+DEMO_LIMIT = "The limit of this test is reached for today."
+DEMOS_PER_VISITOR = 20
+DEMOS_PER_DAY = 200
 
 # What the check says, in words for a reader. The first match counts
 SIMPLE_REASONS = (
@@ -66,6 +75,14 @@ class AnswerService:
         self._engine: Engine | None = None
         self._flow: AnswerFlow | None = None
         self._read_lines: ReadLines = pdf_lines(self._find_pdf)
+        self.public = settings.public_demo
+        self.page_origin = settings.page_origin
+        self.questions = DailyLimits(settings.questions_per_visitor, settings.questions_per_day)
+        self.demos = DailyLimits(DEMOS_PER_VISITOR, DEMOS_PER_DAY)
+
+    @property
+    def ready(self) -> bool:
+        return self._flow is not None
 
     @asynccontextmanager
     async def lifespan(self, app: FastAPI) -> AsyncIterator[None]:
@@ -97,6 +114,30 @@ class AnswerService:
         with self._answering:
             return add_quote_pages(flow.run(question), self._read_lines)
 
+    def ask_in_public(self, question: str, visitor: str) -> Answer:
+        """The same answer, but limited. Nobody waits in a line, because it could get very long."""
+        if not self.ready:
+            raise HTTPException(503, NOT_WORKING)
+        if self._answering.locked():
+            raise HTTPException(503, BUSY)
+        try:
+            self.questions.take(visitor)
+        except LimitReached as limit:
+            per_visitor = VISITOR_LIMIT.format(self._settings.questions_per_visitor)
+            raise _too_many(DAY_LIMIT if limit.everyone else per_visitor, limit.seconds) from None
+        used = True
+        try:
+            answer = self.ask(question)
+            refused_by_groq = answer.status == "unavailable" and answer.retry_after is not None
+            used = answer.llm_calls > 0 and not refused_by_groq
+        finally:
+            if not used:
+                self.questions.give_back(visitor)
+        if answer.status == "unavailable" and answer.retry_after is None:
+            logger.error("no live answer: %s", answer.message)  # Holds no key and no question
+            raise HTTPException(503, NOT_WORKING)
+        return answer
+
     def _find_pdf(self, cnr: str) -> tuple[Path, str] | None:
         _, engine = self._load()
         with Session(engine) as session:
@@ -115,8 +156,20 @@ class AnswerService:
         )
 
 
-def only_this_computer(request: Request) -> None:
-    """The address must be local, and so must the name, which stops tricks with foreign names."""
+def _too_many(message: str, seconds: int) -> HTTPException:
+    # "own": the limit of this demo, not the limit of the AI service
+    detail = {"message": message, "own": True}
+    return HTTPException(429, detail, headers={"Retry-After": str(seconds)})
+
+
+def allowed_visitor(request: Request) -> None:
+    """In public only our page may ask. Otherwise the address must be local, and so must the name,
+    which stops tricks with foreign names."""
+    if request.app.state.answers.public:
+        # Every browser sends this, and a website cannot change it
+        if request.headers.get("origin") != request.app.state.answers.page_origin:
+            raise HTTPException(403, "Please use the NyayaLens page.")
+        return
     try:
         local = request.client is not None and ipaddress.ip_address(request.client.host).is_loopback
     except ValueError:
@@ -129,7 +182,7 @@ def get_service(request: Request) -> AnswerService:
     return request.app.state.answers
 
 
-router = APIRouter(tags=["answers"], dependencies=[Depends(only_this_computer)])
+router = APIRouter(tags=["answers"], dependencies=[Depends(allowed_visitor)])
 Service = Annotated[AnswerService, Depends(get_service)]
 
 
@@ -159,13 +212,20 @@ class DemoResponse(BaseModel):
 
 # Not async: the work is slow, so FastAPI runs it in a thread and other requests go on
 @router.post("/answers")
-def ask(body: QuestionRequest, service: Service) -> Answer:
-    answer = service.ask(body.question)
+def ask(body: QuestionRequest, request: Request, service: Service) -> Answer:
+    if service.public:
+        answer = service.ask_in_public(body.question, visitor_of(request))
+    else:
+        answer = service.ask(body.question)
     if answer.status == "unavailable":
         if answer.retry_after is not None:
             wait = {"Retry-After": str(answer.retry_after)}
             raise HTTPException(429, answer.message, headers=wait)
         raise HTTPException(503, answer.message)
+    return for_page(answer)
+
+
+def for_page(answer: Answer) -> Answer:
     # Without the sentence: it failed, and it can hold an invented number or case name
     removed = [
         claim.model_copy(update={"claim": "", "reasons": simple_reasons(claim.reasons)})
@@ -175,8 +235,15 @@ def ask(body: QuestionRequest, service: Service) -> Answer:
 
 
 @router.post("/verifier-demo")
-def verifier_demo(body: DemoRequest, service: Service) -> DemoResponse:
+def verifier_demo(body: DemoRequest, request: Request, service: Service) -> DemoResponse:
     """Runs the real check on changed copies of a quote. Never calls the AI service."""
+    if service.public:
+        if not service.ready:
+            raise HTTPException(503, NOT_WORKING)
+        try:
+            service.demos.take(visitor_of(request))
+        except LimitReached as limit:
+            raise _too_many(DEMO_LIMIT, limit.seconds) from None
     try:
         cases = service.demo(body.cnr, body.position, body.quote)
     except DemoError:

@@ -1,10 +1,11 @@
 """Application settings, read from environment variables or backend/.env."""
 
+import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import SecretStr
+from pydantic import PositiveInt, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -29,6 +30,20 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(PROJECT_DIR / 'data' / 'nyayalens.db').as_posix()}"
     # Only for answers. Printing it shows asterisks.
     groq_api_key: SecretStr | None = None
+
+    # Off: only this computer can ask. On: everyone can, within the limits below.
+    public_demo: bool = False
+    # The only website that may use the API, without a "/" at the end
+    page_origin: str | None = None
+    questions_per_visitor: PositiveInt = 3  # Each day
+    questions_per_day: PositiveInt = 15  # For everyone together
+
+    @model_validator(mode="after")
+    def _public_demo_needs_its_page(self) -> Self:
+        address = r"https://[a-z0-9.-]+|http://localhost:\d+"  # The second one is only for tests
+        if self.public_demo and not re.fullmatch(address, self.page_origin or ""):
+            raise ValueError("NYAYALENS_PUBLIC_DEMO needs NYAYALENS_PAGE_ORIGIN=https://<page>")
+        return self
 
 
 @lru_cache

@@ -14,7 +14,7 @@ from app.main import create_app
 def test_health(app: FastAPI) -> None:
     response = TestClient(app).get("/api/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": "0.1.0"}
+    assert response.json() == {"status": "ok", "version": "0.1.0", "answers_ready": False}
 
 
 def test_invalid_setting_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
