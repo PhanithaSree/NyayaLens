@@ -8,6 +8,14 @@ export default function Failure({ failure, onRetry }) {
   const wait = seconds < 90 ? `${seconds} s` : `${Math.ceil(seconds / 60)} min`;
   const limitText = waiting ? `You can try again in ${wait}.` : "You can try again now.";
 
+  // Our own limit lasts until tomorrow, so a button would only disappoint
+  if (failure.ownLimit) {
+    return (
+      <div className="card failure">
+        <p>{failure.message}</p>
+      </div>
+    );
+  }
   return (
     <div className="card failure">
       <p>

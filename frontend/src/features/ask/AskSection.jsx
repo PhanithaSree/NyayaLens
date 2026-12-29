@@ -1,12 +1,16 @@
 import { useState } from "react";
 
 import ScalesLoader from "../../components/ScalesLoader";
+import { IS_DEMO } from "../../config";
 import "./ask.css";
 import Examples from "./Examples";
 import QuestionForm from "./QuestionForm";
+import SavedAnswers from "./SavedAnswers";
+import ServerNote from "./ServerNote";
 import { STATUS } from "./status";
+import { SERVER } from "./useServer";
 
-export default function AskSection({ state, onAsk }) {
+export default function AskSection({ state, server, onAsk, onSaved }) {
   const [question, setQuestion] = useState("");
   const loading = state.status === STATUS.LOADING;
 
@@ -30,8 +34,17 @@ export default function AskSection({ state, onAsk }) {
           </div>
           <ScalesLoader />
         </div>
-        <QuestionForm question={question} onChange={setQuestion} onAsk={onAsk} busy={loading} />
-        <Examples closed={state.run > 0} busy={loading} onPick={askExample} />
+        <QuestionForm
+          question={question}
+          onChange={setQuestion}
+          onAsk={onAsk}
+          busy={loading}
+          ready={server === SERVER.READY}
+        />
+        <ServerNote server={server} />
+        {/* In the demo, a click here would use up one of the few live questions */}
+        {!IS_DEMO && <Examples closed={state.run > 0} busy={loading} onPick={askExample} />}
+        <SavedAnswers closed={state.run > 0} onPick={onSaved} />
       </div>
     </section>
   );

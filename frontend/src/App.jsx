@@ -1,18 +1,27 @@
+import { useEffect } from "react";
+
 import Footer from "./components/Footer";
 import TopBar from "./components/TopBar";
 import Results from "./features/answer/Results";
 import AskSection from "./features/ask/AskSection";
 import { STATUS } from "./features/ask/status";
 import { useAskQuestion } from "./features/ask/useAskQuestion";
+import { useServer } from "./features/ask/useServer";
 
 export default function App() {
-  const { state, ask } = useAskQuestion();
+  const { state, ask, showSaved } = useAskQuestion();
+  const { server, wakeAgain } = useServer();
+  const { failure } = state;
+
+  useEffect(() => {
+    if (failure?.unreachable) wakeAgain();
+  }, [failure, wakeAgain]);
 
   return (
     <>
       <TopBar />
       <main>
-        <AskSection state={state} onAsk={ask} />
+        <AskSection state={state} server={server} onAsk={ask} onSaved={showSaved} />
         {/* Always there, because screen readers only notice changes inside it */}
         <p role="status" className="visually-hidden">
           {state.status === STATUS.LOADING && "Searching the judgments"}

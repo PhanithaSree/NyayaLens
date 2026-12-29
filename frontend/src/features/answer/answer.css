@@ -324,3 +324,12 @@
     display: none;
   }
 }
+
+.saved-label {
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--doubt);
+  background: var(--card);
+  color: var(--doubt);
+  font-weight: 600;
+}

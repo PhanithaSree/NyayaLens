@@ -255,7 +255,8 @@ test("warnings are always visible, and removed points only in the panel below", 
   for (const text of ["2 points were removed.", /^2 points: the AI changed/]) {
     expect(screen.getByText(text).closest("details")).toBe(panel); // The only place
   }
-  expect(document.body.textContent).not.toMatch(/claim/i);
+  // Not the whole page: a saved question has this word
+  expect(document.querySelector(".results").textContent).not.toMatch(/claim/i);
 });
 
 test("divided: one card for each judge, the rest below", async () => {

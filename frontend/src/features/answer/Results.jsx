@@ -20,8 +20,14 @@ export default function Results({ state, onRetry }) {
     <section className="results" aria-label="Result" aria-busy={loading}>
       <div className="wrap">
         <p className="results__question" ref={top}>
-          <span className="soft">Your question:</span> {state.question}
+          <span className="soft">{state.savedOn ? "Saved question:" : "Your question:"}</span>{" "}
+          {state.question}
         </p>
+        {state.savedOn && (
+          <p className="saved-label">
+            Saved answer from {state.savedOn}. It is not a new answer: the AI service was not asked.
+          </p>
+        )}
         <div className="stage">
           <LoaderPanel leaving={!loading} />
           {!loading && (

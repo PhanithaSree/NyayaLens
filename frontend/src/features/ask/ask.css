@@ -85,6 +85,18 @@
   list-style: none;
 }
 
+.examples__note {
+  display: block;
+  color: var(--cream-soft);
+}
+
+.server-note {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--brass);
+  background: var(--navy-raised);
+}
+
 .button--example {
   justify-content: flex-start;
   width: 100%;

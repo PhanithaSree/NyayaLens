@@ -3,9 +3,9 @@ import TextareaAutosize from "@mui/material/TextareaAutosize";
 import Button from "../../components/Button";
 import { MAX_LENGTH } from "./questions";
 
-export default function QuestionForm({ question, onChange, onAsk, busy }) {
+export default function QuestionForm({ question, onChange, onAsk, busy, ready }) {
   const tooLong = question.length > MAX_LENGTH;
-  const canAsk = !busy && !tooLong && question.trim() !== "";
+  const canAsk = ready && !busy && !tooLong && question.trim() !== "";
 
   const submit = (event) => {
     event.preventDefault();

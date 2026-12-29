@@ -9,6 +9,7 @@ const START = {
   question: "",
   answer: null,
   failure: null,
+  savedOn: null, // The date of a saved answer. null: a live one
   run: 0, // Counts the questions
 };
 
@@ -16,6 +17,15 @@ export function reducer(state, action) {
   switch (action.type) {
     case "asked":
       return { ...START, status: STATUS.LOADING, question: action.question, run: state.run + 1 };
+    case "saved":
+      return {
+        ...START,
+        status: statusOf(action.item.answer),
+        question: action.item.question,
+        answer: action.item.answer,
+        savedOn: action.item.date,
+        run: state.run + 1,
+      };
     case "arrived":
       return { ...state, status: statusOf(action.answer), answer: action.answer };
     case "failed": {
@@ -49,5 +59,11 @@ export function useAskQuestion() {
     }
   }, []);
 
-  return { state, ask };
+  /** Needs no server. A live question that is still running is cancelled. */
+  const showSaved = useCallback((item) => {
+    request.current?.abort();
+    dispatch({ type: "saved", item });
+  }, []);
+
+  return { state, ask, showSaved };
 }

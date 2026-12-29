@@ -1,0 +1,1412 @@
+{
+ "date": "28 December 2026",
+ "model": "openai/gpt-oss-120b",
+ "answers": [
+  {
+   "id": 2,
+   "question": "Can the police lock up or take over someone's house or land while they investigate a crime?",
+   "answer": {
+    "status": "answered",
+    "message": "Checked claims: 4.",
+    "claims": [
+     {
+      "claim": "No, the police do not have the power to dispossess a person in occupation or take possession of a house or land while investigating a crime.",
+      "direct": true,
+      "quotes": [
+       {
+        "evidence_id": "E1",
+        "quote": "Language of Section 102 of the Code does not support the interpretation that the police officer has the power to dispossess a person in occupation and take possession of an immovable property in order to seize it.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010003522019",
+        "position": 76,
+        "judgment_title": "NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR.",
+        "citation": "2019INSC1077",
+        "decision_date": "2019-09-24",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/english/2019_15_223_257_EN.pdf",
+        "pdf_page": 28,
+        "pdf_page_end": 30,
+        "quote_page": 29,
+        "paragraph_number": "20",
+        "support": "full",
+        "support_reason": "Quote states police lack power to dispossess, matching claim.",
+        "place": "paragraph 20, PDF pages 28–30"
+       },
+       {
+        "evidence_id": "E2",
+        "quote": "Thus, it will not be proper to hold that Section 102 of the Code empowers a police officer to seize immovable property, land, plots, residential houses, streets or similar properties.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010003522019",
+        "position": 76,
+        "judgment_title": "NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR.",
+        "citation": "2019INSC1077",
+        "decision_date": "2019-09-24",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/english/2019_15_223_257_EN.pdf",
+        "pdf_page": 28,
+        "pdf_page_end": 30,
+        "quote_page": 30,
+        "paragraph_number": "20",
+        "support": "full",
+        "support_reason": "Quote denies police power to seize immovable property, aligning with claim.",
+        "place": "paragraph 20, PDF pages 28–30"
+       }
+      ],
+      "support": "full"
+     },
+     {
+      "claim": "Section 102 permits the police to seize documents or papers of title relating to immovable property.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E2",
+        "quote": "This, however, would not bar or prohibit the police officer from seizing documents/ papers of title relating to immovable property, as it is distinct and different from seizure of immovable property.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010003522019",
+        "position": 76,
+        "judgment_title": "NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR.",
+        "citation": "2019INSC1077",
+        "decision_date": "2019-09-24",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/english/2019_15_223_257_EN.pdf",
+        "pdf_page": 28,
+        "pdf_page_end": 30,
+        "quote_page": 30,
+        "paragraph_number": "20",
+        "support": "full",
+        "support_reason": "Quote confirms police may seize documents/papers of title.",
+        "place": "paragraph 20, PDF pages 28–30"
+       }
+      ],
+      "support": "full"
+     },
+     {
+      "claim": "Police may invoke Sections 145 and 146 of the Code to attach immovable property in accordance with law.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E2",
+        "quote": "As far as possession of the immovable property is concerned, specific provisions in the form of Sections 145 and 146 of the Code can be invoked as per and in accordance with law.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010003522019",
+        "position": 76,
+        "judgment_title": "NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR.",
+        "citation": "2019INSC1077",
+        "decision_date": "2019-09-24",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/english/2019_15_223_257_EN.pdf",
+        "pdf_page": 28,
+        "pdf_page_end": 30,
+        "quote_page": 30,
+        "paragraph_number": "20",
+        "support": "full",
+        "support_reason": "Quote affirms Sections 145/146 can be invoked for immovable property.",
+        "place": "paragraph 20, PDF pages 28–30"
+       }
+      ],
+      "support": "full"
+     },
+     {
+      "claim": "Immovable property cannot, in its strict sense, be seized, though related documents can be seized.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E1",
+        "quote": "Immovable property cannot, in its strict sense, be seized, though documents of title, etc. relating to immovable property can be seized, taken into custody and produced.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010003522019",
+        "position": 76,
+        "judgment_title": "NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR.",
+        "citation": "2019INSC1077",
+        "decision_date": "2019-09-24",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/english/2019_15_223_257_EN.pdf",
+        "pdf_page": 28,
+        "pdf_page_end": 30,
+        "quote_page": 28,
+        "paragraph_number": "20",
+        "support": "full",
+        "support_reason": "Quote matches claim that immovable property cannot be seized, only documents.",
+        "place": "paragraph 20, PDF pages 28–30"
+       }
+      ],
+      "support": "full"
+     }
+    ],
+    "notes": [],
+    "removed": [],
+    "notices": [
+     "This is a research assistant, not legal advice. It does not predict the result of any case.",
+     "We checked that each quote is really in the judgment. We did not check that it proves the claim. The separate AI check of that can be wrong.",
+     "Answers cover the indexed judgments only, not Acts or other judgments."
+    ],
+    "warnings": [],
+    "candidates": [
+     {
+      "judgment_title": "NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR.",
+      "place": "paragraph 20, PDF pages 28–30",
+      "more_paragraphs": 0,
+      "beginning": "Section 102 postulates seizure of the property. Immovable property cannot, in its strict sense, be seized, though documents of title, etc. relating to immovable",
+      "semantic_rank": 8,
+      "bm25_rank": 6,
+      "final_rank": 1,
+      "evidence_id": "E1"
+     },
+     {
+      "judgment_title": "NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR.",
+      "place": "paragraph 20, PDF pages 28–30",
+      "more_paragraphs": 0,
+      "beginning": "The police officer is an investigator and not an adjudicator or a decision maker. This is the reason why the Ordinance was enacted to deal with attachment of mo",
+      "semantic_rank": 1,
+      "bm25_rank": 28,
+      "final_rank": 2,
+      "evidence_id": "E2"
+     },
+     {
+      "judgment_title": "MUNNA PANDEY versus STATE OF BIHAR",
+      "place": "paragraph 20, PDF pages 19–26",
+      "more_paragraphs": 0,
+      "beginning": "She denied the suggestion that she had given false evidence and falsely implicated the appellant. On examination of entire evidence of P.W.3, it is evident that",
+      "semantic_rank": 48,
+      "bm25_rank": 5,
+      "final_rank": 3,
+      "evidence_id": "E3"
+     },
+     {
+      "judgment_title": "MUNNA PANDEY versus STATE OF BIHAR",
+      "place": "PDF pages 8–9, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "The facts of the case as recorded by the High Court in its impugned judgment are stated hereinbelow:- “3. Short fact of the case is that on 01.06.2015 at about ",
+      "semantic_rank": 50,
+      "bm25_rank": 9,
+      "final_rank": 4,
+      "evidence_id": "E4"
+     },
+     {
+      "judgment_title": "MUNNA PANDEY versus STATE OF BIHAR",
+      "place": "paragraph 39, PDF pages 37–38",
+      "more_paragraphs": 0,
+      "beginning": "Thus, the case of all the witnesses before the police was that it was Pritam Tiwari who had come to the house of the victim on the fateful day and date and had ",
+      "semantic_rank": 41,
+      "bm25_rank": 14,
+      "final_rank": 5,
+      "evidence_id": "E5"
+     },
+     {
+      "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+      "place": "paragraph 18, PDF pages 19–20",
+      "more_paragraphs": 0,
+      "beginning": "The aforesaid decision was in context with the power of the Magistrate to order police investigation under Section 156(3) of the CrPC. What is sought to be conv",
+      "semantic_rank": 28,
+      "bm25_rank": 26,
+      "final_rank": 6,
+      "evidence_id": "E6"
+     },
+     {
+      "judgment_title": "NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR.",
+      "place": "paragraph 18, PDF page 28",
+      "more_paragraphs": 1,
+      "beginning": "Having held and elucidated on the power of the Criminal Court, we find good ground and reason to hold that the expression ‘any property’ appearing in Section 10",
+      "semantic_rank": 17,
+      "bm25_rank": 41,
+      "final_rank": 7,
+      "evidence_id": "E7"
+     },
+     {
+      "judgment_title": "MUNNA PANDEY versus STATE OF BIHAR",
+      "place": "paragraph 20, PDF pages 19–26",
+      "more_paragraphs": 0,
+      "beginning": "Meaning thereby that beyond stretch of imagination, the elder sister was not having any apprehension that her minor sister can be raped by a person, who was nei",
+      "semantic_rank": 39,
+      "bm25_rank": 37,
+      "final_rank": 8,
+      "evidence_id": "E8"
+     },
+     {
+      "judgment_title": "WAZIR KHAN versus STATE OF UTTARAKHAND",
+      "place": "paragraph 16, PDF pages 5–6",
+      "more_paragraphs": 0,
+      "beginning": "We take into consideration the following circumstances emerging from the record of the case :- 1. The deceased was the wife of the appellant – Wazir Khan. It ap",
+      "semantic_rank": 46,
+      "bm25_rank": 45,
+      "final_rank": 9,
+      "evidence_id": null
+     },
+     {
+      "judgment_title": "MUNNA PANDEY versus STATE OF BIHAR",
+      "place": "paragraph 20, PDF pages 19–26",
+      "more_paragraphs": 0,
+      "beginning": "Outer gate was also locked. Thereafter, she inquired from other villagers, on which, villagers called Munna Pandey, then he came. The appellant was inquired by ",
+      "semantic_rank": null,
+      "bm25_rank": 1,
+      "final_rank": 10,
+      "evidence_id": null
+     },
+     {
+      "judgment_title": "NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR.",
+      "place": "PDF page 14, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "In order to decide the present controversy which is primarily legal, we would begin by reproducing Section 102 of the Code, which reads as under: “S.102 Power o",
+      "semantic_rank": 2,
+      "bm25_rank": null,
+      "final_rank": 11,
+      "evidence_id": null
+     },
+     {
+      "judgment_title": "MUNNA PANDEY versus STATE OF BIHAR",
+      "place": "paragraph 37, PDF pages 35–36",
+      "more_paragraphs": 0,
+      "beginning": "The police statement of PW 1 Babloo Saw reads thus:- “In further investigation of this case recorded the witness statement of Babloo Sah, s/o Satish Sah, r/o Ja",
+      "semantic_rank": null,
+      "bm25_rank": 2,
+      "final_rank": 12,
+      "evidence_id": null
+     },
+     {
+      "judgment_title": "NEVADA PROPERTIES PRIVATE LIMITED THROUGH ITS DIRECTOR versus STATE OF MAHARASHTRA AND ANR.",
+      "place": "PDF page 32, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "Sub-section (1) of Section 102 empowers a police officer to seize any property which may be alleged or suspected to have been stolen. Theft can take place only ",
+      "semantic_rank": 3,
+      "bm25_rank": null,
+      "final_rank": 13,
+      "evidence_id": null
+     },
+     {
+      "judgment_title": "MUNNA PANDEY versus STATE OF BIHAR",
+      "place": "paragraph 36, PDF pages 33–35",
+      "more_paragraphs": 0,
+      "beginning": "The further statement of Kiran Devi recorded by the police under Section 161 CrPC reads thus:- “Further investigation of this case, the police re-recorded the s",
+      "semantic_rank": null,
+      "bm25_rank": 3,
+      "final_rank": 14,
+      "evidence_id": null
+     }
+    ],
+    "retry_after": null,
+    "llm_calls": 2,
+    "from_cache": false,
+    "usage": {
+     "prompt_tokens": 5583,
+     "completion_tokens": 935,
+     "reasoning_tokens": 417
+    },
+    "seconds": {
+     "route": 0.009,
+     "retrieve": 2.027,
+     "answer": 1.268,
+     "verify": 0.053,
+     "support": 0.935,
+     "finish": 0.003
+    },
+    "has_direct_answer": true
+   }
+  },
+  {
+   "id": 6,
+   "question": "Can a Muslim father divide his property among his children while he is still alive?",
+   "answer": {
+    "status": "answered",
+    "message": "Checked claims: 4. 1 more was removed.",
+    "claims": [
+     {
+      "claim": "No, a Muslim father cannot divide his property among his children while he is still alive.",
+      "direct": true,
+      "quotes": [
+       {
+        "evidence_id": "E1",
+        "quote": "3. In Muslim law, so long as a person is alive he or she is the absolute owner of his or her property; nobody else (including a son) has any right, whatsoever, in it.",
+        "speaker": "court",
+        "speaker_note": "May come from an earlier decision (found by code). The AI said: the judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010007432024",
+        "position": 51,
+        "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+        "citation": "[2024] 12 S.C.R. 923",
+        "decision_date": "2024-12-19",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_923_946_EN.pdf",
+        "pdf_page": 8,
+        "pdf_page_end": 10,
+        "quote_page": 9,
+        "paragraph_number": "14",
+        "support": "full",
+        "support_reason": "Quote states absolute ownership, no right for others, matching claim.",
+        "place": "paragraph 14, PDF pages 8–10"
+       },
+       {
+        "evidence_id": "E5",
+        "quote": "Sultan Saheb therefore during his lifetime could not have partitioned his property, giving two parts thereof to his sons.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010007432024",
+        "position": 58,
+        "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+        "citation": "[2024] 12 S.C.R. 923",
+        "decision_date": "2024-12-19",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_923_946_EN.pdf",
+        "pdf_page": 14,
+        "pdf_page_end": 14,
+        "quote_page": 14,
+        "paragraph_number": "21",
+        "support": "full",
+        "support_reason": "Quote says partition not possible during lifetime, aligns with claim.",
+        "place": "paragraph 21, PDF page 14"
+       }
+      ],
+      "support": "full"
+     },
+     {
+      "claim": "The legal rights of heirs arise only when the owner dies, not before.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E1",
+        "quote": "It is only when the owner dies- and never before-that the legal rights of the heirs accrue.",
+        "speaker": "court",
+        "speaker_note": "May come from an earlier decision (found by code). The AI said: the judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010007432024",
+        "position": 51,
+        "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+        "citation": "[2024] 12 S.C.R. 923",
+        "decision_date": "2024-12-19",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_923_946_EN.pdf",
+        "pdf_page": 8,
+        "pdf_page_end": 10,
+        "quote_page": 9,
+        "paragraph_number": "14",
+        "support": "full",
+        "support_reason": "Quote directly states heirs' rights arise only after death.",
+        "place": "paragraph 14, PDF pages 8–10"
+       }
+      ],
+      "support": "full"
+     },
+     {
+      "claim": "Partition of property between a living Muslim owner and his heirs is impermissible.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E8",
+        "quote": "One may reasonably conclude, having referred to the primary texts and commentaries on Mohammedan Law, that partition while a person is alive between him and his heirs is impermissible.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010007432024",
+        "position": 57,
+        "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+        "citation": "[2024] 12 S.C.R. 923",
+        "decision_date": "2024-12-19",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_923_946_EN.pdf",
+        "pdf_page": 14,
+        "pdf_page_end": 14,
+        "quote_page": 14,
+        "paragraph_number": "20",
+        "support": "full",
+        "support_reason": "Quote concludes partition with heirs while alive is impermissible.",
+        "place": "paragraph 20, PDF page 14"
+       }
+      ],
+      "support": "full"
+     },
+     {
+      "claim": "The High Court reiterated that as long as the owner is alive, partition is unknown to the members governed by Muslim law.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E9",
+        "quote": "It reiterated the position under Mohammedan Law that as long as the owner is alive, the partition is unknown to the members governed by Muslim Law.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010007432024",
+        "position": 43,
+        "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+        "citation": "[2024] 12 S.C.R. 923",
+        "decision_date": "2024-12-19",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_923_946_EN.pdf",
+        "pdf_page": 6,
+        "pdf_page_end": 6,
+        "quote_page": 6,
+        "paragraph_number": "8",
+        "support": "full",
+        "support_reason": "Quote confirms High Court reiterated that partition is unknown while owner alive.",
+        "place": "paragraph 8, PDF page 6"
+       }
+      ],
+      "support": "full"
+     }
+    ],
+    "notes": [],
+    "removed": [
+     {
+      "claim": "",
+      "reasons": [
+       "The AI check found that the quote does not support the claim."
+      ]
+     }
+    ],
+    "notices": [
+     "This is a research assistant, not legal advice. It does not predict the result of any case.",
+     "We checked that each quote is really in the judgment. We did not check that it proves the claim. The separate AI check of that can be wrong.",
+     "Answers cover the indexed judgments only, not Acts or other judgments."
+    ],
+    "warnings": [],
+    "candidates": [
+     {
+      "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+      "place": "paragraph 14, PDF pages 8–10",
+      "more_paragraphs": 0,
+      "beginning": "Tahir Mahmood,⁹ in his book ‘The Muslim Law of India’, 2nd Edition, Chapter 12 (Law of Inheritance) Para II, has provided for various concepts related to succes",
+      "semantic_rank": 3,
+      "bm25_rank": 1,
+      "final_rank": 1,
+      "evidence_id": "E1"
+     },
+     {
+      "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+      "place": "paragraph 14, PDF pages 8–10",
+      "more_paragraphs": 0,
+      "beginning": "A father and his son living together do not constitute a ‘joint family’; the father is the master of his property; the son (even if a minor) of his, if he has a",
+      "semantic_rank": 4,
+      "bm25_rank": 3,
+      "final_rank": 2,
+      "evidence_id": "E2"
+     },
+     {
+      "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+      "place": "PDF page 5, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "In their written statements, the defendants contended that Sultan Saheb himself had divided the property, R.S.No.249/1A/1, into three parts, gifting one part ea",
+      "semantic_rank": 12,
+      "bm25_rank": 2,
+      "final_rank": 3,
+      "evidence_id": "E3"
+     },
+     {
+      "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+      "place": "paragraph 17, PDF pages 11–12",
+      "more_paragraphs": 0,
+      "beginning": "Succession is to a definite fraction of the estate in question. A.N. Ray, J. as his Lordship then was wrote in Syed Shah Ghulam Ghouse Mohiuddin v. Syed Shah Ah",
+      "semantic_rank": 7,
+      "bm25_rank": 7,
+      "final_rank": 4,
+      "evidence_id": "E4"
+     },
+     {
+      "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+      "place": "paragraph 21, PDF page 14",
+      "more_paragraphs": 0,
+      "beginning": "Sultan Saheb therefore during his lifetime could not have partitioned his property, giving two parts thereof to his sons. The same is not in accordance with law",
+      "semantic_rank": 1,
+      "bm25_rank": 16,
+      "final_rank": 5,
+      "evidence_id": "E5"
+     },
+     {
+      "judgment_title": "DERHA versus VISHAL & ANR.",
+      "place": "paragraph 12, PDF page 6",
+      "more_paragraphs": 1,
+      "beginning": "This principle finds affirmation in Shyama Devi (Smt) and others vs. Manju Shukla (Mrs) and another [(1994) 6 SCC 342] and several other decisions of this Court",
+      "semantic_rank": 16,
+      "bm25_rank": 4,
+      "final_rank": 6,
+      "evidence_id": "E6"
+     },
+     {
+      "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+      "place": "paragraph 19, PDF pages 13–14",
+      "more_paragraphs": 0,
+      "beginning": "Reading of the above verses reveals clearly with the use of the words ‘leave’, ‘leaves’ or ‘man dies’ that division of property is only possible upon the death ",
+      "semantic_rank": 10,
+      "bm25_rank": 9,
+      "final_rank": 7,
+      "evidence_id": "E7"
+     },
+     {
+      "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+      "place": "paragraph 20, PDF page 14",
+      "more_paragraphs": 0,
+      "beginning": "One may reasonably conclude, having referred to the primary texts and commentaries on Mohammedan Law, that partition while a person is alive between him and his",
+      "semantic_rank": 6,
+      "bm25_rank": 19,
+      "final_rank": 8,
+      "evidence_id": "E8"
+     },
+     {
+      "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+      "place": "paragraph 8, PDF page 6",
+      "more_paragraphs": 0,
+      "beginning": "While dismissing the appeals, the High Court concurred with the Trial Court’s findings on both issues of gift and partition. It reiterated the position under Mo",
+      "semantic_rank": 24,
+      "bm25_rank": 5,
+      "final_rank": 9,
+      "evidence_id": "E9"
+     },
+     {
+      "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+      "place": "PDF page 4, paragraph number not verified",
+      "more_paragraphs": 2,
+      "beginning": "FACTUAL MATRIX",
+      "semantic_rank": 23,
+      "bm25_rank": 8,
+      "final_rank": 10,
+      "evidence_id": "E10"
+     },
+     {
+      "judgment_title": "MANSOOR SAHEB (DEAD) & ORS. versus SALIMA (D) BY LRS. & ORS.",
+      "place": "paragraph 18, PDF pages 12–13",
+      "more_paragraphs": 0,
+      "beginning": "And Allah is All-Knowing, Most Forbearing. 4:176 They ask you ˹for a ruling, O Prophet˺. Say, “Allah gives you a ruling regarding those who die without children",
+      "semantic_rank": 2,
+      "bm25_rank": null,
+      "final_rank": 24,
+      "evidence_id": null
+     }
+    ],
+    "retry_after": null,
+    "llm_calls": 2,
+    "from_cache": false,
+    "usage": {
+     "prompt_tokens": 4135,
+     "completion_tokens": 940,
+     "reasoning_tokens": 349
+    },
+    "seconds": {
+     "route": 0.087,
+     "retrieve": 6.858,
+     "answer": 2.328,
+     "verify": 0.345,
+     "support": 1.078,
+     "finish": 0.028
+    },
+    "has_direct_answer": true
+   }
+  },
+  {
+   "id": 11,
+   "question": "Can the same facts be both criminal breach of trust (section 406 IPC) and cheating (section 420 IPC)?",
+   "answer": {
+    "status": "answered",
+    "message": "Checked claims: 5.",
+    "claims": [
+     {
+      "claim": "No, the same facts cannot constitute both criminal breach of trust under Section 406 IPC and cheating under Section 420 IPC.",
+      "direct": true,
+      "quotes": [
+       {
+        "evidence_id": "E2",
+        "quote": "We may only say, with a view to clear a serious misconception of law in the mind of the police as well as the courts below, that if it is a case of the complainant that offence of criminal breach of trust as defined under Section 405 of IPC, punishable under Section 406 of IPC, is committed by the accused, then in the same breath it cannot be said that the accused has also committed the offence of cheating as defined and explained in Section 415 of the IPC, punishable under Section 420 of the IPC.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010004972024",
+        "position": 61,
+        "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+        "citation": "2024INSC626",
+        "decision_date": "2024-08-23",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_670_699_EN.pdf",
+        "pdf_page": 23,
+        "pdf_page_end": 23,
+        "quote_page": 23,
+        "paragraph_number": "27",
+        "support": "full",
+        "support_reason": "Quote states they cannot both be committed on same facts.",
+        "place": "paragraph 27, PDF page 23"
+       },
+       {
+        "evidence_id": "E4",
+        "quote": "The two offences cannot coexist simultaneously in the same set of facts.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010004972024",
+        "position": 78,
+        "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+        "citation": "2024INSC626",
+        "decision_date": "2024-08-23",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_670_699_EN.pdf",
+        "pdf_page": 30,
+        "pdf_page_end": 30,
+        "quote_page": 30,
+        "paragraph_number": "43",
+        "support": "full",
+        "support_reason": "Directly says offences cannot coexist on same facts.",
+        "place": "paragraph 43, PDF page 30"
+       }
+      ],
+      "support": "full"
+     },
+     {
+      "claim": "Criminal breach of trust requires entrustment of property to the accused and dishonest misappropriation or conversion of that property.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E1",
+        "quote": "2) The person entrusted: - a) dishonestly misappropriated or converted property to his own use, or",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010004972024",
+        "position": 59,
+        "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+        "citation": "2024INSC626",
+        "decision_date": "2024-08-23",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_670_699_EN.pdf",
+        "pdf_page": 22,
+        "pdf_page_end": 23,
+        "quote_page": 22,
+        "paragraph_number": "25",
+        "support": "partly",
+        "support_reason": "Mentions dishonest misappropriation but omits entrustment requirement.",
+        "place": "paragraph 25, PDF pages 22–23"
+       },
+       {
+        "evidence_id": "E1",
+        "quote": "b) dishonestly used or disposed of the property or willfully suffers any other person so to do in violation of:",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010004972024",
+        "position": 59,
+        "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+        "citation": "2024INSC626",
+        "decision_date": "2024-08-23",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_670_699_EN.pdf",
+        "pdf_page": 22,
+        "pdf_page_end": 23,
+        "quote_page": 23,
+        "paragraph_number": "25",
+        "support": "partly",
+        "support_reason": "Mentions dishonest use/disposal, lacks entrustment element.",
+        "place": "paragraph 25, PDF pages 22–23"
+       }
+      ],
+      "support": "partly"
+     },
+     {
+      "claim": "Cheating requires deception of a person by a false or misleading representation and fraudulent inducement to deliver or retain property.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E1",
+        "quote": "1) deception of any person, either by making a false or misleading representation or by other action or by omission;",
+        "speaker": "court",
+        "speaker_note": "May come from an earlier decision (found by code). The AI said: the judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010004972024",
+        "position": 59,
+        "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+        "citation": "2024INSC626",
+        "decision_date": "2024-08-23",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_670_699_EN.pdf",
+        "pdf_page": 22,
+        "pdf_page_end": 23,
+        "quote_page": 23,
+        "paragraph_number": "25",
+        "support": "partly",
+        "support_reason": "Covers deception but not fraudulent inducement.",
+        "place": "paragraph 25, PDF pages 22–23"
+       },
+       {
+        "evidence_id": "E1",
+        "quote": "2) fraudulently or dishonestly inducing any person to deliver any property, or",
+        "speaker": "court",
+        "speaker_note": "May come from an earlier decision (found by code). The AI said: the judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010004972024",
+        "position": 59,
+        "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+        "citation": "2024INSC626",
+        "decision_date": "2024-08-23",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_670_699_EN.pdf",
+        "pdf_page": 22,
+        "pdf_page_end": 23,
+        "quote_page": 23,
+        "paragraph_number": "25",
+        "support": "partly",
+        "support_reason": "Covers fraudulent inducement but not deception.",
+        "place": "paragraph 25, PDF pages 22–23"
+       }
+      ],
+      "support": "partly"
+     },
+     {
+      "claim": "Both offences demand a dishonest or fraudulent intention, but the intention for cheating must exist from the inception of the transaction.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E2",
+        "quote": "Further, in both the aforesaid sections, mens rea i.e. intention to defraud or the dishonest intention must be present, and in the case of cheating it must be there from the very beginning or inception.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010004972024",
+        "position": 60,
+        "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+        "citation": "2024INSC626",
+        "decision_date": "2024-08-23",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_670_699_EN.pdf",
+        "pdf_page": 23,
+        "pdf_page_end": 23,
+        "quote_page": 23,
+        "paragraph_number": "26",
+        "support": "full",
+        "support_reason": "States intention must exist from inception for cheating.",
+        "place": "paragraph 26, PDF page 23"
+       },
+       {
+        "evidence_id": "E7",
+        "quote": "For cheating, criminal intention is necessary at the time of making a false or misleading representation i.e., since inception.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010004972024",
+        "position": 64,
+        "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+        "citation": "2024INSC626",
+        "decision_date": "2024-08-23",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_670_699_EN.pdf",
+        "pdf_page": 25,
+        "pdf_page_end": 25,
+        "quote_page": 25,
+        "paragraph_number": "30",
+        "support": "full",
+        "support_reason": "Specifies cheating intent required at time of false representation.",
+        "place": "paragraph 30, PDF page 25"
+       }
+      ],
+      "support": "full"
+     },
+     {
+      "claim": "The two offences are mutually exclusive and cannot coexist on the same set of facts.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E7",
+        "quote": "Although the offence, i.e. the offence of breach of trust and cheating involve dishonest intention, yet they are mutually exclusive and different in basic concept.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010004972024",
+        "position": 64,
+        "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+        "citation": "2024INSC626",
+        "decision_date": "2024-08-23",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_670_699_EN.pdf",
+        "pdf_page": 25,
+        "pdf_page_end": 25,
+        "quote_page": 25,
+        "paragraph_number": "30",
+        "support": "full",
+        "support_reason": "Describes offences as mutually exclusive.",
+        "place": "paragraph 30, PDF page 25"
+       },
+       {
+        "evidence_id": "E7",
+        "quote": "In such a situation, both the offences cannot co-exist simultaneously.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010004972024",
+        "position": 64,
+        "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+        "citation": "2024INSC626",
+        "decision_date": "2024-08-23",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_8_670_699_EN.pdf",
+        "pdf_page": 25,
+        "pdf_page_end": 25,
+        "quote_page": 25,
+        "paragraph_number": "30",
+        "support": "full",
+        "support_reason": "Says both offences cannot co‑exist simultaneously.",
+        "place": "paragraph 30, PDF page 25"
+       }
+      ],
+      "support": "full"
+     }
+    ],
+    "notes": [],
+    "removed": [],
+    "notices": [
+     "This is a research assistant, not legal advice. It does not predict the result of any case.",
+     "We checked that each quote is really in the judgment. We did not check that it proves the claim. The separate AI check of that can be wrong.",
+     "Answers cover the indexed judgments only, not Acts or other judgments."
+    ],
+    "warnings": [],
+    "candidates": [
+     {
+      "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+      "place": "paragraph 25, PDF pages 22–23",
+      "more_paragraphs": 0,
+      "beginning": "What can be discerned from the above is that the offences of criminal breach of trust (Section 406 IPC) and cheating (Section 420 IPC) have specific ingredients",
+      "semantic_rank": 1,
+      "bm25_rank": 1,
+      "final_rank": 1,
+      "evidence_id": "E1"
+     },
+     {
+      "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+      "place": "paragraph 26, PDF page 23",
+      "more_paragraphs": 1,
+      "beginning": "Further, in both the aforesaid sections, mens rea i.e. intention to defraud or the dishonest intention must be present, and in the case of cheating it must be t",
+      "semantic_rank": 3,
+      "bm25_rank": 2,
+      "final_rank": 2,
+      "evidence_id": "E2"
+     },
+     {
+      "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+      "place": "paragraph 31, PDF pages 25–26",
+      "more_paragraphs": 0,
+      "beginning": "At the most, the court of the Additional Chief Judicial Magistrate could have issued process for the offence punishable under Section 420 of the IPC i.e. cheati",
+      "semantic_rank": 4,
+      "bm25_rank": 3,
+      "final_rank": 3,
+      "evidence_id": "E3"
+     },
+     {
+      "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+      "place": "paragraph 43, PDF page 30",
+      "more_paragraphs": 0,
+      "beginning": "It is high time that the police officers across the country are imparted proper training in law so as to understand the fine distinction between the offence of ",
+      "semantic_rank": 2,
+      "bm25_rank": 6,
+      "final_rank": 4,
+      "evidence_id": "E4"
+     },
+     {
+      "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+      "place": "PDF page 22, paragraph number not verified",
+      "more_paragraphs": 1,
+      "beginning": "DIFFERENCE BETWEEN CRIMINAL BREACH OF TRUST AND CHEATING",
+      "semantic_rank": 5,
+      "bm25_rank": 5,
+      "final_rank": 5,
+      "evidence_id": "E5"
+     },
+     {
+      "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+      "place": "paragraph 11, PDF page 16",
+      "more_paragraphs": 0,
+      "beginning": "The impugned order passed by the High Court is a fine specimen of total non- application of mind. Although the complaint was filed for the offence punishable un",
+      "semantic_rank": 7,
+      "bm25_rank": 4,
+      "final_rank": 6,
+      "evidence_id": "E6"
+     },
+     {
+      "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+      "place": "paragraph 30, PDF page 25",
+      "more_paragraphs": 0,
+      "beginning": "The distinction between mere breach of contract and the offence of criminal breach of trust and cheating is a fine one. In case of cheating, the intention of th",
+      "semantic_rank": 9,
+      "bm25_rank": 7,
+      "final_rank": 7,
+      "evidence_id": "E7"
+     },
+     {
+      "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+      "place": "paragraph 28, PDF pages 23–24",
+      "more_paragraphs": 0,
+      "beginning": "Every act of breach of trust may not result in a penal offence of criminal breach of trust unless there is evidence of manipulating act of fraudulent misappropr",
+      "semantic_rank": 8,
+      "bm25_rank": 8,
+      "final_rank": 8,
+      "evidence_id": "E8"
+     },
+     {
+      "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+      "place": "paragraph 32, PDF page 26",
+      "more_paragraphs": 0,
+      "beginning": "Even if the Magistrate would have issued process for the offence punishable under Section 420 of the IPC, i.e., cheating the same would have been liable to be q",
+      "semantic_rank": 6,
+      "bm25_rank": 12,
+      "final_rank": 9,
+      "evidence_id": "E9"
+     },
+     {
+      "judgment_title": "DELHI RACE CLUB (1940) LTD. & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+      "place": "paragraph 34, PDF pages 26–27",
+      "more_paragraphs": 0,
+      "beginning": "Similarly, in Central Bureau of Investigation, SPE, SIU(X), New Delhi v. Duncans Agro Industries Ltd., Calcutta reported in (1996) 5 SCC 591 this Court held tha",
+      "semantic_rank": 10,
+      "bm25_rank": 13,
+      "final_rank": 10,
+      "evidence_id": "E10"
+     }
+    ],
+    "retry_after": null,
+    "llm_calls": 2,
+    "from_cache": false,
+    "usage": {
+     "prompt_tokens": 4916,
+     "completion_tokens": 1333,
+     "reasoning_tokens": 502
+    },
+    "seconds": {
+     "route": 0.016,
+     "retrieve": 0.714,
+     "answer": 3.205,
+     "verify": 1.848,
+     "support": 1.282,
+     "finish": 0.001
+    },
+    "has_direct_answer": true
+   }
+  },
+  {
+   "id": 16,
+   "question": "In Tarun Dhameja v. Sunil Dhameja, did the word \"optional\" mean that there was no binding agreement to arbitrate?",
+   "answer": {
+    "status": "answered",
+    "message": "Checked claims: 5.",
+    "claims": [
+     {
+      "claim": "No, the word \"optional\" does not mean that there was no binding agreement to arbitrate.",
+      "direct": true,
+      "quotes": [
+       {
+        "evidence_id": "E1",
+        "quote": "In our opinion, it cannot be said that the arbitration clause is optional in the sense that the arbitration clause is non-existent or that the matter would be referred to arbitration only if all the parties to the dispute agree to refer the dispute to arbitration.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010007472024",
+        "position": 31,
+        "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+        "citation": "[2024] 12 S.C.R. 987",
+        "decision_date": "2024-12-06",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_987_992_EN.pdf",
+        "pdf_page": 3,
+        "pdf_page_end": 3,
+        "quote_page": 3,
+        "paragraph_number": null,
+        "support": "full",
+        "support_reason": "Quote states optional does not mean non‑existent, matching claim.",
+        "place": "PDF page 3, paragraph number not verified"
+       }
+      ],
+      "support": "full"
+     },
+     {
+      "claim": "The arbitration clause can be invoked by an aggrieved party who wishes to take recourse to arbitration.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E2",
+        "quote": "This means that the arbitration clause can be invoked by an aggrieved party who wants to take recourse to arbitration.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010007472024",
+        "position": 39,
+        "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+        "citation": "[2024] 12 S.C.R. 987",
+        "decision_date": "2024-12-06",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_987_992_EN.pdf",
+        "pdf_page": 5,
+        "pdf_page_end": 6,
+        "quote_page": 5,
+        "paragraph_number": null,
+        "support": "full",
+        "support_reason": "Quote directly mirrors claim about invoking clause.",
+        "place": "PDF pages 5–6, paragraph number not verified"
+       }
+      ],
+      "support": "full"
+     },
+     {
+      "claim": "There is mutual agreement to arbitration to the extent that the aggrieved party may invoke the clause.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E2",
+        "quote": "To this extent there is mutual agreement.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010007472024",
+        "position": 39,
+        "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+        "citation": "[2024] 12 S.C.R. 987",
+        "decision_date": "2024-12-06",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_987_992_EN.pdf",
+        "pdf_page": 5,
+        "pdf_page_end": 6,
+        "quote_page": 5,
+        "paragraph_number": null,
+        "support": "partly",
+        "support_reason": "Quote mentions mutual agreement but not aggrieved party's invocation.",
+        "place": "PDF pages 5–6, paragraph number not verified"
+       }
+      ],
+      "support": "partly"
+     },
+     {
+      "claim": "The arbitration clause is not obliterated by the optionality provision.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E2",
+        "quote": "This does not obliterate or write off the arbitration clause.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010007472024",
+        "position": 39,
+        "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+        "citation": "[2024] 12 S.C.R. 987",
+        "decision_date": "2024-12-06",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_987_992_EN.pdf",
+        "pdf_page": 5,
+        "pdf_page_end": 6,
+        "quote_page": 6,
+        "paragraph_number": null,
+        "support": "full",
+        "support_reason": "Quote says it does not obliterate the arbitration clause.",
+        "place": "PDF pages 5–6, paragraph number not verified"
+       }
+      ],
+      "support": "full"
+     },
+     {
+      "claim": "The first portion of the clause clearly refers disputes to arbitration, allowing legal representatives to invoke it.",
+      "direct": false,
+      "quotes": [
+       {
+        "evidence_id": "E9",
+        "quote": "The first portion of the arbitration clause is clear and states that, at any time during the continuance of the partnership or after the retirement of any partner, if any dispute or difference arises between the partners or their respective heirs or anyone claiming from them, the same shall be referred to arbitration.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010007472024",
+        "position": 38,
+        "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+        "citation": "[2024] 12 S.C.R. 987",
+        "decision_date": "2024-12-06",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_987_992_EN.pdf",
+        "pdf_page": 5,
+        "pdf_page_end": 5,
+        "quote_page": 5,
+        "paragraph_number": null,
+        "support": "partly",
+        "support_reason": "Quote confirms first portion refers disputes, but omits legal representatives aspect.",
+        "place": "PDF page 5, paragraph number not verified"
+       },
+       {
+        "evidence_id": "E9",
+        "quote": "Therefore, the legal representatives or anyone claiming through a partner is entitled to invoke the arbitration clause.",
+        "speaker": "court",
+        "speaker_note": "The judges' own reasoning (identified by AI, not verified)",
+        "opinion_label": null,
+        "cnr": "ESCR010007472024",
+        "position": 38,
+        "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+        "citation": "[2024] 12 S.C.R. 987",
+        "decision_date": "2024-12-06",
+        "source_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_12_987_992_EN.pdf",
+        "pdf_page": 5,
+        "pdf_page_end": 5,
+        "quote_page": 5,
+        "paragraph_number": null,
+        "support": "full",
+        "support_reason": "Quote states legal representatives are entitled to invoke clause.",
+        "place": "PDF page 5, paragraph number not verified"
+       }
+      ],
+      "support": "full"
+     }
+    ],
+    "notes": [],
+    "removed": [],
+    "notices": [
+     "This is a research assistant, not legal advice. It does not predict the result of any case.",
+     "We checked that each quote is really in the judgment. We did not check that it proves the claim. The separate AI check of that can be wrong.",
+     "Answers cover the indexed judgments only, not Acts or other judgments."
+    ],
+    "warnings": [],
+    "candidates": [
+     {
+      "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+      "place": "PDF page 3, paragraph number not verified",
+      "more_paragraphs": 1,
+      "beginning": "In our opinion, it cannot be said that the arbitration clause is optional in the sense that the arbitration clause is non-existent or that the matter would be r",
+      "semantic_rank": 1,
+      "bm25_rank": 1,
+      "final_rank": 1,
+      "evidence_id": "E1"
+     },
+     {
+      "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+      "place": "PDF pages 5–6, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "Reliance placed on the second portion of the arbitration clause, which states that if any dispute arises, the arbitration shall be optional and the Arbitrator w",
+      "semantic_rank": 2,
+      "bm25_rank": 2,
+      "final_rank": 2,
+      "evidence_id": "E2"
+     },
+     {
+      "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+      "place": "PDF page 6, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "The learned counsel for the respondents relied upon two judgments of this Court in Wellington Associates Ltd. v. Mr. Kirit Mehta ⁵ and Jagdish Chander v. Ramesh",
+      "semantic_rank": 5,
+      "bm25_rank": 3,
+      "final_rank": 3,
+      "evidence_id": "E3"
+     },
+     {
+      "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+      "place": "PDF page 3, paragraph number not verified",
+      "more_paragraphs": 3,
+      "beginning": "Leave granted.",
+      "semantic_rank": 3,
+      "bm25_rank": 6,
+      "final_rank": 4,
+      "evidence_id": "E4"
+     },
+     {
+      "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+      "place": "PDF page 6, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "In view of the above discussion, the impugned judgment is set aside and the appeal is allowed. The petition under Section 11(6) of the A&C Act, filed by the pre",
+      "semantic_rank": 4,
+      "bm25_rank": 9,
+      "final_rank": 5,
+      "evidence_id": "E5"
+     },
+     {
+      "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+      "place": "PDF page 4, paragraph number not verified",
+      "more_paragraphs": 1,
+      "beginning": "Vidya Drolia (supra) further referred to the judgment in Oriental Insurance Co. Ltd. v. Narbheram Power & Steel (P) Ltd.³ to hold:",
+      "semantic_rank": 9,
+      "bm25_rank": 4,
+      "final_rank": 6,
+      "evidence_id": "E6"
+     },
+     {
+      "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+      "place": "PDF page 5, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "152. Which approach as to interpretation of an arbitration agreement should be adopted in a particular case would depend upon various factors including the lang",
+      "semantic_rank": 10,
+      "bm25_rank": 5,
+      "final_rank": 7,
+      "evidence_id": "E7"
+     },
+     {
+      "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+      "place": "PDF pages 3–4, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "“6. In approaching the question of construction, it is therefore necessary to inquire into the purpose of the arbitration clause. As to this, I think there can ",
+      "semantic_rank": 7,
+      "bm25_rank": 8,
+      "final_rank": 8,
+      "evidence_id": "E8"
+     },
+     {
+      "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+      "place": "PDF page 5, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "The first portion of the arbitration clause is clear and states that, at any time during the continuance of the partnership or after the retirement of any partn",
+      "semantic_rank": 6,
+      "bm25_rank": 10,
+      "final_rank": 9,
+      "evidence_id": "E9"
+     },
+     {
+      "judgment_title": "TARUN DHAMEJA versus SUNIL DHAMEJA & ANR.",
+      "place": "PDF pages 4–5, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "151. What is true and applicable for men of commerce and business may not be equally true and apply in case of laymen and to those who are not fully aware of th",
+      "semantic_rank": 11,
+      "bm25_rank": 7,
+      "final_rank": 10,
+      "evidence_id": null
+     }
+    ],
+    "retry_after": null,
+    "llm_calls": 2,
+    "from_cache": false,
+    "usage": {
+     "prompt_tokens": 3304,
+     "completion_tokens": 939,
+     "reasoning_tokens": 346
+    },
+    "seconds": {
+     "route": 0.015,
+     "retrieve": 0.599,
+     "answer": 1.072,
+     "verify": 0.042,
+     "support": 1.04,
+     "finish": 0.002
+    },
+    "has_direct_answer": true
+   }
+  },
+  {
+   "id": 18,
+   "question": "Can a wife who earns a salary still claim monthly maintenance from her husband under section 125 of the CrPC?",
+   "answer": {
+    "status": "not_enough_evidence",
+    "message": "Not enough evidence: we found no answer to this in the indexed judgments.",
+    "claims": [],
+    "notes": [],
+    "removed": [],
+    "notices": [
+     "This is a research assistant, not legal advice. It does not predict the result of any case.",
+     "We checked that each quote is really in the judgment. We did not check that it proves the claim. The separate AI check of that can be wrong.",
+     "Answers cover the indexed judgments only, not Acts or other judgments."
+    ],
+    "warnings": [],
+    "candidates": [
+     {
+      "judgment_title": "P. NALLAMMAL versus STATE BY THE INSPECTOR OF POLICE, VIGILANCE AND ANTI-CORRUPTION POLICE, DINDIGUL, TAMIL NADU",
+      "place": "PDF pages 11–12, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "Thus, it is not the case that there were only one or two transactions in the name of the appellant for which the appellant can say that she acted in a bona fide",
+      "semantic_rank": 4,
+      "bm25_rank": 2,
+      "final_rank": 1,
+      "evidence_id": "E1"
+     },
+     {
+      "judgment_title": "AJAYA KUMAR DAS & ANR versus DIVISIONAL MANAGER & ANR",
+      "place": "paragraph 1, PDF page 3",
+      "more_paragraphs": 2,
+      "beginning": "Leave granted.",
+      "semantic_rank": 12,
+      "bm25_rank": 1,
+      "final_rank": 2,
+      "evidence_id": "E2"
+     },
+     {
+      "judgment_title": "P. NALLAMMAL versus STATE BY THE INSPECTOR OF POLICE, VIGILANCE AND ANTI-CORRUPTION POLICE, DINDIGUL, TAMIL NADU",
+      "place": "PDF page 16, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "In no way can the facts of the above cases be compared to the case at hand. In the present case, the appellant actively participated in the purchase of various ",
+      "semantic_rank": 8,
+      "bm25_rank": 9,
+      "final_rank": 3,
+      "evidence_id": "E3"
+     },
+     {
+      "judgment_title": "P. NALLAMMAL versus STATE BY THE INSPECTOR OF POLICE, VIGILANCE AND ANTI-CORRUPTION POLICE, DINDIGUL, TAMIL NADU",
+      "place": "paragraph 32, PDF pages 27–28",
+      "more_paragraphs": 0,
+      "beginning": "At this juncture, it is expedient to understand the scope of Section 109 of the IPC vis-à-vis Section 13(1)(e) of the Act and the evidentiary burden to be disch",
+      "semantic_rank": 14,
+      "bm25_rank": 15,
+      "final_rank": 4,
+      "evidence_id": "E4"
+     },
+     {
+      "judgment_title": "P. NALLAMMAL versus STATE BY THE INSPECTOR OF POLICE, VIGILANCE AND ANTI-CORRUPTION POLICE, DINDIGUL, TAMIL NADU",
+      "place": "PDF page 20, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "It was submitted that in terms of DSP v K Inbasagaran, (2006) 1 SCC 420, when there is evidence that the wife had independent income and the same is proved, it ",
+      "semantic_rank": 10,
+      "bm25_rank": 22,
+      "final_rank": 5,
+      "evidence_id": "E5"
+     },
+     {
+      "judgment_title": "P. NALLAMMAL versus STATE BY THE INSPECTOR OF POLICE, VIGILANCE AND ANTI-CORRUPTION POLICE, DINDIGUL, TAMIL NADU",
+      "place": "PDF page 12, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "Moreover, it was never the appellant’s case that she was not aware that her husband had been purchasing the properties in her name by using the funds gained fro",
+      "semantic_rank": 29,
+      "bm25_rank": 8,
+      "final_rank": 6,
+      "evidence_id": "E6"
+     },
+     {
+      "judgment_title": "P. NALLAMMAL versus STATE BY THE INSPECTOR OF POLICE, VIGILANCE AND ANTI-CORRUPTION POLICE, DINDIGUL, TAMIL NADU",
+      "place": "PDF page 10, paragraph number not verified",
+      "more_paragraphs": 0,
+      "beginning": "There is no doubt that mere registration of disproportionate assets in the name of a public servant’s relative or friend does not make that person guilty of abe",
+      "semantic_rank": 21,
+      "bm25_rank": 25,
+      "final_rank": 7,
+      "evidence_id": "E7"
+     },
+     {
+      "judgment_title": "P. NALLAMMAL versus STATE BY THE INSPECTOR OF POLICE, VIGILANCE AND ANTI-CORRUPTION POLICE, DINDIGUL, TAMIL NADU",
+      "place": "PDF page 6, paragraph number not verified",
+      "more_paragraphs": 1,
+      "beginning": "For the sake of convenience, the facts of the case are being taken from the Criminal Appeal arising out of SLP (Crl) No. 2127 of 2024. However, the facts are no",
+      "semantic_rank": 49,
+      "bm25_rank": 19,
+      "final_rank": 8,
+      "evidence_id": "E8"
+     },
+     {
+      "judgment_title": "UNION OF INDIA AND OTHERS versus MUNSHI RAM",
+      "place": "paragraph 3.8, PDF pages 12–13",
+      "more_paragraphs": 0,
+      "beginning": "It is further urged that the Casual Labourers are being granted the benefits pursuant to the decision of this Court in the case of Union of India v. Rakesh Kuma",
+      "semantic_rank": 1,
+      "bm25_rank": null,
+      "final_rank": 9,
+      "evidence_id": "E9"
+     },
+     {
+      "judgment_title": "UNION OF INDIA AND OTHERS versus MUNSHI RAM",
+      "place": "paragraph 3.10, PDF page 13",
+      "more_paragraphs": 0,
+      "beginning": "It is submitted that as such Rule 14 of the 1993 Rules provides the period which shall not be treated as service for pensionary benefits. It is submitted that a",
+      "semantic_rank": 2,
+      "bm25_rank": null,
+      "final_rank": 10,
+      "evidence_id": "E10"
+     },
+     {
+      "judgment_title": "COMMANDING OFFICER, RAILWAY PROTECTION SPECIAL FORCE, MUMBAI versus BHAVNABEN DINSHBHAI BHABHOR & OTHERS",
+      "place": "PDF page 4, paragraph number not verified",
+      "more_paragraphs": 1,
+      "beginning": "FACTS",
+      "semantic_rank": null,
+      "bm25_rank": 3,
+      "final_rank": 11,
+      "evidence_id": null
+     },
+     {
+      "judgment_title": "NITISHA AND OTHERS versus UNION OF INDIA AND OTHERS",
+      "place": "paragraph 5, PDF page 3",
+      "more_paragraphs": 0,
+      "beginning": "Paragraph 3A of the letter deals with No 3 SB for promotion from the rank of Lieutenant Colonel to Colonel and No 4 SB for promotion from the rank of Major to L",
+      "semantic_rank": 3,
+      "bm25_rank": null,
+      "final_rank": 12,
+      "evidence_id": null
+     }
+    ],
+    "retry_after": null,
+    "llm_calls": 1,
+    "from_cache": false,
+    "usage": {
+     "prompt_tokens": 4492,
+     "completion_tokens": 51,
+     "reasoning_tokens": 32
+    },
+    "seconds": {
+     "route": 0.003,
+     "retrieve": 0.175,
+     "answer": 0.639,
+     "verify": 0.008,
+     "fallback": 0.0
+    },
+    "has_direct_answer": false
+   }
+  }
+ ]
+}
